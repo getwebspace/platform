@@ -23,3 +23,6 @@
 !/var/xml/.gitkeep
 /var/.lock
 /var/worker.pid
+/var/*.worker.lock
+/var/cron-*.lock
+/var/form-guard.secret
