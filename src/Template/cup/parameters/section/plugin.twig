@@ -1,0 +1,32 @@
+{# One plugin of the settings: its credentials and its settings fields. plugin, credentials #}
+{% import 'mixin/ui/dl.twig' as dl %}
+<dl class="mb-6">
+    {% set author %}
+        {% if credentials.author_email %}<a class="text-primary hover:underline" href="mailto:{{ credentials.author_email }}">{{ credentials.author }}</a>
+        {% else %}{% for author in credentials.author|split(';') %}{{ author|trim }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}
+    {% endset %}
+    {{ dl.row('Author'|locale, author) }}
+    {% if credentials.author_site %}
+        {% set sites %}{% for link in credentials.author_site|split(';') %}<a class="text-primary hover:underline" href="{{ link|trim }}" target="_blank" rel="noopener">{{ link|trim }}</a>{% if not loop.last %}<br>{% endif %}{% endfor %}{% endset %}
+        {{ dl.row('Site'|locale, sites) }}
+    {% endif %}
+    {% if credentials.description %}{{ dl.row('Description'|locale, credentials.description|locale|raw) }}{% endif %}
+    {% if credentials.version %}{{ dl.row('Version'|locale, credentials.version) }}{% endif %}
+</dl>
+
+{% if credentials.note %}
+    {% embed 'mixin/ui/alert.twig' with {variant: 'success', title: 'Note'|locale, text: credentials.note|locale} %}
+        {% block body %}{{ text|raw }}{% endblock %}
+    {% endembed %}
+{% endif %}
+
+<div class="mt-6 border-t pt-6">
+    {% set settings = plugin.getSettingsFields() %}
+    {% if settings is not empty %}
+        {% for args in settings %}
+            {% include 'cup/parameters/field.twig' with args %}
+        {% endfor %}
+    {% else %}
+        <p class="text-sm text-muted-foreground">{{ 'The plugin has no settings'|locale }}</p>
+    {% endif %}
+</div>

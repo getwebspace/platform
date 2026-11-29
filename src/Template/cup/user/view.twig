@@ -1,189 +1,114 @@
 {% extends 'cup/layout.twig' %}
 
-{% block breadcrumb %}
-    <div class="page-inner py-5">
-        <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row">
-            <div>
-                <h2 class="text-white pb-2 fw-bold">{{ 'Contact'|locale }}</h2>
-            </div>
-            <div class="ml-md-auto py-2 py-md-0">
-                <a href="/cup/user/{{ item.uuid }}/edit" class="btn btn-secondary">
-                    {{ 'Edit contact'|locale }}
-                </a>
-            </div>
-        </div>
-    </div>
+{% block heading %}{{ 'Contact'|locale }}{% endblock %}
+{% block actions %}
+    {% import 'mixin/ui/button.twig' as ui %}
+    {{ ui.button('Edit contact'|locale, 'secondary', 'md', 'square-pen', '/cup/user/' ~ item.uuid ~ '/edit') }}
 {% endblock %}
 
 {% block content %}
-    <div class="row">
-        <div class="col-xl-12">
-            <div class="card">
-                <div class="card-header">
-                    <div class="user-profile text-center">
-                        <div class="avatar avatar-xl mb-3">
-                            <img src="{{ item.avatar(80) }}" alt="{{ item.name('full') }}" class="avatar-img rounded-circle">
-                        </div>
-                        <div class="font-weight-bold">{{ item.name('full') }}</div>
-                        {% if item.company.title %}
-                            <div class="text-muted">{{ item.company.title ?: '&mdash;' }}</div>
-                            <div class="text-muted">{{ item.company.position ?: '&mdash;' }}</div>
-                        {% endif %}
-                    </div>
+    {% import 'mixin/ui/dl.twig' as v %}
+    {% import 'mixin/ui/badge.twig' as badge %}
+
+    <div class="grid gap-6">
+        {# profile #}
+        <div class="flex flex-wrap items-center gap-4 rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+            <img src="{{ item.avatar(80) }}" alt="{{ item.name('full') }}" class="size-16 rounded-full">
+            <div class="min-w-0">
+                <div class="text-lg font-semibold">{{ item.name('full') ?: item.username }}</div>
+                {% if item.company.title or item.company.position %}
+                    <div class="text-sm text-muted-foreground">{{ item.company.position }}{{ item.company.title and item.company.position ? ' · ' : '' }}{{ item.company.title }}</div>
+                {% endif %}
+                <div class="mt-1 flex flex-wrap gap-1.5">
+                    {% if item.group %}{{ badge.badge(item.group.title, 'secondary') }}{% endif %}
+                    {% if item.is_allow_mail %}{{ badge.badge('Subscribed to newsletter'|locale, 'outline') }}{% endif %}
                 </div>
             </div>
         </div>
-    </div>
 
-    <div class="row">
-        <div class="col-xl-6">
-            <div class="card">
-                <div class="card-body">
-                    <dl class="row mb-0">
-                        <dt class="col-4">{{ 'Firstname'|locale }}</dt>
-                        <dd class="col-8">{{ item.firstname ?: '&mdash;' }}</dd>
-                        <dt class="col-4">{{ 'Lastname'|locale }}</dt>
-                        <dd class="col-8">{{ item.lastname ?: '&mdash;' }}</dd>
-                        <dt class="col-4">{{ 'Patronymic'|locale }}</dt>
-                        <dd class="col-8">{{ item.patronymic ?: '&mdash;' }}</dd>
-                        <dt class="col-4">{{ 'Gender'|locale }}</dt>
-                        <dd class="col-8">{{ item.gender ?: '&mdash;' }}</dd>
-                        <dt class="col-4">{{ 'Birthdate'|locale }}</dt>
-                        <dd class="col-8">{{ item.birthdate ? item.birthdate|df('d.m.Y') : '&mdash;' }}</dd>
-
+        <div class="grid gap-6 xl:grid-cols-2">
+            {% embed 'mixin/ui/card.twig' with {title: 'Contact'|locale} %}
+                {% block body %}
+                    {% import 'mixin/ui/dl.twig' as v %}
+                    <dl>
+                        {{ v.row('Firstname'|locale, item.firstname) }}
+                        {{ v.row('Lastname'|locale, item.lastname) }}
+                        {{ v.row('Patronymic'|locale, item.patronymic) }}
+                        {{ v.row('Gender'|locale, item.gender) }}
+                        {{ v.row('Birthdate'|locale, item.birthdate ? item.birthdate|df('d.m.Y') : null) }}
                         {% if item.company.title or item.company.position %}
-                            <dt class="col-4">{{ 'Company'|locale }}</dt>
-                            <dd class="col-8">{{ item.company.title ?: '&mdash;' }}</dd>
-                            <dt class="col-4">{{ 'Position'|locale }}</dt>
-                            <dd class="col-8">{{ item.company.position ?: '&mdash;' }}</dd>
+                            {{ v.row('Company'|locale, item.company.title) }}
+                            {{ v.row('Position'|locale, item.company.position) }}
                         {% endif %}
-
-                        {% if item.source %}
-                            <dt class="col-4">{{ 'Contact source'|locale }}</dt>
-                            <dd class="col-8">{{ item.source ?: '&mdash;' }}</dd>
-                        {% endif %}
+                        {% if item.source %}{{ v.row('Contact source'|locale, item.source) }}{% endif %}
                     </dl>
-                </div>
-            </div>
-        </div>
-        <div class="col-xl-6">
-            <div class="card">
-                <div class="card-body">
-                    <dl class="row mb-0">
+                {% endblock %}
+            {% endembed %}
+
+            {% embed 'mixin/ui/card.twig' with {title: 'Telephone'|locale ~ ' / E-Mail / ' ~ 'Address'|locale} %}
+                {% block body %}
+                    {% import 'mixin/ui/dl.twig' as v %}
+                    <dl>
                         {% if item.phone %}
-                            <dt class="col-4">{{ 'Telephone'|locale }}</dt>
-                            <dd class="col-8">
-                                <a href="tel:{{ item.phone }}">{{ item.phone }}</a>
-                                <a href="sms:{{ item.phone }}" class="pl-1">SMS</a>
-                            </dd>
+                            {% set phone_link %}<a class="text-primary hover:underline" href="tel:{{ item.phone }}">{{ item.phone }}</a> <a class="ml-1 text-muted-foreground hover:underline" href="sms:{{ item.phone }}">SMS</a>{% endset %}
+                            {{ v.row('Telephone'|locale, phone_link) }}
                         {% endif %}
                         {% if item.email %}
-                            <dt class="col-4">E-Mail</dt>
-                            <dd class="col-8"><a href="mailto:{{ item.email }}">{{ item.email }}</a></dd>
-                            <dt class="col-4">{{ 'Subscribed to newsletter'|locale }}</dt>
-                            <dd class="col-8">{{ (item.is_allow_mail ? 'Yes' : 'No')|locale }}</dd>
+                            {% set mail_link %}<a class="text-primary hover:underline" href="mailto:{{ item.email }}">{{ item.email }}</a>{% endset %}
+                            {{ v.row('E-Mail', mail_link) }}
                         {% endif %}
-                        <dt class="col-4">{{ 'Country'|locale }}</dt>
-                        <dd class="col-8">{{ item.country ?: '&mdash;' }}</dd>
-                        <dt class="col-4">{{ 'City'|locale }}</dt>
-                        <dd class="col-8">{{ item.city ?: '&mdash;' }}</dd>
-                        <dt class="col-4">{{ 'Address'|locale }}</dt>
-                        <dd class="col-8">{{ item.address ?: '&mdash;' }}</dd>
-                        <dt class="col-4">{{ 'Postcode'|locale }}</dt>
-                        <dd class="col-8">{{ item.postcode ?: '&mdash;' }}</dd>
-                        <dt class="col-4">{{ 'Other/Note'|locale }}</dt>
-                        <dd class="col-8">{{ item.additional ?: '&mdash;' }}</dd>
+                        {{ v.row('Country'|locale, item.country) }}
+                        {{ v.row('City'|locale, item.city) }}
+                        {{ v.row('Address'|locale, item.address) }}
+                        {{ v.row('Postcode'|locale, item.postcode) }}
+                        {{ v.row('Other/Note'|locale, item.additional) }}
                         {% if item.website %}
-                            <dt class="col-4">{{ 'Web-site'|locale }}</dt>
-                            <dd class="col-8"><a href="{{ item.website }}" target="_blank">{{ item.website }}</a></dd>
+                            {% set site_link %}<a class="text-primary hover:underline" href="{{ item.website }}" target="_blank" rel="noopener">{{ item.website }}</a>{% endset %}
+                            {{ v.row('Web-site'|locale, site_link) }}
                         {% endif %}
                         {% if item.messenger %}
-                            <dt class="col-4">{{ 'Messengers'|locale }}</dt>
-                            <dd class="col-8">
-                                {% for type, value in item.messenger %}
-                                    {% if value %}
-                                        <b>[{{ type }}]</b>: {{ value }}
-
-                                        {% if not loop.last %}<br>{% endif %}
-                                    {% endif %}
-                                {% endfor %}
-                            </dd>
+                            {% set messengers %}{% for type, value in item.messenger %}{% if value %}<div><b>[{{ type }}]</b> {{ value }}</div>{% endif %}{% endfor %}{% endset %}
+                            {{ v.row('Messengers'|locale, messengers) }}
                         {% endif %}
                         {% if item.legal.code or item.legal.number %}
-                            <dt class="col-4">{{ 'Registration No'|locale }}</dt>
-                            <dd class="col-8">{{ item.legal.code ?: '&mdash;' }}</dd>
-
-                            <dt class="col-4">{{ 'Tax ID'|locale }}</dt>
-                            <dd class="col-8">{{ item.legal.number ?: '&mdash;' }}</dd>
+                            {{ v.row('Registration No'|locale, item.legal.code) }}
+                            {{ v.row('Tax ID'|locale, item.legal.number) }}
                         {% endif %}
                     </dl>
-                </div>
-            </div>
-        </div>
+                {% endblock %}
+            {% endembed %}
 
-        <div class="col-xl-6">
-            <div class="card">
-                <div class="card-body">
-                    <dl class="row mb-0">
-                        <dt class="col-4">UUID</dt>
-                        <dd class="col-8">{{ item.uuid }}</dd>
-                        <dt class="col-4">{{ 'Login'|locale }}</dt>
-                        <dd class="col-8">{{ item.username ?: '&mdash;' }}</dd>
-                        <dt class="col-4">{{ 'Group'|locale }}</dt>
-                        <dd class="col-8">{{ item.group ? item.group.title : '&mdash;' }}</dd>
-                        <dt class="col-4">{{ 'External ID'|locale }}</dt>
-                        <dd class="col-8">{{ item.external_id ?: '&mdash;' }}</dd>
+            {% embed 'mixin/ui/card.twig' with {title: 'Account'|locale} %}
+                {% block body %}
+                    {% import 'mixin/ui/dl.twig' as v %}
+                    <dl>
+                        {{ v.row('UUID', item.uuid) }}
+                        {{ v.row('Login'|locale, item.username) }}
+                        {{ v.row('Group'|locale, item.group ? item.group.title : null) }}
+                        {{ v.row('External ID'|locale, item.external_id) }}
+                        {{ v.row('Publications'|locale, item.publications|count ?: null) }}
+                        {{ v.row('Orders'|locale, item.orders|count ?: null) }}
+                        {{ v.row('Social networks'|locale, item.integrations|count ? item.integrations.pluck('provider').implode(', ') : null) }}
+                        {{ v.row('Registered'|locale, item.register|df('d.m.Y H:i:s')) }}
+                        {{ v.row('Last update'|locale, item.change|df('d.m.Y H:i:s')) }}
                     </dl>
-                </div>
-            </div>
-        </div>
+                {% endblock %}
+            {% endembed %}
 
-        <div class="col-xl-6">
-            <div class="card">
-                <div class="card-body">
-                    <dl class="row mb-0">
-                        <dt class="col-4">{{ 'Publications'|locale }}</dt>
-                        <dd class="col-8">{{ item.publications|count ?: '&mdash;' }}</dd>
-                        <dt class="col-4">{{ 'Orders'|locale }}</dt>
-                        <dd class="col-8">{{ item.orders|count ?: '&mdash;' }}</dd>
-                        <dt class="col-4">{{ 'Social networks'|locale }}</dt>
-                        <dd class="col-8">{{ item.integrations|count ? item.integrations.pluck('provider').implode(', ') : '&mdash;' }}</dd>
-                    </dl>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-xl-6">
-            <div class="card">
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-12">
-                            <dl class="row mb-0">
-                                <dt class="col-4">{{ 'Registered'|locale }}</dt>
-                                <dd class="col-8">{{ item.register|df('d.m.Y H:i:s') }}</dd>
-                                <dt class="col-4">{{ 'Last update'|locale }}</dt>
-                                <dd class="col-8">{{ item.change|df('d.m.Y H:i:s') }}</dd>
-                            </dl>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-xl-12">
-            <div class="card">
-                <div class="card-body">
-                    <dl class="row mb-0">
-                        {% for token in item.tokens %}
-                            <dt class="col-4" data-unique="{{ token.unique }}">
-                                {{ token.comment ?? '&mdash;' }} ({{ token.ip }})<br>
-                                {{ token.date|df('d.m.Y H:i:s') }}
-                            </dt>
-                            <dd class="col-8">{{ token.agent }}</dd>
-                        {% endfor %}
-                    </dl>
-                </div>
-            </div>
+            {% if item.tokens|length %}
+                {% embed 'mixin/ui/card.twig' with {title: 'Sessions'|locale} %}
+                    {% block body %}
+                        <ul class="divide-y text-sm">
+                            {% for token in item.tokens %}
+                                <li class="py-2.5" data-unique="{{ token.unique }}">
+                                    <div class="flex justify-between gap-3"><span>{{ token.comment ?? '—' }} <span class="text-muted-foreground">({{ token.ip }})</span></span><span class="whitespace-nowrap text-muted-foreground">{{ token.date|df('d.m.Y H:i:s') }}</span></div>
+                                    <div class="truncate text-xs text-muted-foreground" title="{{ token.agent }}">{{ token.agent }}</div>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% endblock %}
+                {% endembed %}
+            {% endif %}
         </div>
     </div>
 {% endblock %}

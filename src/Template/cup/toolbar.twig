@@ -1,63 +1,48 @@
 {% if user and ('cup:main' in user.group.access) %}
-    <ul class="navbar-nav topbar-nav mr-md-auto align-items-center">
-        <li class="nav-item">
-            {% include 'cup/donate.twig' %}
-        </li>
-    </ul>
+    {% include 'cup/donate.twig' %}
 
     {% if parameter('common_site_enabled', 'yes') != 'yes' %}
-        <a href="/cup/parameters" class="d-block badge badge-danger mx-2 mt-2 mb-1 w-100">
-            {{ 'Site disabled!'|locale }}
+        <a href="/cup/parameters" class="inline-flex items-center gap-1.5 rounded-md bg-destructive px-2.5 py-1 text-xs font-medium text-white">
+            {{ icon('triangle-alert', 'size-3.5') }}{{ 'Site disabled!'|locale }}
         </a>
     {% endif %}
 
-    <ul class="navbar-nav topbar-nav ml-md-2 align-items-center">
+    <div class="ml-auto flex items-center gap-1">
         {% for plugin in plugins.where('toolbar', true) %}
             {% for item in plugin.getToolbarItems() %}
                 <!-- {{ plugin.getCredentials('name') }} -->
-                {% include item %}
+                <ul class="flex list-none items-center">{% include item %}</ul>
             {% endfor %}
         {% endfor %}
 
-        <li class="nav-item">
-            <a href="#" class="nav-link quick-sidebar-toggler">
-                <i class="fa fa-th"></i>
-            </a>
-        </li>
+        <button type="button" class="inline-flex size-9 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground" @click="$store.theme.toggle()" aria-label="{{ 'Theme'|locale }}">
+            <span class="dark:hidden">{{ icon('moon', 'size-4') }}</span>
+            <span class="hidden dark:inline">{{ icon('sun', 'size-4') }}</span>
+        </button>
 
-        <li class="nav-item">
-            <a class="nav-link" href="/" target="_blank">
-                <i class="fas fa-globe"></i>
-            </a>
-        </li>
+        <button type="button" class="inline-flex size-9 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground" @click="$store.panel.open = !$store.panel.open" aria-label="{{ 'Tasks'|locale }}">
+            {{ icon('list-checks', 'size-4') }}
+        </button>
 
-        <li class="nav-item dropdown hidden-caret">
-            <a class="dropdown-toggle profile-pic" data-toggle="dropdown" href="#" aria-expanded="false">
-                <div class="avatar-sm">
-                    <img src="{{ user.avatar(40) }}" alt="{{ user.firstname }}" class="avatar-img rounded-circle">
+        <a href="/" target="_blank" class="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground" aria-label="{{ 'Site'|locale }}">
+            {{ icon('globe', 'size-4') }}
+        </a>
+
+        {% embed 'mixin/ui/dropdown.twig' with {label: user.name('short'), align: 'end'} %}
+            {% block trigger %}<img src="{{ user.avatar(40) }}" alt="{{ user.firstname }}" class="size-8 rounded-full">{% endblock %}
+            {% block menu %}
+                {% import 'mixin/ui/menu.twig' as menu %}
+                <div class="flex items-center gap-3 px-2 py-2">
+                    <img src="{{ user.avatar(60) }}" alt="" class="size-10 rounded-full">
+                    <div class="min-w-0">
+                        <div class="truncate text-sm font-medium">{{ user.name('short') }}</div>
+                        <div class="truncate text-xs text-muted-foreground">{{ user.email }}</div>
+                    </div>
                 </div>
-            </a>
-            <ul class="dropdown-menu dropdown-user animated fadeIn">
-                <div class="dropdown-user-scroll scrollbar-outer">
-                    <li>
-                        <div class="user-box">
-                            <div class="avatar-lg"><img src="{{ user.avatar(60) }}" alt="image profile" class="avatar-img rounded"></div>
-                            <div class="u-text">
-                                <h4>{{ user.name('short') }}</h4>
-                                <p class="text-muted">{{ user.email }}</p>
-                            </div>
-                        </div>
-                    </li>
-                    <li>
-                        <div class="dropdown-divider"></div>
-                        <a class="dropdown-item" href="/cup/user/{{ user.uuid }}/view">{{ 'Profile'|locale }}</a>
-                    </li>
-                    <li>
-                        <div class="dropdown-divider"></div>
-                        <a class="dropdown-item" href="/auth/logout?redirect=/cup">{{ 'Exit'|locale }}</a>
-                    </li>
-                </div>
-            </ul>
-        </li>
-    </ul>
+                {{ menu.separator() }}
+                {{ menu.item('Profile'|locale, '/cup/user/' ~ user.uuid ~ '/view', 'user') }}
+                {{ menu.item('Exit'|locale, '/auth/logout?redirect=/cup', 'log-out') }}
+            {% endblock %}
+        {% endembed %}
+    </div>
 {% endif %}

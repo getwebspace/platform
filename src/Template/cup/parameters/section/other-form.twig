@@ -1,0 +1,10 @@
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Enable Forms',
+    'description': 'Ability to create forms to receive completed questionnaires from clients',
+    'type': 'select',
+    'name': 'form[is_enabled]',
+    'args': {
+        'option': _(['yes', 'no']),
+        'selected': 'yes'
+    }
+} %}

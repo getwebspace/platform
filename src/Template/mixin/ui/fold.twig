@@ -1,0 +1,10 @@
+{#
+    A card of the side column that is folded until it is needed (opens by itself when a field in it has an error).
+    {% embed 'mixin/ui/fold.twig' with {title: 'SEO'} %}{% block body %}...{% endblock %}{% endembed %}
+#}
+<section class="rounded-xl border bg-card text-card-foreground shadow-sm" x-data="{ open: false }" x-init="open = !!$el.querySelector('[data-error]')">
+    <button type="button" @click="open = !open" :aria-expanded="open" class="flex w-full cursor-pointer items-center justify-between gap-2 px-4 py-3 text-left text-sm font-semibold">
+        {{ title }}<span class="transition-transform" :class="open && 'rotate-90'">{{ icon('chevron-right', 'size-4 text-muted-foreground') }}</span>
+    </button>
+    <div x-cloak x-show="open" class="border-t p-4">{% block body %}{% endblock %}</div>
+</section>

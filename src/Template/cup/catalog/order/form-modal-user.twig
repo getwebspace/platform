@@ -1,161 +1,39 @@
-<div data-order-modal-user class="modal">
-    <div class="row">
-        <div class="col-12">
-            {% include 'cup/form.twig' with {
-                'label': 'Client'|locale,
-                'type': 'text',
-                'postfix_btn': '<a href="/cup/user/add" target="_blank" class="btn btn-outline-secondary btn-icon h-100"><i class="fas fa-user-plus" style="padding-top: 2px;"></i></a>',
-                'args': {
-                    'value': order.user ? order.user.name() : '',
-                    'list': 'users',
-                    'autocomplete': 'off',
-                }
-            } %}
-
-            <datalist id="users">
-                {% if order.user %}
-                    <option data-json="{{ order.user }}" value="{{ order.user.name() }}">{{ [order.user.phone, order.user.email]|join(' ')|trim }}</option>
-                {% endif %}
-            </datalist>
-
-            <div style="display: none">
-                {% include 'cup/form.twig' with {
-                    'type': 'hidden',
-                    'name': 'user_uuid',
-                    'args': {
-                        'value': order.user ? order.user.uuid : ''
-                    }
-                } %}
+{# The client profile dialog of the order form; the component "orderCustomer" is on the form (form.twig) #}
+{% embed 'mixin/ui/modal.twig' with {name: 'order-user', title: 'Client'|locale, size: 'lg'} %}
+    {% block body %}
+        {% import 'mixin/ui/button.twig' as ui %}
+        {% set control = 'h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none' %}
+        <div class="grid gap-4">
+            <div x-data="entitySearch('/cup/api/v1/user', {label: 'name.full', sub: ['phone', 'email']})" @entity-picked.stop="pickProfile($event.detail)" class="grid gap-1.5">
+                <label class="text-sm font-medium">{{ 'Client'|locale }}</label>
+                <div class="flex gap-2">
+                    <div class="min-w-0 flex-1">{% include 'mixin/ui/search-box.twig' with {placeholder: 'Search'|locale} %}</div>
+                    {{ ui.button('', 'outline', 'icon', 'user-plus', '/cup/user/add', attrs={'target': '_blank', 'title': 'Create user'|locale}) }}
+                </div>
             </div>
-        </div>
 
-        <div class="col-6">
-            {% include 'cup/form.twig' with {
-                'label': 'Firstname'|locale,
-                'type': 'text',
-                'name': 'firstname',
-                'args': {
-                    'value': order.user ? order.user.firstname : '',
-                }
-            } %}
-        </div>
-
-        <div class="col-6">
-            {% include 'cup/form.twig' with {
-                'label': 'Lastname'|locale,
-                'type': 'text',
-                'name': 'lastname',
-                'args': {
-                    'value': order.user ? order.user.lastname : '',
-                }
-            } %}
-        </div>
-
-        <div class="col-6">
-            {% include 'cup/form.twig' with {
-                'label': 'Phone'|locale,
-                'type': 'tel',
-                'name': 'phone',
-                'args': {
-                    'value': order.phone,
-                }
-            } %}
-        </div>
-
-        <div class="col-6">
-            {% include 'cup/form.twig' with {
-                'label': 'E-Mail',
-                'type': 'email',
-                'name': 'email',
-                'args': {
-                    'value': order.email,
-                }
-            } %}
-        </div>
-
-        <div class="col-6">
-            {% include 'cup/form.twig' with {
-                'label': 'Country'|locale,
-                'type': 'text',
-                'name': 'country',
-                'args': {
-                    'value': order.user ? order.user.country : '',
-                }
-            } %}
-        </div>
-
-        <div class="col-6">
-            {% include 'cup/form.twig' with {
-                'label': 'City'|locale,
-                'type': 'text',
-                'name': 'city',
-                'args': {
-                    'value': order.user ? order.user.city : '',
-                }
-            } %}
-        </div>
-
-        <div class="col-6">
-            {% include 'cup/form.twig' with {
-                'label': 'Postcode'|locale,
-                'type': 'text',
-                'name': 'postcode',
-                'args': {
-                    'value': order.user ? order.user.postcode : '',
-                }
-            } %}
-        </div>
-
-        <div class="col-6">
-            {% include 'cup/form.twig' with {
-                'label': 'Company'|locale,
-                'type': 'text',
-                'name': 'company[title]',
-                'args': {
-                    'value': order.user ? order.user.company.title : '',
-                }
-            } %}
-        </div>
-
-        <div class="col-12">
-            {% include 'cup/form.twig' with {
-                'label': 'Address'|locale,
-                'type': 'textarea',
-                'name': 'address',
-                'args': {
-                    'value': order.user ? order.user.address : '',
-                    'style': 'min-height: 80px;'
-                }
-            } %}
-        </div>
-
-        <div class="col-6">
-            {% include 'cup/form.twig' with {
-                'label': 'Group'|locale,
-                'type': 'select',
-                'name': 'group_uuid',
-                'args': {
-                    'option': _({'': 'WITHOUT_GROUP'}|merge(groups.pluck('title', 'uuid').all())),
-                    'selected': order.user.group_uuid ?? parameter('user_group', null)
-                }
-            } %}
-        </div>
-
-        <div class="col-6">
-            {% include 'cup/form.twig' with {
-                'label': 'Address format'|locale,
-                'type': 'select',
-                'args': {
-                    'data': {'address-format': ''},
-                    'option': reference('address_format').pluck('title', 'value.format'),
-                }
-            } %}
-        </div>
-
-        <div class="col-12">
-            <div class="text-right">
-                <button type="button" class="btn btn-outline-info">{{ 'Select user'|locale }}</button>
+            <div class="grid gap-4 sm:grid-cols-2">
+                {% for key, label in {'firstname': 'Firstname', 'lastname': 'Lastname', 'phone': 'Telephone', 'email': 'E-Mail', 'country': 'Country', 'city': 'City', 'postcode': 'Postcode', 'company': 'Company'} %}
+                    <div class="grid gap-1.5"><label class="text-sm font-medium">{{ label|locale }}</label><input type="text" x-model="user.{{ key }}" class="{{ control }}"></div>
+                {% endfor %}
+                <div class="grid gap-1.5 sm:col-span-2"><label class="text-sm font-medium">{{ 'Address'|locale }}</label><textarea x-model="user.address" rows="2" class="min-h-16 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none"></textarea></div>
+                <div class="grid gap-1.5">
+                    <label class="text-sm font-medium">{{ 'Group'|locale }}</label>
+                    <select x-model="user.group_uuid" class="{{ control }}" data-native>
+                        <option value="">{{ 'WITHOUT_GROUP'|locale }}</option>
+                        {% for uuid, title in groups.pluck('title', 'uuid').all() %}<option value="{{ uuid }}">{{ title }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="grid gap-1.5">
+                    <label class="text-sm font-medium">{{ 'Address format'|locale }}</label>
+                    <select x-model="format" class="{{ control }}" data-native>
+                        <option value=""></option>
+                        {% for format, title in reference('address_format').pluck('title', 'value.format').all() %}<option value="{{ format }}">{{ title }}</option>{% endfor %}
+                    </select>
+                </div>
             </div>
+
+            <div class="flex justify-end">{{ ui.button('Select user'|locale, 'default', 'md', 'check', attrs={'@click': 'apply()', ':disabled': 'busy || !format'}) }}</div>
         </div>
-    </div>
-</div>
+    {% endblock %}
+{% endembed %}

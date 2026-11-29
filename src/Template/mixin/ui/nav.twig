@@ -1,0 +1,29 @@
+{# Sidebar items. `active` is the href of the best matching item (computed in cup/navigation.twig). #}
+{% macro section(label) %}
+    <div class="px-3 pt-5 pb-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">{{ label }}</div>
+{% endmacro %}
+
+{% macro link(item, active) %}
+    <a href="{{ item.href }}" {% if item.href == active %}aria-current="page"{% endif %}
+        class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors {{ item.href == active ? 'bg-accent font-medium text-accent-foreground' : 'text-foreground/80 hover:bg-accent hover:text-accent-foreground' }}">
+        {{ icon(item.icon, 'size-4') }}<span class="truncate">{{ item.label }}</span>
+    </a>
+{% endmacro %}
+
+{% macro group(item, active) %}
+    {%- set open = false -%}
+    {%- for child in item.children %}{% if child.href == active %}{% set open = true %}{% endif %}{% endfor -%}
+    <div x-data="{ open: {{ open ? 'true' : 'false' }} }">
+        <button type="button" @click="open = !open" :aria-expanded="open"
+            class="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-3 py-2 text-sm text-foreground/80 transition-colors hover:bg-accent hover:text-accent-foreground">
+            {{ icon(item.icon, 'size-4') }}<span class="truncate">{{ item.label }}</span>
+            <span class="ml-auto transition-transform" :class="open && 'rotate-90'">{{ icon('chevron-right', 'size-4 text-muted-foreground') }}</span>
+        </button>
+        <div x-cloak x-show="open" class="mt-1 ml-5 grid gap-0.5 border-l pl-2">
+            {%- for child in item.children %}
+                <a href="{{ child.href }}" {% if child.href == active %}aria-current="page"{% endif %}
+                    class="truncate rounded-md px-3 py-1.5 text-sm transition-colors {{ child.href == active ? 'bg-accent font-medium text-accent-foreground' : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground' }}">{{ child.label }}</a>
+            {%- endfor %}
+        </div>
+    </div>
+{% endmacro %}

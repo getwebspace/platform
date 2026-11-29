@@ -1,55 +1,17 @@
 {% extends 'cup/layout.twig' %}
 
-{% block breadcrumb %}
-    <div class="page-inner py-5">
-        <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row">
-            <div>
-                <h2 class="text-white pb-2 fw-bold">
-                    {{ 'Control Panel'|locale }}
-                </h2>
-                <h5 class="text-white op-7 mb-2">
-                    {{ 'Welcome'|locale }}, {{ user.name('full') ?: user.username }} &middot; {{ 'now'|df('l, d F Y') }}
-                </h5>
-            </div>
-            <div class="ml-md-auto py-2 py-md-0">
-                {% if enabled.publication %}
-                    <a href="/cup/publication/add" class="btn btn-white btn-border btn-round mr-2">
-                        <i class="fas fa-plus mr-1"></i>{{ 'Publication'|locale }}
-                    </a>
-                {% endif %}
-                {% if enabled.catalog %}
-                    <a href="/cup/catalog/product/add" class="btn btn-white btn-border btn-round mr-2">
-                        <i class="fas fa-plus mr-1"></i>{{ 'Product'|locale }}
-                    </a>
-                {% endif %}
-                {% if enabled.page %}
-                    <a href="/cup/page/add" class="btn btn-secondary btn-round">
-                        <i class="fas fa-plus mr-1"></i>{{ 'Page'|locale }}
-                    </a>
-                {% endif %}
-            </div>
-        </div>
-    </div>
+{% block heading %}{{ 'Control Panel'|locale }}{% endblock %}
+{% block subheading %}{{ 'Welcome'|locale }}, {{ user.name('full') ?: user.username }} &middot; {{ 'now'|df('l, d F Y') }}{% endblock %}
+{% block actions %}
+    {% import 'mixin/ui/button.twig' as ui %}
+    {% if enabled.publication %}{{ ui.button('Publication'|locale, 'outline', 'md', 'plus', '/cup/publication/add') }}{% endif %}
+    {% if enabled.catalog %}{{ ui.button('Product'|locale, 'outline', 'md', 'plus', '/cup/catalog/product/add') }}{% endif %}
+    {% if enabled.page %}{{ ui.button('Page'|locale, 'default', 'md', 'plus', '/cup/page/add') }}{% endif %}
 {% endblock %}
 
 {% block content %}
-    <style>
-        /* KPI tiles: a grid instead of bootstrap columns, so five tiles never wrap as 4 + 1 with a stretched tail */
-        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 0 20px; }
-        .kpi-grid .card-stats { margin-bottom: 20px; }
-        .kpi-grid .card-body > .row { flex-wrap: nowrap; align-items: center; }
-        .kpi-grid .col-icon { flex: 0 0 auto; width: auto; padding-right: 0; }
-        .kpi-grid .icon-big { width: 48px; height: 48px; line-height: 48px; font-size: 1.4rem; }
-        .kpi-grid .col-stats { flex: 1 1 0; min-width: 0; margin-left: 0 !important; }
-        /* the same text height in every tile: 2 lines of label, the number, 1-2 lines below */
-        .kpi-grid .numbers { min-height: 6.6em; display: flex; flex-direction: column; justify-content: center; }
-        .kpi-grid .numbers .card-category { line-height: 1.3; margin: 0; }
-        .kpi-grid .numbers .card-title { margin: 2px 0; }
-        /* activity tables: tighter cells, so they fit a half-width card */
-        .table-responsive .table > tbody > tr > td { padding-left: 8px !important; padding-right: 8px !important; }
-        .table-responsive .table > tbody > tr > td:first-child { padding-left: 20px !important; }
-        .table-responsive .table > tbody > tr > td:last-child { padding-right: 20px !important; }
-    </style>
+    {% import 'mixin/ui/stat.twig' as kpi_ui %}
+    {% import 'mixin/ui/badge.twig' as badge %}
 
     {% set show_chart = enabled.catalog and revenue and revenue.orders %}
     {% set attention_total = attention.users
@@ -59,492 +21,249 @@
         + (attention.review ?? 0)
         + (attention.orders ?? 0) %}
 
-    {# ----------------------------------------------------------------- #}
-    {# KPI tiles                                                         #}
-    {# ----------------------------------------------------------------- #}
-    <div class="kpi-grid mb-2">
-        {% if enabled.catalog and revenue %}
-            <div class="d-flex">
-                <div class="card card-stats card-round w-100">
-                    <div class="card-body">
-                        <div class="row align-items-center">
-                            <div class="col-icon">
-                                <div class="icon-big text-center icon-success bubble-shadow-small">
-                                    <i class="fas fa-wallet"></i>
-                                </div>
+    <div class="grid gap-6" {% if enabled.catalog and revenue %}x-data="dashPeriod({{ revenue.daily|json_encode }})"{% endif %}>
+        {# --- KPI tiles ------------------------------------------------------------------ #}
+        <div class="grid grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] gap-4">
+            {% if enabled.catalog and revenue %}
+                {% for tile in [
+                    {label: 'Revenue'|locale, icon: 'wallet', tone: 'bg-success/10 text-success', value: 'money(revenue)', key: 'sum', sub: "'" ~ ('Average check'|locale) ~ ": ' + money(check)"},
+                    {label: 'Orders'|locale, icon: 'shopping-bag', tone: 'bg-primary/10 text-primary', value: 'orders', key: 'order_count', sub: "'" ~ ('Today'|locale) ~ ': ' ~ revenue.today_orders ~ "'"},
+                ] %}
+                    <div class="flex items-center gap-4 rounded-xl border bg-card p-5 text-card-foreground shadow-sm">
+                        <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-lg {{ tile.tone }}">{{ icon(tile.icon, 'size-5') }}</span>
+                        <div class="min-w-0">
+                            <div class="text-sm leading-snug text-muted-foreground">{{ tile.label }}, <span x-text="period"></span> {{ 'days'|locale }}</div>
+                            <div class="flex items-baseline gap-2">
+                                <span class="text-2xl font-semibold leading-tight tracking-tight" x-text="{{ tile.value }}"></span>
+                                <span x-cloak x-show="trend('{{ tile.key }}') !== null" class="text-xs font-medium" :class="trend('{{ tile.key }}') >= 0 ? 'text-success' : 'text-destructive'" x-text="(trend('{{ tile.key }}') > 0 ? '+' : '') + trend('{{ tile.key }}') + '%'" title="{{ 'vs previous period'|locale }}"></span>
                             </div>
-                            <div class="col col-stats ml-3 ml-sm-0">
-                                <div class="numbers">
-                                    <p class="card-category">{{ 'Revenue, 30 days'|locale }}</p>
-                                    <h4 class="card-title">{{ revenue.total|number_format(0, '.', ' ') }}</h4>
-                                    <p class="card-category">{{ 'Average check'|locale }}: {{ revenue.avg_check|number_format(0, '.', ' ') }}</p>
-                                </div>
-                            </div>
+                            <div class="truncate text-xs text-muted-foreground" x-text="{{ tile.sub|raw }}"></div>
                         </div>
                     </div>
-                </div>
-            </div>
-            <div class="d-flex">
-                <div class="card card-stats card-round w-100">
-                    <div class="card-body">
-                        <div class="row align-items-center">
-                            <div class="col-icon">
-                                <div class="icon-big text-center icon-primary bubble-shadow-small">
-                                    <i class="fas fa-shopping-bag"></i>
-                                </div>
-                            </div>
-                            <div class="col col-stats ml-3 ml-sm-0">
-                                <div class="numbers">
-                                    <p class="card-category">{{ 'Orders, 30 days'|locale }}</p>
-                                    <h4 class="card-title">{{ revenue.orders }}</h4>
-                                    <p class="card-category">{{ 'Today'|locale }}: {{ revenue.today_orders }}</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        {% endif %}
+                {% endfor %}
+            {% endif %}
+            {{ kpi_ui.stat('New users, 7 days'|locale, kpi.users_week, 'Active total'|locale ~ ': ' ~ kpi.users_total, 'user-plus', 'info') }}
+            {% if enabled.form %}
+                {{ kpi_ui.stat('Form submissions, 7 days'|locale, kpi.form_data_week, 'All time'|locale ~ ': ' ~ kpi.form_data_total, 'inbox', 'primary') }}
+            {% endif %}
+            {% if enabled.guestbook %}
+                {{ kpi_ui.stat('New comments, 7 days'|locale, kpi.guestbook_week, null, 'message-circle-more', 'warning') }}
+            {% endif %}
+            {% if enabled.file and kpi.files_total %}
+                {{ kpi_ui.stat('Files'|locale, kpi.files_total, kpi.files_size ? convert_size(kpi.files_size) : null, 'hard-drive', 'muted') }}
+            {% endif %}
+        </div>
 
-        <div class="d-flex">
-            <div class="card card-stats card-round w-100">
-                <div class="card-body">
-                    <div class="row align-items-center">
-                        <div class="col-icon">
-                            <div class="icon-big text-center icon-info bubble-shadow-small">
-                                <i class="fas fa-user-plus"></i>
+        {# --- chart and what needs attention --------------------------------------------- #}
+        <div class="grid gap-6 lg:grid-cols-3">
+            {% if show_chart %}
+                <div class="lg:col-span-2">
+                    {% embed 'mixin/ui/card.twig' with {
+                        title: 'Orders and Revenue'|locale,
+                        actions: '<div class="inline-flex rounded-md border p-0.5 text-xs"><template x-for="p in periods" :key="p"><button type="button" class="cursor-pointer rounded px-2 py-1" :class="period === p ? \'bg-secondary font-medium\' : \'text-muted-foreground\'" @click="set(p)" x-text="p"></button></template></div><a class="text-sm text-primary hover:underline" href="/cup/catalog/statistic">' ~ ('Statistic'|locale) ~ '</a>',
+                        daily: revenue.daily|slice(-30)
+                    } %}
+                        {% block body %}
+                            <div class="relative h-64" x-data="revenueChart({{ (daily)|json_encode }}, {{ {revenue: 'Revenue'|locale, check: 'Average check'|locale, orders: 'Orders'|locale}|json_encode }})">
+                                <canvas x-ref="canvas"></canvas>
                             </div>
-                        </div>
-                        <div class="col col-stats ml-3 ml-sm-0">
-                            <div class="numbers">
-                                <p class="card-category">{{ 'New users, 7 days'|locale }}</p>
-                                <h4 class="card-title">{{ kpi.users_week }}</h4>
-                                <p class="card-category">{{ 'Active total'|locale }}: {{ kpi.users_total }}</p>
-                            </div>
-                        </div>
-                    </div>
+                        {% endblock %}
+                    {% endembed %}
                 </div>
+            {% endif %}
+
+            <div class="{{ show_chart ? '' : 'lg:col-span-3' }}">
+                {% embed 'mixin/ui/card.twig' with {title: 'Needs attention'|locale, flush: true, attention: attention, total: attention_total} %}
+                    {% block body %}
+                        {% if total %}
+                            {% set rows = [
+                                {n: attention.orders ?? 0, href: '/cup/catalog/order', icon: 'shopping-cart', tone: 'text-primary', text: 'Orders awaiting processing'|locale},
+                                {n: attention.guestbook ?? 0, href: '/cup/guestbook', icon: 'messages-square', tone: 'text-warning', text: 'Comments on moderation'|locale},
+                                {n: attention.review ?? 0, href: '/cup/catalog/review', icon: 'star', tone: 'text-warning', text: 'Reviews on moderation'|locale},
+                                {n: attention.users, href: '/cup/user', icon: 'clock', tone: 'text-primary', text: 'Users awaiting confirmation'|locale},
+                                {n: attention.tasks_error, href: '/cup/logs', icon: 'triangle-alert', tone: 'text-destructive', text: 'Failed background tasks'|locale},
+                                {n: attention.tasks_active, href: null, icon: 'loader-circle', tone: 'text-muted-foreground', text: 'Background tasks in progress'|locale},
+                            ] %}
+                            <ul class="divide-y text-sm">
+                                {% for row in rows|filter(r => r.n) %}
+                                    <li>
+                                        {% set inner %}
+                                            <span class="flex items-center gap-2.5">{{ icon(row.icon, 'size-4 ' ~ row.tone) }}{{ row.text }}</span>
+                                            <span class="rounded-full bg-muted px-2 py-0.5 text-xs font-medium">{{ row.n }}</span>
+                                        {% endset %}
+                                        {% if row.href %}
+                                            <a href="{{ row.href }}" class="flex items-center justify-between gap-3 px-6 py-3 hover:bg-accent/50">{{ inner }}</a>
+                                        {% else %}
+                                            <div class="flex items-center justify-between gap-3 px-6 py-3">{{ inner }}</div>
+                                        {% endif %}
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p class="flex items-center gap-2.5 px-6 py-6 text-sm text-muted-foreground">{{ icon('circle-check', 'size-4 text-success') }}{{ 'Everything is in order, no pending items'|locale }}</p>
+                        {% endif %}
+                    {% endblock %}
+                {% endembed %}
             </div>
         </div>
 
-        {% if enabled.form %}
-            <div class="d-flex">
-                <div class="card card-stats card-round w-100">
-                    <div class="card-body">
-                        <div class="row align-items-center">
-                            <div class="col-icon">
-                                <div class="icon-big text-center icon-secondary bubble-shadow-small">
-                                    <i class="fas fa-inbox"></i>
-                                </div>
-                            </div>
-                            <div class="col col-stats ml-3 ml-sm-0">
-                                <div class="numbers">
-                                    <p class="card-category">{{ 'Form submissions, 7 days'|locale }}</p>
-                                    <h4 class="card-title">{{ kpi.form_data_week }}</h4>
-                                    <p class="card-category">{{ 'All time'|locale }}: {{ kpi.form_data_total }}</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        {% endif %}
+        {# --- recent activity ------------------------------------------------------------ #}
+        <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {% if enabled.catalog and activity.orders|length %}
+                {% embed 'mixin/ui/card.twig' with {title: 'Latest orders'|locale, flush: true, actions: '<a class="text-sm text-primary hover:underline" href="/cup/catalog/order">' ~ ('All'|locale) ~ '</a>', items: activity.orders} %}
+                    {% block body %}
+                        <table class="w-full text-sm" data-table>
+                            <tbody>
+                                {% for item in items %}
+                                    <tr>
+                                        <td><a class="font-medium hover:underline" href="/cup/catalog/order/{{ item.uuid }}/edit">{{ item.serial ?: '—' }}</a></td>
+                                        <td class="max-w-32 truncate" title="{{ item.delivery.client ?? item.email }}">{{ item.delivery.client ?? item.email ?: '—' }}</td>
+                                        <td class="text-right whitespace-nowrap">{{ item.totalSum()|number_format(2, '.', ' ') }}</td>
+                                        <td class="whitespace-nowrap text-right text-muted-foreground">{{ item.date|df('d.m.Y') }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% endblock %}
+                {% endembed %}
+            {% endif %}
 
-        {% if enabled.guestbook %}
-            <div class="d-flex">
-                <div class="card card-stats card-round w-100">
-                    <div class="card-body">
-                        <div class="row align-items-center">
-                            <div class="col-icon">
-                                <div class="icon-big text-center icon-warning bubble-shadow-small">
-                                    <i class="fas fa-comment-dots"></i>
-                                </div>
-                            </div>
-                            <div class="col col-stats ml-3 ml-sm-0">
-                                <div class="numbers">
-                                    <p class="card-category">{{ 'New comments, 7 days'|locale }}</p>
-                                    <h4 class="card-title">{{ kpi.guestbook_week }}</h4>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        {% endif %}
+            {% if enabled.form and activity.forms|length %}
+                {% embed 'mixin/ui/card.twig' with {title: 'Latest form submissions'|locale, flush: true, actions: '<a class="text-sm text-primary hover:underline" href="/cup/form">' ~ ('All'|locale) ~ '</a>', items: activity.forms} %}
+                    {% block body %}
+                        <table class="w-full text-sm" data-table>
+                            <tbody>
+                                {% for item in items %}
+                                    <tr>
+                                        <td>{% if item.form %}<a class="hover:underline" href="/cup/form/{{ item.form_uuid }}/view/{{ item.uuid }}">{{ item.form.title|u.truncate(40, '…') }}</a>{% else %}{{ 'Form'|locale }}{% endif %}</td>
+                                        <td class="whitespace-nowrap text-right text-muted-foreground">{{ item.date|df('d.m.Y H:i') }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% endblock %}
+                {% endembed %}
+            {% endif %}
 
-        {% if enabled.file and kpi.files_total %}
-            <div class="d-flex">
-                <div class="card card-stats card-round w-100">
-                    <div class="card-body">
-                        <div class="row align-items-center">
-                            <div class="col-icon">
-                                <div class="icon-big text-center icon-primary bubble-shadow-small">
-                                    <i class="fas fa-hdd"></i>
-                                </div>
-                            </div>
-                            <div class="col col-stats ml-3 ml-sm-0">
-                                <div class="numbers">
-                                    <p class="card-category">{{ 'Files'|locale }}</p>
-                                    <h4 class="card-title">{{ kpi.files_total }}</h4>
-                                    {% if kpi.files_size %}
-                                        <p class="card-category">{{ convert_size(kpi.files_size) }}</p>
-                                    {% endif %}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        {% endif %}
-    </div>
+            {% if enabled.guestbook and activity.guestbook|length %}
+                {% embed 'mixin/ui/card.twig' with {title: 'Latest comments'|locale, flush: true, actions: '<a class="text-sm text-primary hover:underline" href="/cup/guestbook">' ~ ('All'|locale) ~ '</a>', items: activity.guestbook} %}
+                    {% block body %}
+                        <table class="w-full text-sm" data-table>
+                            <tbody>
+                                {% for item in items %}
+                                    <tr>
+                                        <td class="whitespace-nowrap"><a class="font-medium hover:underline" href="/cup/guestbook/{{ item.uuid }}/edit">{{ (item.name ?: '—')|u.truncate(18, '…') }}</a></td>
+                                        <td class="text-muted-foreground">{{ item.message|u.truncate(46, '…') }}{% if item.status == 'moderate' %} <span class="text-warning">· {{ 'moderate'|locale }}</span>{% endif %}</td>
+                                        <td class="whitespace-nowrap text-right text-muted-foreground">{{ item.date|df('d.m.Y') }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% endblock %}
+                {% endembed %}
+            {% endif %}
 
-    <div class="row">
-    {% if show_chart %}
-        <div class="col-lg-8 d-flex">
-                <div class="card w-100">
-                    <script>window.orders_revenue = {{ json_encode(revenue.daily) }};</script>
-                    <div class="card-header">
-                        <div class="d-flex align-items-center">
-                            <div class="card-title">{{ 'Orders and Revenue'|locale }} &middot; {{ 'Last 30 Days'|locale }}</div>
-                            <a href="/cup/catalog/statistic" class="btn btn-sm btn-secondary ml-auto">{{ 'Statistic'|locale }}</a>
-                        </div>
-                    </div>
-                    <div class="card-body">
-                        <canvas id="orders_revenue" height="200" style="display: block; width: 100%; height: 200px; max-height: 200px;"></canvas>
-                    </div>
-                </div>
-        </div>
-    {% endif %}
-        <div class="{{ show_chart ? 'col-lg-4' : 'col-12' }} d-flex">
-            <div class="card w-100">
-                <div class="card-header">
-                    <div class="card-title">
-                        <i class="fas fa-bell mr-2"></i>{{ 'Needs attention'|locale }}
-                    </div>
-                </div>
-                <div class="card-body p-0">
-                    {% if attention_total %}
-                        <div class="list-group list-group-flush">
-                            {% if attention.orders ?? 0 %}
-                                <a href="/cup/catalog/order" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-                                    <span><i class="fas fa-shopping-cart text-primary mr-2"></i>{{ 'Orders awaiting processing'|locale }}</span>
-                                    <span class="badge badge-primary badge-pill">{{ attention.orders }}</span>
-                                </a>
-                            {% endif %}
-                            {% if attention.guestbook ?? 0 %}
-                                <a href="/cup/guestbook" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-                                    <span><i class="fas fa-comments text-warning mr-2"></i>{{ 'Comments on moderation'|locale }}</span>
-                                    <span class="badge badge-warning badge-pill">{{ attention.guestbook }}</span>
-                                </a>
-                            {% endif %}
-                            {% if attention.review ?? 0 %}
-                                <a href="/cup/catalog/review" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-                                    <span><i class="fas fa-star text-warning mr-2"></i>{{ 'Reviews on moderation'|locale }}</span>
-                                    <span class="badge badge-warning badge-pill">{{ attention.review }}</span>
-                                </a>
-                            {% endif %}
-                            {% if attention.users %}
-                                <a href="/cup/user" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-                                    <span><i class="fas fa-user-clock text-info mr-2"></i>{{ 'Users awaiting confirmation'|locale }}</span>
-                                    <span class="badge badge-info badge-pill">{{ attention.users }}</span>
-                                </a>
-                            {% endif %}
-                            {% if attention.tasks_error %}
-                                <a href="/cup/logs" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-                                    <span><i class="fas fa-exclamation-triangle text-danger mr-2"></i>{{ 'Failed background tasks'|locale }}</span>
-                                    <span class="badge badge-danger badge-pill">{{ attention.tasks_error }}</span>
-                                </a>
-                            {% endif %}
-                            {% if attention.tasks_active %}
-                                <span class="list-group-item d-flex justify-content-between align-items-center">
-                                    <span><i class="fas fa-spinner text-muted mr-2"></i>{{ 'Background tasks in progress'|locale }}</span>
-                                    <span class="badge badge-secondary badge-pill">{{ attention.tasks_active }}</span>
-                                </span>
-                            {% endif %}
-                        </div>
+            {% if enabled.publication and activity.publications|length %}
+                {% embed 'mixin/ui/card.twig' with {title: 'Latest publications'|locale, flush: true, actions: '<a class="text-sm text-primary hover:underline" href="/cup/publication">' ~ ('All'|locale) ~ '</a>', items: activity.publications} %}
+                    {% block body %}
+                        <table class="w-full text-sm" data-table>
+                            <tbody>
+                                {% for item in items %}
+                                    <tr>
+                                        <td><a class="hover:underline" href="/cup/publication/{{ item.uuid }}/edit">{{ item.title|u.truncate(48, '…') }}</a></td>
+                                        <td class="whitespace-nowrap text-right text-muted-foreground">{{ item.date|df('d.m.Y') }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% endblock %}
+                {% endembed %}
+            {% endif %}
+
+            {% embed 'mixin/ui/card.twig' with {title: 'Latest registrations'|locale, flush: true, actions: '<a class="text-sm text-primary hover:underline" href="/cup/user">' ~ ('All'|locale) ~ '</a>', items: activity.users} %}
+                {% block body %}
+                    {% if items|length %}
+                        <table class="w-full text-sm" data-table>
+                            <tbody>
+                                {% for item in items %}
+                                    <tr>
+                                        <td>
+                                            <a class="hover:underline" href="/cup/user/{{ item.uuid }}/view">{{ (item.name('full') ?: item.username ?: item.email)|u.truncate(30, '…') }}</a>
+                                            {% if item.status == 'confirmation' %}<span class="ml-1 text-xs text-muted-foreground">· {{ 'confirmation'|locale }}</span>{% endif %}
+                                            {% if item.status == 'block' %}<span class="ml-1 text-xs text-destructive">· {{ 'block'|locale }}</span>{% endif %}
+                                        </td>
+                                        <td class="whitespace-nowrap text-right text-muted-foreground">{{ item.register|df('d.m.Y') }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
                     {% else %}
-                        <div class="p-4 text-center text-muted">
-                            <i class="fas fa-check-circle text-success mr-2"></i>{{ 'Everything is in order, no pending items'|locale }}
-                        </div>
+                        <p class="px-6 py-6 text-center text-sm text-muted-foreground">{{ 'No data'|locale }}</p>
                     {% endif %}
-                </div>
-            </div>
+                {% endblock %}
+            {% endembed %}
         </div>
-    </div>
 
-    {# ----------------------------------------------------------------- #}
-    {# Recent activity                                                   #}
-    {# ----------------------------------------------------------------- #}
-    <div class="row">
-        {% if enabled.catalog and activity.orders|length %}
-            <div class="col-lg-6 d-flex">
-                <div class="card w-100">
-                    <div class="card-header">
-                        <div class="d-flex align-items-center">
-                            <div class="card-title">{{ 'Latest orders'|locale }}</div>
-                            <a href="/cup/catalog/order" class="btn btn-sm btn-secondary ml-auto">{{ 'All'|locale }}</a>
-                        </div>
-                    </div>
-                    <div class="card-body p-0">
-                        {% if activity.orders|length %}
-                            <div class="table-responsive"><table class="table table-striped mb-0">
-                                {% for item in activity.orders %}
-                                    <tr>
-                                        <td class="text-nowrap">
-                                            <a href="/cup/catalog/order/{{ item.uuid }}/edit"><b>{{ item.serial ?: '—' }}</b></a>
-                                        </td>
-                                        <td class="text-truncate" style="max-width: 120px" title="{{ item.delivery.client ?? item.email }}">{{ item.delivery.client ?? item.email ?: '—' }}</td>
-                                        <td class="text-nowrap">
-                                            {% if item.status_uuid %}<span class="badge badge-secondary">{{ item.status.title }}</span>{% endif %}
-                                        </td>
-                                        <td class="text-right text-nowrap">{{ item.totalSum()|number_format(2, '.', ' ') }}</td>
-                                        <td class="text-right text-nowrap text-muted">{{ item.date|df('d.m.Y') }}</td>
-                                    </tr>
-                                {% endfor %}
-                            </table></div>
-                        {% else %}
-                            <div class="p-4 text-center text-muted">{{ 'No data'|locale }}</div>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
-        {% endif %}
-
-        {% if enabled.form and activity.forms|length %}
-            <div class="col-lg-6 d-flex">
-                <div class="card w-100">
-                    <div class="card-header">
-                        <div class="d-flex align-items-center">
-                            <div class="card-title">{{ 'Latest form submissions'|locale }}</div>
-                            <a href="/cup/form" class="btn btn-sm btn-secondary ml-auto">{{ 'All'|locale }}</a>
-                        </div>
-                    </div>
-                    <div class="card-body p-0">
-                        {% if activity.forms|length %}
-                            <div class="table-responsive"><table class="table table-striped mb-0">
-                                {% for item in activity.forms %}
-                                    <tr>
-                                        <td>
-                                            {% if item.form %}
-                                                <a href="/cup/form/{{ item.form_uuid }}/view/{{ item.uuid }}">{{ item.form.title|u.truncate(40, '…') }}</a>
-                                            {% else %}
-                                                {{ 'Form'|locale }}
-                                            {% endif %}
-                                        </td>
-                                        <td class="text-right text-nowrap text-muted">{{ item.date|df('d.m.Y H:i') }}</td>
-                                    </tr>
-                                {% endfor %}
-                            </table></div>
-                        {% else %}
-                            <div class="p-4 text-center text-muted">{{ 'No data'|locale }}</div>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
-        {% endif %}
-
-        {% if enabled.guestbook and activity.guestbook|length %}
-            <div class="col-lg-6 d-flex">
-                <div class="card w-100">
-                    <div class="card-header">
-                        <div class="d-flex align-items-center">
-                            <div class="card-title">{{ 'Latest comments'|locale }}</div>
-                            <a href="/cup/guestbook" class="btn btn-sm btn-secondary ml-auto">{{ 'All'|locale }}</a>
-                        </div>
-                    </div>
-                    <div class="card-body p-0">
-                        {% if activity.guestbook|length %}
-                            <div class="table-responsive"><table class="table table-striped mb-0">
-                                {% for item in activity.guestbook %}
-                                    <tr>
-                                        <td class="text-nowrap">
-                                            <a href="/cup/guestbook/{{ item.uuid }}/edit">{{ (item.name ?: '—')|u.truncate(18, '…') }}</a>
-                                        </td>
-                                        <td>
-                                            {{ item.message|u.truncate(46, '…') }}
-                                            {% if item.status == 'moderate' %}<span class="badge badge-warning ml-1">{{ 'moderate'|locale }}</span>{% endif %}
-                                        </td>
-                                        <td class="text-right text-nowrap text-muted">{{ item.date|df('d.m.Y') }}</td>
-                                    </tr>
-                                {% endfor %}
-                            </table></div>
-                        {% else %}
-                            <div class="p-4 text-center text-muted">{{ 'No data'|locale }}</div>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
-        {% endif %}
-
-        {% if enabled.publication and activity.publications|length %}
-            <div class="col-lg-6 d-flex">
-                <div class="card w-100">
-                    <div class="card-header">
-                        <div class="d-flex align-items-center">
-                            <div class="card-title">{{ 'Latest publications'|locale }}</div>
-                            <a href="/cup/publication" class="btn btn-sm btn-secondary ml-auto">{{ 'All'|locale }}</a>
-                        </div>
-                    </div>
-                    <div class="card-body p-0">
-                        {% if activity.publications|length %}
-                            <div class="table-responsive"><table class="table table-striped mb-0">
-                                {% for item in activity.publications %}
-                                    <tr>
-                                        <td><a href="/cup/publication/{{ item.uuid }}/edit">{{ item.title|u.truncate(48, '…') }}</a></td>
-                                        <td class="text-right text-nowrap text-muted">{{ item.date|df('d.m.Y') }}</td>
-                                    </tr>
-                                {% endfor %}
-                            </table></div>
-                        {% else %}
-                            <div class="p-4 text-center text-muted">{{ 'No data'|locale }}</div>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
-        {% endif %}
-
-        <div class="col-lg-6 d-flex">
-            <div class="card w-100">
-                <div class="card-header">
-                    <div class="d-flex align-items-center">
-                        <div class="card-title">{{ 'Latest registrations'|locale }}</div>
-                        <a href="/cup/user" class="btn btn-sm btn-secondary ml-auto">{{ 'All'|locale }}</a>
-                    </div>
-                </div>
-                <div class="card-body p-0">
-                    {% if activity.users|length %}
-                        <div class="table-responsive"><table class="table table-striped mb-0">
-                            {% for item in activity.users %}
-                                <tr>
-                                    <td>
-                                        <a href="/cup/user/{{ item.uuid }}/view">{{ (item.name('full') ?: item.username ?: item.email)|u.truncate(30, '…') }}</a>
-                                        {% if item.status == 'confirmation' %}<span class="badge badge-info ml-1">{{ 'confirmation'|locale }}</span>{% endif %}
-                                        {% if item.status == 'block' %}<span class="badge badge-danger ml-1">{{ 'block'|locale }}</span>{% endif %}
-                                    </td>
-                                    <td class="text-right text-nowrap text-muted">{{ item.register|df('d.m.Y') }}</td>
-                                </tr>
+        {# --- summary / system / notebook ------------------------------------------------ #}
+        {% embed 'mixin/ui/tabs.twig' with {first: 'stats', key: 'dashboard', items: [
+            {id: 'stats', label: 'Site summary'|locale, icon: 'layers'},
+            {id: 'system', label: 'System'|locale, icon: 'hard-drive'},
+            {id: 'notepad', label: 'Notebook'|locale, icon: 'file-text'},
+        ]} %}
+            {% block panels %}
+                <div class="rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+                    <div x-cloak x-show="tab === 'stats'" data-tab="stats">
+                        <p class="mb-4 text-sm text-muted-foreground">{{ 'Below is the statistics of engine usage by sections'|locale }}</p>
+                        {% set summary = {
+                            ('Number of pages'|locale): stats.pages,
+                            ('Number of publications'|locale): stats.publications,
+                            ('Number of reviews'|locale): stats.guestbook,
+                            ('Number of users'|locale): stats.users,
+                            ('Number of forms'|locale): stats.forms,
+                            ('Number of categories'|locale): stats.catalog.category,
+                            ('Number of products'|locale): stats.catalog.product,
+                            ('Number of orders'|locale): stats.catalog.order,
+                            ('Number of files'|locale): stats.files,
+                            ('Number of plugins'|locale): plugins.count(),
+                        } %}
+                        <dl class="grid gap-x-10 gap-y-2 text-sm sm:grid-cols-2">
+                            {% for label, value in summary|filter(v => v) %}
+                                <div class="flex justify-between gap-4 border-b py-1.5"><dt class="text-muted-foreground">{{ label }}</dt><dd class="font-medium">{{ value }}</dd></div>
                             {% endfor %}
-                        </table></div>
-                    {% else %}
-                        <div class="p-4 text-center text-muted">{{ 'No data'|locale }}</div>
-                    {% endif %}
-                </div>
-            </div>
-        </div>
-    </div>
-
-    {# ----------------------------------------------------------------- #}
-    {# Summary / System / Notebook                                       #}
-    {# ----------------------------------------------------------------- #}
-    <div class="row">
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-header">
-                    <div class="d-flex align-items-center">
-                        <ul class="nav nav-pills nav-secondary nav-pills-no-bd ml-auto" role="tablist">
-                            <li class="nav-item">
-                                <a class="nav-link active show" data-toggle="pill" href="#stats" role="tab">{{ 'Site summary'|locale }}</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" data-toggle="pill" href="#system" role="tab">{{ 'System'|locale }}</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" data-toggle="pill" href="#notepad" role="tab">{{ 'Notebook'|locale }}</a>
-                            </li>
-                        </ul>
+                        </dl>
                     </div>
-                </div>
-                <div class="card-body">
-                    <div class="tab-content">
-                        {# Tab: Site summary #}
-                        <div class="tab-pane fade show active" id="stats" role="tabpanel">
-                            <p class="text-muted text-center">{{ 'Below is the statistics of engine usage by sections'|locale }}</p>
-                            <div class="row">
-                                <div class="col-12 col-md-6">
-                                    <table class="table table-stats">
-                                        {% if stats.pages %}
-                                            <tr><th width="60%">{{ 'Number of pages'|locale }}:</th><td class="text-right">{{ stats.pages }}</td></tr>
-                                        {% endif %}
-                                        {% if stats.publications %}
-                                            <tr><th>{{ 'Number of publications'|locale }}:</th><td class="text-right">{{ stats.publications }}</td></tr>
-                                        {% endif %}
-                                        {% if stats.guestbook %}
-                                            <tr><th>{{ 'Number of reviews'|locale }}:</th><td class="text-right">{{ stats.guestbook }}</td></tr>
-                                        {% endif %}
-                                        {% if stats.users %}
-                                            <tr><th>{{ 'Number of users'|locale }}:</th><td class="text-right">{{ stats.users }}</td></tr>
-                                        {% endif %}
-                                        {% if stats.forms %}
-                                            <tr><th>{{ 'Number of forms'|locale }}:</th><td class="text-right">{{ stats.forms }}</td></tr>
-                                        {% endif %}
-                                    </table>
-                                </div>
-                                <div class="col-12 col-md-6 border-left">
-                                    <table class="table table-stats">
-                                        {% if stats.catalog.category %}
-                                            <tr><th width="60%">{{ 'Number of categories'|locale }}:</th><td class="text-right">{{ stats.catalog.category }}</td></tr>
-                                        {% endif %}
-                                        {% if stats.catalog.product %}
-                                            <tr><th>{{ 'Number of products'|locale }}:</th><td class="text-right">{{ stats.catalog.product }}</td></tr>
-                                        {% endif %}
-                                        {% if stats.catalog.order %}
-                                            <tr><th>{{ 'Number of orders'|locale }}:</th><td class="text-right">{{ stats.catalog.order }}</td></tr>
-                                        {% endif %}
-                                        {% if stats.files %}
-                                            <tr><th>{{ 'Number of files'|locale }}:</th><td class="text-right">{{ stats.files }}</td></tr>
-                                        {% endif %}
-                                        {% if plugins.count() %}
-                                            <tr><th>{{ 'Number of plugins'|locale }}:</th><td class="text-right">{{ plugins.count() }}</td></tr>
-                                        {% endif %}
-                                    </table>
-                                </div>
+
+                    <div x-cloak x-show="tab === 'system'" data-tab="system">
+                        <p class="mb-4 text-sm text-muted-foreground">{{ 'Here is a collection of technical information about the engine and server'|locale }}</p>
+                        <dl class="grid gap-x-10 gap-y-2 text-sm sm:grid-cols-2">
+                            <div class="flex justify-between gap-4 border-b py-1.5"><dt class="text-muted-foreground">{{ 'Build'|locale }}</dt><dd class="font-medium">
+                                {{ properties.version.branch }}
+                                {% if properties.version.commit %}(<a class="text-primary hover:underline" href="https://github.com/getwebspace/platform/tree/{{ properties.version.commit }}" target="_blank">{{ SHA }}</a>){% endif %}
+                            </dd></div>
+                            <div class="flex justify-between gap-4 border-b py-1.5"><dt class="text-muted-foreground">{{ 'Operating system'|locale }}</dt><dd class="font-medium">{{ properties.os }}</dd></div>
+                            <div class="flex justify-between gap-4 border-b py-1.5"><dt class="text-muted-foreground">{{ 'PHP version'|locale }}</dt><dd class="font-medium">{{ properties.php }}</dd></div>
+                            <div class="flex justify-between gap-4 border-b py-1.5"><dt class="text-muted-foreground">{{ 'Dedicated RAM'|locale }}</dt><dd class="font-medium">{{ properties.memory_limit }}</dd></div>
+                            {% if properties.disable_functions %}<div class="flex justify-between gap-4 border-b py-1.5"><dt class="text-muted-foreground">{{ 'Disabled features'|locale }}</dt><dd class="max-w-xs truncate font-medium" title="{{ properties.disable_functions }}">{{ properties.disable_functions }}</dd></div>{% endif %}
+                            {% if properties.disable_classes %}<div class="flex justify-between gap-4 border-b py-1.5"><dt class="text-muted-foreground">{{ 'Disabled classes'|locale }}</dt><dd class="max-w-xs truncate font-medium" title="{{ properties.disable_classes }}">{{ properties.disable_classes }}</dd></div>{% endif %}
+                            <div class="flex justify-between gap-4 border-b py-1.5"><dt class="text-muted-foreground">{{ 'Maximum upload file size'|locale }}</dt><dd class="font-medium">{{ properties.upload_max_filesize }}</dd></div>
+                            <div class="flex justify-between gap-4 border-b py-1.5"><dt class="text-muted-foreground">{{ 'Maximum downloadable files'|locale }}</dt><dd class="font-medium">{{ properties.max_file_uploads }}</dd></div>
+                        </dl>
+                    </div>
+
+                    <div x-cloak x-show="tab === 'notepad'" data-tab="notepad">
+                        <form action="/cup/parameters?return=/cup" method="post" class="grid gap-4">
+                            <p class="text-sm text-muted-foreground">{{ 'Here you can save your own notes and memos'|locale }}</p>
+                            {% include 'cup/editor.twig' with {
+                                'name': 'notepad[' ~ user.username ~ ']',
+                                'args': {'value': notepad, 'required': true}
+                            } %}
+                            <div class="flex justify-end">
+                                <button type="submit" class="inline-flex h-9 cursor-pointer items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90">{{ 'Save'|locale }}</button>
                             </div>
-                        </div>
-
-                        {# Tab: System #}
-                        <div class="tab-pane fade" id="system" role="tabpanel">
-                            <p class="text-muted text-center">{{ 'Here is a collection of technical information about the engine and server'|locale }}</p>
-                            <table class="table table-properties">
-                                <tr>
-                                    <th width="50%">{{ 'Build'|locale }}:</th>
-                                    <td width="50%" class="text-right">
-                                        {{ properties.version.branch }}
-                                        {% if properties.version.commit %}
-                                            (<a href="https://github.com/getwebspace/platform/tree/{{ properties.version.commit }}" target="_blank">{{ SHA }}</a>)
-                                        {% endif %}
-                                    </td>
-                                </tr>
-                                <tr><th>{{ 'Operating system'|locale }}:</th><td class="text-right">{{ properties.os }}</td></tr>
-                                <tr><th>{{ 'PHP version'|locale }}:</th><td class="text-right">{{ properties.php }}</td></tr>
-                                <tr><th>{{ 'Dedicated RAM'|locale }}:</th><td class="text-right">{{ properties.memory_limit }}</td></tr>
-                                {% if properties.disable_functions %}
-                                    <tr><th>{{ 'Disabled features'|locale }}:</th><td class="text-right">{{ properties.disable_functions }}</td></tr>
-                                {% endif %}
-                                {% if properties.disable_classes %}
-                                    <tr><th>{{ 'Disabled classes'|locale }}:</th><td class="text-right">{{ properties.disable_classes }}</td></tr>
-                                {% endif %}
-                                <tr><th>{{ 'Maximum upload file size'|locale }}:</th><td class="text-right">{{ properties.upload_max_filesize }}</td></tr>
-                                <tr><th>{{ 'Maximum downloadable files'|locale }}:</th><td class="text-right">{{ properties.max_file_uploads }}</td></tr>
-                            </table>
-                        </div>
-
-                        {# Tab: Notebook #}
-                        <div class="tab-pane fade" id="notepad" role="tabpanel">
-                            <form action="/cup/parameters?return=/cup" method="post">
-                                <p class="text-muted text-center mb-0">{{ 'Here you can save your own notes and memos'|locale }}</p>
-                                {% include 'cup/editor.twig' with {
-                                    'name': 'notepad[' ~ user.username ~ ']',
-                                    'args': {
-                                        'value': notepad,
-                                        'required': true,
-                                    }
-                                } %}
-                                <button type="submit" class="btn btn-success ml-2">{{ 'Save'|locale }}</button>
-                            </form>
-                        </div>
+                        </form>
                     </div>
                 </div>
-            </div>
-        </div>
+            {% endblock %}
+        {% endembed %}
     </div>
 {% endblock %}

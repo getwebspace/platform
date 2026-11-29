@@ -1,45 +1,43 @@
 {% extends 'cup/layout.twig' %}
 
-{% block breadcrumb %}
-    <div class="page-inner py-5">
-        <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row">
-            {% include 'cup/form-header.twig' with {
-                'item': order,
-                'create': 'Create a new order',
-                'update': 'Edit order'
-            } only %}
-
-            {% if order and document_list.count() %}
-                <div class="ml-md-auto py-2 py-md-0">
-                    {% for document in document_list %}
-                        <a href="/cup/catalog/order/{{ order.uuid }}/document/{{ document.uuid }}" class="btn btn-secondary">
-                            {{ document.title|locale }}
-                        </a>
-                    {% endfor %}
-                </div>
-            {% endif %}
-        </div>
-    </div>
+{% block heading %}{% include 'cup/form-header.twig' with {'item': order, 'create': 'Create a new order', 'update': 'Edit order'} only %}{% endblock %}
+{% block actions %}
+    {% import 'mixin/ui/button.twig' as ui %}
+    {% if order and document_list.count() %}
+        {% for document in document_list %}
+            {{ ui.button(document.title|locale, 'outline', 'md', 'file-text', '/cup/catalog/order/' ~ order.uuid ~ '/document/' ~ document.uuid) }}
+        {% endfor %}
+    {% endif %}
 {% endblock %}
 
 {% block content %}
+    {% import 'mixin/ui/button.twig' as ui %}
+    <div x-data="orderCustomer({{ (order.user ? {uuid: order.user.uuid, firstname: order.user.firstname, lastname: order.user.lastname, phone: order.user.phone, email: order.user.email, country: order.user.country, city: order.user.city, postcode: order.user.postcode, address: order.user.address, company: order.user.company.title, group_uuid: order.user.group_uuid} : {})|json_encode }})">
     <form method="post" enctype="multipart/form-data">
-        <div class="row">
-            <div class="col-md-12">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-6">
-                                {% include 'cup/form.twig' with {
-                                    'label': 'Client'|locale,
-                                    'type': 'text',
-                                    'name': 'delivery[client]',
-                                    'postfix_btn': '<button type="button" data-btn-order-modal-user class="btn btn-outline-secondary btn-icon h-100"><i class="fas fa-cog" style="padding-top: 2px;"></i></button>',
-                                    'args': {
-                                        'value': order.delivery.client,
-                                        'required': true,
-                                    }
-                                } %}
+        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+            <div class="col-span-12">
+                <div class="rounded-xl border bg-card text-card-foreground shadow-sm">
+                    <div class="p-6">
+                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                            <div class="col-span-12 md:col-span-6">
+                                <div class="grid gap-1.5" data-input {{ 'delivery[client]' in _error|keys ? 'data-error' : '' }}
+                                    x-data="entitySearch('/cup/api/v1/user', {label: 'name.full', sub: ['phone', 'email']})" @entity-picked="pickClient($event.detail)">
+                                    <label class="text-sm font-medium leading-none" for="delivery-client">{{ 'Client'|locale }} <span class="text-destructive">*</span></label>
+                                    <div class="relative flex gap-2" @click.outside="open = false">
+                                        <input id="delivery-client" type="text" name="delivery[client]" value="{{ order.delivery.client }}" required autocomplete="off" x-model="query" @input="typed()"
+                                            class="h-9 min-w-0 flex-1 rounded-md border bg-transparent px-3 text-sm shadow-xs focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none {{ 'delivery[client]' in _error|keys ? 'border-destructive' : 'border-input' }}"
+                                            x-init="query = $el.value; $watch('query', () => {})">
+                                        {{ ui.button('', 'outline', 'icon', 'settings', attrs={'@click': "$dispatch('modal-open', 'order-user')", 'title': 'Client'|locale}) }}
+                                        <div x-cloak x-show="open && results.length" class="absolute top-full left-0 z-50 mt-1 max-h-72 w-full overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md">
+                                            <template x-for="result in results" :key="result.label + result.sub">
+                                                <button type="button" class="flex w-full cursor-pointer items-center justify-between gap-3 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent" @click="pick(result)">
+                                                    <span class="truncate" x-text="result.label"></span><span class="shrink-0 text-xs text-muted-foreground" x-text="result.sub"></span>
+                                                </button>
+                                            </template>
+                                        </div>
+                                    </div>
+                                    {% if 'delivery[client]' in _error|keys %}<p class="error text-xs text-destructive">{{ _(_error['delivery[client]']) }}</p>{% endif %}
+                                </div>
 
                                 <div style="display: none">
                                     {% include 'cup/form.twig' with {
@@ -53,8 +51,8 @@
                             </div>
                         </div>
 
-                        <div class="row">
-                            <div class="col-md-6">
+                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Phone'|locale,
                                     'type': 'tel',
@@ -65,7 +63,7 @@
                                 } %}
                             </div>
 
-                            <div class="col-md-6">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'E-Mail',
                                     'type': 'email',
@@ -77,8 +75,8 @@
                             </div>
                         </div>
 
-                        <div class="row">
-                            <div class="col-md-6">
+                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Delivery address'|locale,
                                     'type': 'textarea',
@@ -90,7 +88,7 @@
                                 } %}
                             </div>
 
-                            <div class="col-md-6">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Delivery date'|locale,
                                     'type': 'datetime',
@@ -103,25 +101,25 @@
                             </div>
                         </div>
 
-                        <div class="row">
-                            <div class="col-md-6">
+                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Payment method'|locale,
                                     'type': 'select',
                                     'name': 'payment_uuid',
-                                    'message': '<a href="/cup/reference/payments/add" class="btn btn-xs btn-info float-right" onclick="return confirm(\'' ~ ('Are you sure you want to go to another page?'|locale) ~ '\');"><i class="fa fa-plus"></i> ' ~ ('Create method'|locale) ~ '</a>',
+                                    'message': '<a href="/cup/reference/payments/add" class="inline-flex items-center gap-1 text-xs text-primary hover:underline float-right" onclick="return confirm(\'' ~ ('Are you sure you want to go to another page?'|locale) ~ '\');">' ~ icon('plus', 'size-4') ~ ' ' ~ ('Create method'|locale) ~ '</a>',
                                     'args': {
                                         'option': ({'':'---'})|merge(payment_list.pluck('title', 'uuid').all()),
                                         'selected': order.payment_uuid ? order.payment_uuid : null
                                     }
                                 } %}
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Status'|locale,
                                     'type': 'select',
                                     'name': 'status_uuid',
-                                    'message': '<a href="/cup/reference/order-status/add" class="btn btn-xs btn-info float-right" onclick="return confirm(\'' ~ ('Are you sure you want to go to another page?'|locale) ~ '\');"><i class="fa fa-plus"></i> ' ~ ('Create status'|locale) ~ '</a>',
+                                    'message': '<a href="/cup/reference/order-status/add" class="inline-flex items-center gap-1 text-xs text-primary hover:underline float-right" onclick="return confirm(\'' ~ ('Are you sure you want to go to another page?'|locale) ~ '\');">' ~ icon('plus', 'size-4') ~ ' ' ~ ('Create status'|locale) ~ '</a>',
                                     'args': {
                                         'option': ({'':'---'})|merge(status_list.pluck('title', 'uuid').all()),
                                         'selected': order.status_uuid ? order.status_uuid : null
@@ -130,8 +128,8 @@
                             </div>
                         </div>
 
-                        <div class="row">
-                            <div class="col-md-12">
+                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                            <div class="col-span-12">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Comment'|locale,
                                     'type': 'textarea',
@@ -144,14 +142,14 @@
                             </div>
                         </div>
 
-                        <div class="accordion mt-3">
-                            <button class="btn btn-outline-white btn-block text-center" type="button" data-toggle="collapse" data-target="#order-more">
-                                {{ 'More'|locale }} <i class="fas fa-arrow-down"></i>
+                        <div class="mt-2" x-data="{ open: false }" x-init="open = !!$el.querySelector('[data-error]')">
+                            <button class="inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-md font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm gap-2 w-full text-center" type="button" @click="open = !open" :aria-expanded="open">
+                                {{ 'More'|locale }} {{ icon('arrow-down', 'size-4') }}
                             </button>
 
-                            <div id="order-more" class="collapse" data-parent=".accordion">
-                                <div class="row">
-                                    <div class="col-12 col-md-6">
+                            <div id="order-more" x-cloak x-show="open" class="mt-4">
+                                <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                                    <div class="col-span-12 md:col-span-6">
                                         {% include 'cup/form.twig' with {
                                             'label': 'Order date'|locale,
                                             'type': 'datetime',
@@ -166,18 +164,18 @@
                                             'label': 'External ID'|locale,
                                             'type': 'text',
                                             'name': 'external_id',
-                                            'postfix': '<i class="far fa-question-circle" data-toggle="tooltip" data-placement="top" title="' ~ ('System field. If you don\'t know what this field is for, it\'s best not to touch it.'|locale) ~ '"></i>',
+                                            'help': ('System field. If you don\'t know what this field is for, it\'s best not to touch it.'|locale),
                                             'args': {
                                                 'value': order.external_id,
                                             }
                                         } %}
                                     </div>
-                                    <div class="col-12 col-md-6">
+                                    <div class="col-span-12 md:col-span-6">
                                         {% include 'cup/form.twig' with {
                                             'label': 'Technical information'|locale,
                                             'type': 'textarea',
                                             'name': 'system',
-                                            'postfix': '<i class="far fa-question-circle" data-toggle="tooltip" data-placement="top" title="' ~ ('System field. If you don\'t know what this field is for, it\'s best not to touch it.'|locale) ~ '"></i>',
+                                            'help': ('System field. If you don\'t know what this field is for, it\'s best not to touch it.'|locale),
                                             'args': {
                                                 'value': order.system,
                                                 'style': 'min-height: 133px;'
@@ -189,47 +187,96 @@
                         </div>
                     </div>
 
-                    <div class="card-action">
+                    <div class="flex items-center justify-end gap-2 border-t px-6 py-4">
                         {% include "cup/form-save.twig" %}
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="row">
-            <div class="col-md-12">
-                <div class="card">
-                    <div class="card-header">
-                        <div class="d-flex align-items-center">
-                            <div class="card-title">{{ 'Order list'|locale }}</div>
+        {% set price_types = _(constant('/App/Domain/References/Catalog::PRODUCT_PRICE_TYPE')) %}
+        {% set product_rows = [] %}
+        {% for product in order.products.sortBy('type') %}
+            {% set product_rows = product_rows|merge([{
+                uuid: product.uuid, title: product.title, type: product.pivot.price_type, price: product.pivot.price,
+                base: {price: product.price, price_wholesale: product.price_wholesale},
+                discount: (product.pivot.discount ?? 0)|abs, count: product.totalCount()
+            }]) %}
+        {% endfor %}
 
-                            <ul class="nav nav-pills nav-secondary nav-pills-no-bd ml-auto" role="tablist">
-                                <li class="nav-item">
-                                    <button type="button" data-btn-order-modal-product class="btn btn-outline-secondary ml-auto">
-                                        <i class="fa fa-plus"></i>
-                                        {{ 'Add product'|locale }}
-                                    </button>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                    <div class="card-body" data-table="order">
-                        <div data-template>
-                            {% include 'cup/catalog/order/form-product-item.twig' with {'product': null} %}
-                        </div>
-
-                        {% for product in order.products.sortBy('type') %}
-                            {% include 'cup/catalog/order/form-product-item.twig' with {'product': product} %}
-                        {% endfor %}
-                    </div>
-                    <div class="card-footer bg-light text-right">
-                        <b data-order-total>{{ order.totalSum()|number_format(2, '.', '') }}</b>
-                    </div>
+        <div class="mt-6 rounded-xl border bg-card text-card-foreground shadow-sm" x-data="orderProducts({{ (product_rows)|json_encode }}, {{ (price_types)|json_encode }})" @entity-picked="add($event.detail)">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b px-6 py-4">
+                <h3 class="font-semibold leading-none">{{ 'Order list'|locale }}</h3>
+                <div class="w-full max-w-sm" x-data="entitySearch('/cup/api/v1/catalog/product', {label: 'title', sub: ['vendorcode', 'barcode']})">
+                    {% include 'mixin/ui/search-box.twig' with {placeholder: 'Add product'|locale} %}
                 </div>
+            </div>
+
+            <div class="divide-y">
+                <template x-for="row in rows" :key="row.uuid">
+                    <div class="grid gap-3 px-6 py-4 md:grid-cols-12 md:items-end" :class="flash === row.uuid && 'bg-destructive/5'">
+                        <div class="md:col-span-12"><a :href="'/cup/catalog/product/' + row.uuid + '/edit'" target="_blank" class="font-medium hover:underline" x-text="row.title"></a></div>
+                        <div class="grid gap-1.5 md:col-span-4">
+                            <label class="text-xs text-muted-foreground">{{ 'Price'|locale }}</label>
+                            <div class="flex gap-2">
+                                <select :name="'products[' + row.uuid + '][price_type]'" x-model="row.type" @change="setType(row)" data-native class="h-9 w-1/2 rounded-md border border-input bg-transparent px-2 text-sm">
+                                    <template x-for="(title, type) in types" :key="type"><option :value="type" x-text="title" :selected="type === row.type"></option></template>
+                                </select>
+                                <input type="number" step="any" :name="'products[' + row.uuid + '][price]'" x-model="row.price" :readonly="row.type !== 'price_self'" class="h-9 w-1/2 rounded-md border border-input bg-transparent px-3 text-sm read-only:bg-muted/50">
+                            </div>
+                        </div>
+                        <div class="grid gap-1.5 md:col-span-3">
+                            <label class="text-xs text-muted-foreground">{{ 'Discount'|locale }}</label>
+                            <input type="number" step="any" min="0" :name="'products[' + row.uuid + '][discount]'" x-model="row.discount" class="h-9 rounded-md border border-input bg-transparent px-3 text-sm">
+                        </div>
+                        <div class="grid gap-1.5 md:col-span-3">
+                            <label class="text-xs text-muted-foreground">{{ 'Quantity'|locale }}</label>
+                            <input type="number" step="any" min="0" :name="'products[' + row.uuid + '][count]'" x-model="row.count" @change="clean(row)" class="h-9 rounded-md border border-input bg-transparent px-3 text-sm">
+                        </div>
+                        <div class="flex items-center justify-end gap-3 md:col-span-2">
+                            <b x-text="subtotal(row).toFixed(2)"></b>
+                            <button type="button" class="inline-flex size-8 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive" title="{{ 'Delete'|locale }}" @click="rows = rows.filter((r) => r.uuid !== row.uuid)">{{ icon('trash-2', 'size-4') }}</button>
+                        </div>
+                    </div>
+                </template>
+                <p x-show="!rows.length" class="px-6 py-8 text-center text-sm text-muted-foreground">{{ 'No data'|locale }}</p>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 border-t bg-muted/40 px-6 py-3 text-right">
+                <b data-order-total x-text="total.toFixed(2)">{{ order.totalSum()|number_format(2, '.', '') }}</b>
             </div>
         </div>
     </form>
 
+    {% if history is defined and history|length %}
+        {% set labels = {'status_uuid': 'Status'|locale, 'payment_uuid': 'Payment method'|locale, 'user_uuid': 'Client'|locale, 'phone': 'Telephone'|locale, 'email': 'E-Mail', 'delivery.client': 'Client'|locale, 'delivery.address': 'Delivery address'|locale, 'shipping': 'Delivery date'|locale, 'comment': 'Comment'|locale, 'external_id': 'External ID'|locale, 'total': 'Total'|locale} %}
+        {% set titles = status_list.pluck('title', 'uuid').all()|merge(payment_list.pluck('title', 'uuid').all()) %}
+        <section class="mt-6 rounded-xl border bg-card text-card-foreground shadow-sm">
+            <header class="border-b px-6 py-4"><h3 class="font-semibold leading-none">{{ 'History'|locale }}</h3></header>
+            <ol class="divide-y">
+                {% for entry in history %}
+                    <li class="px-6 py-3 text-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-medium">
+                                {{ entry.event == 'create' ? 'Order created'|locale : 'Order changed'|locale }}
+                                <span class="font-normal text-muted-foreground">· {{ (history_users[entry.user_uuid] ?? null) ? history_users[entry.user_uuid].name('short') : '—' }}</span>
+                            </span>
+                            <span class="text-xs text-muted-foreground">{{ entry.date|df('d.m.Y H:i') }}</span>
+                        </div>
+                        {% for field, pair in entry.changes %}
+                            <div class="mt-1 text-muted-foreground">
+                                <span>{{ labels[field] ?? field }}:</span>
+                                <span class="line-through opacity-70">{{ (titles[pair[0]] ?? pair[0]) ?: '—' }}</span>
+                                {{ icon('arrow-right', 'inline size-3') }}
+                                <span class="text-foreground">{{ (titles[pair[1]] ?? pair[1]) ?: '—' }}</span>
+                            </div>
+                        {% endfor %}
+                    </li>
+                {% endfor %}
+            </ol>
+        </section>
+    {% endif %}
+
     {% include 'cup/catalog/order/form-modal-user.twig' %}
-    {% include 'cup/catalog/order/form-modal-product.twig' %}
+    </div>
 {% endblock %}

@@ -1,0 +1,17 @@
+{#
+    Label + control + help/error. The control goes in the `control` block (see control.twig).
+    {% embed 'mixin/ui/field.twig' with {label: 'Title', name: 'title', error: _error.title|first, help: 'Shown in lists', required: true} %}
+        {% block control %}{{ ctl.input('title', item.title) }}{% endblock %}
+    {% endembed %}
+    The wrapper carries `data-error` when there is an error: the tabs use it to mark themselves.
+#}
+<div class="grid gap-2" {% if error|default %}data-error{% endif %}>
+    {%- if label|default %}
+        <label {% if name|default %}for="{{ name }}"{% endif %} class="text-sm font-medium leading-none">
+            {{- label }}{% if required|default %} <span class="text-destructive">*</span>{% endif -%}
+        </label>
+    {%- endif %}
+    {% block control %}{% endblock %}
+    {%- if help|default and not error|default %}<p class="text-xs text-muted-foreground">{{ help }}</p>{% endif -%}
+    {%- if error|default %}<p class="text-xs text-destructive">{{ error }}</p>{% endif -%}
+</div>

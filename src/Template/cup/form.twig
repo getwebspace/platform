@@ -1,23 +1,18 @@
 {#
-    label - field label
-    name - field name
-    type - field type
-    args - field other args
-    message - additional bottom message
-    prefix - bootstrap prefix
-    postfix - bootstrap postfix
-    postfix_btn - bootstrap postfix btn
+    A form field: label, control, hint, error. One include per field.
+    label        - field label (html)
+    name         - field name
+    type         - text | number | email | tel | search | date | datetime | select | textarea | checkbox | radio | file | hidden | password | ...
+    args         - what the form helper takes: value, option (for select), selected, placeholder, required, rows, data, ...
+                   data-enhance / multiple / data-ajax / data-tags on a select or input turn it into a Tom Select (see app.js)
+    message      - hint below the control (html)
+    help         - text of the "?" icon next to the label (plain text)
+    prefix, postfix, postfix_btn - add-ons next to the control (postfix_btn: html of a button)
 #}
 {% block input %}
-    {% if name is null %}
-        {% set name = '' %}
-    {% endif %}
-    {% if type is null %}
-        {% set type = 'text' %}
-    {% endif %}
-    {% if args is null %}
-        {% set args = {} %}
-    {% endif %}
+    {% set name = name ?? '' %}
+    {% set type = type ?? 'text' %}
+    {% set args = args ?? {} %}
 
     {% if args.method == 'null' %}
         {% if args.data is null %}
@@ -38,70 +33,64 @@
         {% set args = args|merge({'value': ''}) %}
     {% endif %}
 
-    {% set error = '' %}
-    {% if name in _error|keys %}
-        {% set error = 'has-error' %}
-    {% endif %}
+    {% set invalid = name in _error|keys %}
+    {% set line = 'w-full rounded-md border bg-transparent px-3 text-sm shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 ' ~ (invalid ? 'border-destructive' : 'border-input') %}
+    {% set box = {
+        'textarea': 'min-h-20 py-2',
+        'file': 'h-auto py-1.5 file:mr-3 file:cursor-pointer file:rounded-sm file:border-0 file:bg-secondary file:px-2 file:py-1 file:text-xs file:font-medium',
+        'color': 'h-9 p-1',
+    }[type] ?? 'h-9 py-1' %}
 
-    <div data-input class="{{ type == 'checkbox' or type == 'radio' ? 'custom-control custom-' ~ type : 'form-group' }} {{ error }}">
-        {# COMMON LABEL #}
-        {% if label is not empty and type not in ['checkbox', 'radio'] %}
-            <label>
-                <b>{{ label|raw }}</b>
-
-                {% if args.required is not empty %}
-                    <span class="required-label">*</span>
-                {% endif %}
-            </label>
-        {% endif %}
-
-        {% if prefix is not empty or postfix is not empty or postfix_btn is not empty %}
-            <div class="input-group">
-            {% if prefix is not empty %}
-                <span class="input-group-prepend">
-                    <span class="input-group-text">{{ prefix|raw }}</span>
-                </span>
-            {% endif %}
-        {% endif %}
-
-        {# LABEL FOR CHECKBOX OR RADIO #}
-        {% if label is not empty and type in ['checkbox', 'radio'] %}
-            <label class="form-check-label">
-                {{ form( type, name, { 'id': type~'-'~name~'-'~args.value,'class': ['custom-control-input'] } | merge(args) ) }}
-
-                <label class="custom-control-label" for="{{ type }}-{{ name }}-{{ args.value }}">
-                    {{ label|raw }}
+    {% if type == 'hidden' %}
+        {{ form(type, name, args) }}
+        {% if invalid %}<p class="has-error error text-xs text-destructive" data-error>{{ _(_error[name]) }}</p>{% endif %}
+    {% else %}
+        <div data-input class="grid gap-1.5 {{ invalid ? 'has-error' : '' }}" {{ invalid ? 'data-error' : '' }}>
+            {% if type in ['checkbox', 'radio'] %}
+                <label class="inline-flex cursor-pointer items-center gap-2 text-sm" for="{{ type }}-{{ name }}-{{ args.value }}">
+                    {{ form(type, name, {'id': type ~ '-' ~ name ~ '-' ~ args.value, 'class': ['size-4 shrink-0 cursor-pointer accent-primary']}|merge(args)) }}
+                    <span>{{ label|raw }}{% if args.required is not empty %} <span class="text-destructive">*</span>{% endif %}</span>
                 </label>
-
-                {% if args.required is not empty %}
-                    <i class="text-danger">*</i>
+            {% else %}
+                {% if label is not empty %}
+                    <div class="flex items-center gap-1.5">
+                        <label class="text-sm font-medium leading-none"{% if args.id is not empty %} for="{{ args.id }}"{% endif %}>
+                            {{- label|raw }}{% if args.required is not empty %} <span class="required-label text-destructive">*</span>{% endif -%}
+                        </label>
+                        {% if help is not empty %}<span class="cursor-help text-muted-foreground hover:text-foreground" title="{{ help }}">{{ icon('circle-help', 'size-3.5') }}</span>{% endif %}
+                    </div>
                 {% endif %}
-            </label>
-        {% elseif type == 'password' %}
-            {# written by hand: the form helper puts the submitted value back, and a password must not be printed into the page #}
-            <input class="form-control{{ error ? ' error' : '' }}" type="password" name="{{ name }}"{% if args.id is not empty %} id="{{ args.id }}"{% endif %} autocomplete="{{ args.autocomplete ?? 'current-password' }}" />
-        {% else %}
-            {{ form( type, name, { 'class': ['form-control'] } | merge(args) ) }}
-        {% endif %}
 
-        {% if prefix is not empty or postfix is not empty or postfix_btn is not empty %}
-            {% if postfix is not empty %}
-                <span class="input-group-append">
-                    <span class="input-group-text">{{ postfix|raw }}</span>
-                </span>
+                <div class="flex items-stretch">
+                    {% if prefix is not empty %}
+                        <span class="inline-flex items-center rounded-l-md border border-r-0 bg-muted px-3 text-sm text-muted-foreground">{{ prefix|raw }}</span>
+                    {% endif %}
+
+                    <div class="min-w-0 flex-1 {{ prefix is not empty ? '[&_.ts-control]:rounded-l-none [&_input]:rounded-l-none [&_select]:rounded-l-none' : '' }} {{ postfix is not empty or postfix_btn is not empty ? '[&_.ts-control]:rounded-r-none [&_input]:rounded-r-none [&_select]:rounded-r-none' : '' }}">
+                        {% if type == 'password' %}
+                            {# written by hand: the form helper puts the submitted value back, and a password must not be printed into the page #}
+                            <input class="{{ box }} {{ line }}" type="password" name="{{ name }}"{% if args.id is not empty %} id="{{ args.id }}"{% endif %} autocomplete="{{ args.autocomplete ?? 'current-password' }}" />
+                        {% else %}
+                            {{ form(type, name, {'class': [box ~ ' ' ~ line]}|merge(args)) }}
+                        {% endif %}
+                    </div>
+
+                    {% if postfix is not empty %}
+                        <span class="inline-flex items-center rounded-r-md border border-l-0 bg-muted px-3 text-sm text-muted-foreground">{{ postfix|raw }}</span>
+                    {% endif %}
+                    {% if postfix_btn is not empty %}
+                        <span class="inline-flex">{{ postfix_btn|raw }}</span>
+                    {% endif %}
+                </div>
             {% endif %}
-            {% if postfix_btn is not empty %}
-                <span class="input-group-append">{{ postfix_btn|raw }}</span>
+
+            {% if invalid %}
+                <p class="error text-xs text-destructive">{{ _(_error[name]) }}</p>
             {% endif %}
-            </div>
-        {% endif %}
 
-        {% if error %}
-            <label class="error" for="{{ label }}">{{ _(_error[name]) }}</label>
-        {% endif %}
-
-        {% if message is not empty %}
-            <small class="form-text text-muted">{{ message|raw }}</small>
-        {% endif %}
-    </div>
+            {% if message is not empty %}
+                <p class="text-xs text-muted-foreground">{{ message|raw }}</p>
+            {% endif %}
+        </div>
+    {% endif %}
 {% endblock %}

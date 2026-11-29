@@ -1,133 +1,49 @@
 {% extends 'cup/layout.twig' %}
 
-{% block breadcrumb %}
-    <div class="page-inner py-5">
-        <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row">
-            <div>
-                <h2 class="text-white fw-bold">{{ 'Nomenclature'|locale }} ({{ products.count() }})</h2>
-                {% if category %}
-                    <h5 class="text-white op-7">{{ category.title }}</h5>
-                {% endif %}
-            </div>
-        </div>
-    </div>
+{% block heading %}{{ category ? category.title : 'Nomenclature'|locale }} ({{ products.count() }}){% endblock %}
+
+{% block actions %}
+    {% import 'mixin/ui/button.twig' as ui %}
+    {% if category %}
+        {{ ui.button('', 'outline', 'icon', 'arrow-left', '/cup/catalog/product/' ~ category.parent_uuid) }}
+    {% endif %}
+    {{ ui.button('', 'outline', 'icon', 'file-down', attrs={'x-data': '', '@click': "$dispatch('modal-open', 'import')", 'title': 'Import products'|locale}) }}
+    {{ ui.button('', 'outline', 'icon', 'file-output', path_for('cup:catalog:product:export', [], {'category': category.uuid}), attrs={'title': 'Export current product list'|locale}) }}
+    {{ ui.button('Create product'|locale, 'default', 'md', 'plus', path_for('cup:catalog:product:add', [], {'category': category.uuid})) }}
 {% endblock %}
 
 {% block content %}
-    <div class="row">
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-header">
-                    <div class="d-flex align-items-center">
-                        {% if category %}
-                            <a href="/cup/catalog/product/{{ category.parent_uuid }}" class="btn btn-secondary btn-icon mr-1">
-                                <i class="fas fa-reply"></i>
-                            </a>
+    {% include 'cup/catalog/product/index-modal-import.twig' %}
+
+    {% embed 'mixin/datatable.twig' with {'filters': [{'name': 'category', 'label': 'Category'|locale}, {'name': 'stock', 'label': 'Stock'|locale}, {'name': 'price', 'label': 'Price'|locale}]} %}
+        {% block thead %}
+            <th data-sort="text">{{ 'Title'|locale }}</th>
+            <th data-sort="text">{{ 'Vendor code'|locale }}</th>
+            <th data-sort="num" class="text-right">{{ 'Price'|locale }}</th>
+            <th></th>
+        {% endblock %}
+
+        {% block tbody %}
+            {% import 'mixin/ui/row.twig' as row %}
+            {% for item in products %}
+                <tr data-f-category="{{ item.category.title }}" data-f-stock="{{ item.quantity > 0 ? 'In stock'|locale : 'Out of stock'|locale }}" data-f-price="{{ item.price() > 0 ? 'With price'|locale : 'No price'|locale }}">
+                    <td class="font-medium">
+                        {{ item.title|u.truncate(50, '...') }}
+                        {% if item.special %}<span title="{{ 'Special'|locale }}" class="ml-1.5 text-warning">{{ icon('tag', 'inline size-4') }}</span>{% endif %}
+                        {% if item.discount %}<span title="{{ 'Discount'|locale }}" class="ml-1 text-success">{{ icon('badge-percent', 'inline size-4') }}</span>{% endif %}
+                        {% if item.tax %}<span title="{{ 'Tax'|locale }}" class="ml-1 text-muted-foreground">{{ icon('percent', 'inline size-4') }}</span>{% endif %}
+                        {% if category is null %}
+                            <a href="/cup/catalog/product/{{ item.category.uuid }}" class="ml-2 hidden rounded-full bg-secondary px-2 py-0.5 text-xs font-normal text-secondary-foreground hover:bg-accent md:inline">{{ item.category.title|u.truncate(20, '...') }}</a>
                         {% endif %}
-
-                        <a href="#btn-modal-import" rel="modal:open" class="btn btn-secondary btn-icon ml-auto text-white" data-toggle="tooltip" data-placement="top" title="{{ 'Import products'|locale }}">
-                            <i class="fas fa-file-import"></i>
-                        </a>
-                        {% include "cup/catalog/product/index-modal-import.twig" %}
-
-                        <a href="{{ path_for('cup:catalog:product:export', [], {'category': category.uuid}) }}" class="btn btn-secondary btn-icon ml-1 text-white" data-toggle="tooltip" data-placement="top" title="{{ 'Export current product list'|locale }}">
-                            <i class="fas fa-file-export"></i>
-                        </a>
-
-                        <a href="{{ path_for('cup:catalog:product:add', [], {'category': category.uuid}) }}" class="btn btn-primary btn-round ml-1">
-                            <i class="fa fa-plus"></i>
-                            {{ 'Create product'|locale }}
-                        </a>
-                    </div>
-                </div>
-                <div class="card-body">
-                    {% embed 'mixin/datatable.twig' with {'filters': [{'name': 'stock', 'label': 'Stock'|locale}, {'name': 'price', 'label': 'Price'|locale}]} %}
-                        {% block tbutton %}
-                            <select data-wse-select data-width="200px" data-search="5" data-nav-category title="{{ 'Category'|locale }}">
-                                <option value="">{{ 'Category'|locale }}</option>
-                                {% for item in categories.sortBy('title') %}
-                                    <option value="{{ item.uuid }}" {{ category.uuid == item.uuid ? 'selected' : '' }}>{{ item.title }}</option>
-                                {% endfor %}
-                            </select>
-                        {% endblock %}
-
-                        {% block thead %}
-                            <div class="col-12 col-sm" data-sort="text">{{ 'Title'|locale }}</div>
-                            <div class="col-4 col-sm-2" data-sort="text">{{ 'Vendor code'|locale }}</div>
-                            <div class="col-4 col-sm-1 text-md-right" data-sort="num">{{ 'Price'|locale }}</div>
-                            <div class="col-4 col-sm-3 text-right"></div>
-                        {% endblock %}
-
-                        {% block tbody %}
-                            {% for item in products %}
-                                <div class="row" data-f-stock="{{ item.quantity > 0 ? 'In stock'|locale : 'Out of stock'|locale }}" data-f-price="{{ item.price() > 0 ? 'With price'|locale : 'No price'|locale }}">
-                                    <div class="col-12 col-sm">
-                                        <span class="d-none d-sm-inline">{{ item.title|u.truncate(35, '...') }}</span>
-                                        <span class="d-inline d-sm-none">{{ item.title }}</span>
-
-                                        <div class="d-inline">
-                                            {% if item.special %}
-                                                <i class="fas fa-fw fa-tag pl-1" title="{{ 'Special'|locale }}"></i>
-                                            {% endif %}
-                                            {% if item.discount %}
-                                                <i class="fas fa-fw fa-minus pl-1" title="{{ 'Discount'|locale }}"></i>
-                                            {% endif %}
-                                            {% if item.tax %}
-                                                <i class="fas fa-fw fa-percentage pl-1" title="{{ 'Tax'|locale }}"></i>
-                                            {% endif %}
-                                        </div>
-
-                                        {% if category is null %}
-                                            <div class="float-right d-none d-md-block">
-                                                <a href="/cup/catalog/product/{{ item.category.uuid }}" class="badge badge-secondary">{{ item.category.title|u.truncate(20, '...') }}</a>
-                                            </div>
-                                        {% endif %}
-                                    </div>
-                                    <div class="col-4 col-sm-2">
-                                        {% if item.vendorcode %}
-                                            <div class="flex-nowrap">
-                                                <i class="fas fa-qrcode d-inline pr-1" data-toggle="tooltip" data-placement="right" title="{{ 'Vendor code'|locale }}"></i>
-                                                {{ item.vendorcode }}
-                                            </div>
-                                        {% endif %}
-                                        {% if item.barcode %}
-                                            <div class="text-nowrap">
-                                                <i class="fas fa-barcode d-inline pr-1" data-toggle="tooltip" data-placement="right" title="{{ 'Barcode'|locale }}"></i>
-                                                {{ item.barcode }}
-                                            </div>
-                                        {% endif %}
-                                    </div>
-                                    <div class="col-4 col-sm-1 text-md-right">
-                                        {{ item.price()|number_format(2, '.', ' ') }}
-                                    </div>
-                                    <div class="col-4 col-sm-3 text-right">
-                                        <form action="/cup/catalog/product/{{ item.uuid }}/delete" style="display: inline-block" method="post" onsubmit="return confirm('{{ 'Are you sure you want to uninstall the product?'|locale }}');">
-                                            <div class="btn-group">
-                                                <a href="/cup/catalog/product/{{ item.uuid }}/edit" class="btn btn-sm btn-info" title="{{ 'Change'|locale }}">
-                                                    <i class="fas fa-fw fa-edit"></i>
-                                                </a>
-                                                <button type="submit" class="btn btn-sm btn-danger" title="{{ 'Delete'|locale }}">
-                                                    <i class="fas fa-fw fa-trash-alt"></i>
-                                                </button>
-                                            </div>
-                                        </form>
-                                    </div>
-                                </div>
-                            {% endfor %}
-                        {% endblock %}
-                    {% endembed %}
-
-                </div>
-            </div>
-        </div>
-    </div>
-    <script type="text/javascript">
-        document.addEventListener('DOMContentLoaded', () => {
-            // select2 reports changes through jQuery
-            $('[data-nav-category]').on('change', (e) => {
-                location.href = '/cup/catalog/product' + (e.currentTarget.value ? '/' + e.currentTarget.value : '');
-            });
-        });
-    </script>
+                    </td>
+                    <td class="text-muted-foreground">
+                        {% if item.vendorcode %}<div title="{{ 'Vendor code'|locale }}">{{ icon('qr-code', 'mr-1 inline size-3.5') }}{{ item.vendorcode }}</div>{% endif %}
+                        {% if item.barcode %}<div title="{{ 'Barcode'|locale }}">{{ icon('barcode', 'mr-1 inline size-3.5') }}{{ item.barcode }}</div>{% endif %}
+                    </td>
+                    <td class="text-right whitespace-nowrap">{{ item.price()|number_format(2, '.', ' ') }}</td>
+                    <td class="text-right">{{ row.actions('/cup/catalog/product/' ~ item.uuid, 'Are you sure you want to uninstall the product?'|locale) }}</td>
+                </tr>
+            {% endfor %}
+        {% endblock %}
+    {% endembed %}
 {% endblock %}
-

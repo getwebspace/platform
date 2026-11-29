@@ -1,0 +1,69 @@
+{% include 'cup/parameters/field.twig' with {
+    'label': 'System E-Mail Address',
+    'description': 'From this address, site messages will be sent, for example, user notifications, mailings, confirmations, etc. Note: some free mail services, for example yandex.ru, require that the address registered on their mail service be specified as the sender E-Mail address.',
+    'type': 'text',
+    'name': 'mail[from]',
+    'args': {
+        'placeholder': 'my.site@company.com'
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Sender name',
+    'description': 'This name will be attached to the letter as the name of the sender',
+    'type': 'text',
+    'name': 'mail[from_name]',
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Email subject',
+    'description': 'When sending letters from the site, you can specify a header that will be added to the sender mail. For example, you can specify the short name of your site there.',
+    'type': 'text',
+    'name': 'mail[subject]',
+} %}
+
+<hr>
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'SMTP server host',
+    'description': 'Usually - localhost',
+    'type': 'text',
+    'name': 'smtp[host]',
+    'args': {
+        'placeholder': 'smtp.gmail.com'
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'SMTP server port',
+    'description': 'Usually — 465',
+    'type': 'select',
+    'name': 'smtp[port]',
+    'args': {
+        'option': {'25':25, '587':587, '465':465}
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Use secure protocol to send emails through SMTP server',
+    'description': 'Select the encryption protocol when sending emails using an SMTP server',
+    'type': 'select',
+    'name': 'smtp[secure]',
+    'args': {
+        'option': {'':'---', 'ssl':'SSL', 'tls':'TLS'}
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'SMTP username',
+    'description': 'Not required in most cases when using "localhost"',
+    'type': 'text',
+    'name': 'smtp[login]',
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'SMTP password',
+    'description': 'Not required in most cases when using "localhost"',
+    'type': 'text',
+    'name': 'smtp[pass]',
+} %}

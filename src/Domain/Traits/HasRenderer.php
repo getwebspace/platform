@@ -26,6 +26,8 @@ trait HasRenderer
             $data = array_merge(
                 [
                     'SHA' => !empty($_ENV['COMMIT_SHA']) ? mb_substr($_ENV['COMMIT_SHA'], 0, 7) : 'specific',
+                    // the address suffix of the panel's scripts and styles: the build, or (a dev checkout) the time of the newest asset file, so nothing stale is served from the browser cache
+                    'ASSET_V' => !empty($_ENV['COMMIT_SHA']) ? mb_substr($_ENV['COMMIT_SHA'], 0, 7) : 'dev' . max(0, ...array_map('filemtime', glob(PUBLIC_DIR . '/assets/{js/cup,js/cup/components,css,cup}/*.{js,css}', GLOB_BRACE) ?: [0])),
                     '_request' => str_escape($_REQUEST),
                     '_error' => \Alksily\Support\Form::$globalError = $this->error ?? [],
                     '_language' => \App\Application\i18n::$localeCode ?? 'en-US',

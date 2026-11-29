@@ -1,30 +1,20 @@
 {% extends 'cup/layout.twig' %}
 
-{% block breadcrumb %}
-    <div class="page-inner py-5">
-        <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row">
-            {% include 'cup/form-header.twig' with {
-                'item': item,
-                'create': 'Create a new category',
-                'update': 'Category editing'
-            } only %}
-        </div>
-    </div>
-{% endblock %}
+{% block heading %}{% include 'cup/form-header.twig' with { 'item': item, 'create': 'Create a new category', 'update': 'Category editing' } only %}{% endblock %}
 
 {% block content %}
-    <div class="row">
-        <div class="col-md-12">
-            <div class="card">
+    <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+        <div class="col-span-12">
+            <div class="rounded-xl border bg-card text-card-foreground shadow-sm">
                 <form method="post" enctype="multipart/form-data">
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-6">
+                    <div class="p-6">
+                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Title'|locale,
                                     'type': 'text',
                                     'name': 'title',
-                                    'postfix': '<i class="far fa-question-circle" data-toggle="tooltip" data-placement="top" title="' ~ ('Brief description of the category'|locale) ~ '"></i>',
+                                    'help': ('Brief description of the category'|locale),
                                     'args': {
                                         'value': item.title,
                                         'required': true,
@@ -33,13 +23,13 @@
                                 } %}
                             </div>
 
-                            <div class="col-6">
+                            <div class="col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Address'|locale,
                                     'type': 'text',
                                     'name': 'address',
                                     'prefix': base_url() ~ '/catalog/',
-                                    'postfix': '<i class="far fa-question-circle" data-toggle="tooltip" data-placement="top" title="' ~ ('Name of item. You can leave it blank, then the value will be generated automatically. It is allowed to use only Latin characters and numbers without spaces'|locale) ~ '"></i>',
+                                    'help': ('Name of item. You can leave it blank, then the value will be generated automatically. It is allowed to use only Latin characters and numbers without spaces'|locale),
                                     'args': {
                                         'value': item.address,
                                         'placeholder': 'food',
@@ -48,8 +38,8 @@
                             </div>
                         </div>
 
-                        <div class="row">
-                            <div class="col-md-12">
+                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                            <div class="col-span-12">
                                 {% include 'cup/editor.twig' with {
                                     'label': 'Category description'|locale,
                                     'name': 'description',
@@ -62,8 +52,8 @@
 
                         <hr>
 
-                        <div class="row">
-                            <div class="col-md-3">
+                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                            <div class="col-span-12 md:col-span-3">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Number of products per page'|locale,
                                     'type': 'text',
@@ -73,7 +63,7 @@
                                     }
                                 } %}
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-span-12 md:col-span-3">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Show nested categories'|locale,
                                     'type': 'select',
@@ -84,7 +74,7 @@
                                     }
                                 } %}
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-span-12 md:col-span-3">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Primary category'|locale,
                                     'type': 'select',
@@ -95,7 +85,7 @@
                                     }
                                 } %}
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-span-12 md:col-span-3">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Hidden category'|locale,
                                     'type': 'select',
@@ -108,14 +98,14 @@
                             </div>
                         </div>
 
-                        <div class="row">
-                            <div class="col-md-12">
+                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                            <div class="col-span-12">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Attributes'|locale,
                                     'type': 'select',
                                     'name': 'attributes[]',
                                     'message': 'Specify individual attributes for the category'|locale ~
-                                    '<a href="/cup/catalog/attribute/add" class="btn btn-xs btn-info mr-1 float-right" onclick="return confirm(\'' ~ ('Are you sure you want to go to another page?'|locale) ~ '\');"><i class="fa fa-plus"></i> ' ~ ('Create attribute'|locale) ~ '</a>',
+                                    '<a href="/cup/catalog/attribute/add" class="inline-flex items-center gap-1 text-xs text-primary hover:underline mr-1 float-right" onclick="return confirm(\'' ~ ('Are you sure you want to go to another page?'|locale) ~ '\');">' ~ icon('plus', 'size-4') ~ ' ' ~ ('Create attribute'|locale) ~ '</a>',
                                     'args': {
                                         'multiple': true,
                                         'option': attributes.sortBy('title').pluck('title', 'uuid').all(),
@@ -125,14 +115,14 @@
                             </div>
                         </div>
 
-                        <div class="accordion mt-3">
-                            <button class="btn btn-outline-white btn-block text-center" type="button" data-toggle="collapse" data-target="#catalog-category-more">
-                                {{ 'More'|locale }} <i class="fas fa-arrow-down"></i>
+                        <div class="mt-2" x-data="{ open: false }" x-init="open = !!$el.querySelector('[data-error]')">
+                            <button class="inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-md font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm gap-2 w-full text-center" type="button" @click="open = !open" :aria-expanded="open">
+                                {{ 'More'|locale }} {{ icon('arrow-down', 'size-4') }}
                             </button>
 
-                            <div id="catalog-category-more" class="collapse" data-parent=".accordion">
-                                <div class="row">
-                                    <div class="col-md-6">
+                            <div id="catalog-category-more" x-cloak x-show="open" class="mt-4">
+                                <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                                    <div class="col-span-12 md:col-span-6">
                                         {% include 'cup/form.twig' with {
                                             'label': 'Sorting criteria'|locale,
                                             'type': 'select',
@@ -143,7 +133,7 @@
                                             }
                                         } %}
                                     </div>
-                                    <div class="col-md-6">
+                                    <div class="col-span-12 md:col-span-6">
                                         {% include 'cup/form.twig' with {
                                             'label': 'Sorting order'|locale,
                                             'type': 'select',
@@ -156,25 +146,25 @@
                                     </div>
                                 </div>
 
-                                <div class="row">
-                                    <div class="col-md-6">
+                                <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                                    <div class="col-span-12 md:col-span-6">
                                         {% include 'cup/form.twig' with {
                                             'label': 'Category template'|locale,
                                             'type': 'text',
                                             'name': 'template[category]',
-                                            'postfix': '<i class="far fa-question-circle" data-toggle="tooltip" data-placement="top" data-html="true" title="' ~ ('Specify the name of the template you want to use for this category or leave <b>catalog.category.twig</b>'|locale) ~ '"></i>',
+                                            'help': (('Specify the name of the template you want to use for this category or leave <b>catalog.category.twig</b>'|locale))|striptags,
                                             'args': {
                                                 'value': item.template.category is not empty ? item.template.category : (params.catalog_category_template ?? 'catalog.category.twig'),
                                                 'required': true,
                                             }
                                         } %}
                                     </div>
-                                    <div class="col-md-6">
+                                    <div class="col-span-12 md:col-span-6">
                                         {% include 'cup/form.twig' with {
                                             'label': 'Category product'|locale,
                                             'type': 'text',
                                             'name': 'template[product]',
-                                            'postfix': '<i class="far fa-question-circle" data-toggle="tooltip" data-placement="top" data-html="true" title="' ~ ('Specify the name of the template you want to use for products in this category or leave <b>catalog.product.twig</b>'|locale) ~ '"></i>',
+                                            'help': (('Specify the name of the template you want to use for products in this category or leave <b>catalog.product.twig</b>'|locale))|striptags,
                                             'args': {
                                                 'value': item.template.product is not empty ? item.template.product : (params.catalog_product_template ?? 'catalog.product.twig'),
                                                 'required': true,
@@ -183,8 +173,8 @@
                                     </div>
                                 </div>
 
-                                <div class="row">
-                                    <div class="col-md-6">
+                                <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                                    <div class="col-span-12 md:col-span-6">
                                         {% include 'cup/form.twig' with {
                                             'label': 'Sort order'|locale,
                                             'type': 'number',
@@ -200,18 +190,18 @@
                                             'label': 'External ID'|locale,
                                             'type': 'text',
                                             'name': 'external_id',
-                                            'postfix': '<i class="far fa-question-circle" data-toggle="tooltip" data-placement="top" title="' ~ ('System field. If you don\'t know what this field is for, it\'s best not to touch it.'|locale) ~ '"></i>',
+                                            'help': ('System field. If you don\'t know what this field is for, it\'s best not to touch it.'|locale),
                                             'args': {
                                                 'value': item.external_id,
                                             }
                                         } %}
                                     </div>
-                                    <div class="col-md-6">
+                                    <div class="col-span-12 md:col-span-6">
                                         {% include 'cup/form.twig' with {
                                             'label': 'Technical information'|locale,
                                             'type': 'textarea',
                                             'name': 'system',
-                                            'postfix': '<i class="far fa-question-circle" data-toggle="tooltip" data-placement="top" title="' ~ ('System field. If you don\'t know what this field is for, it\'s best not to touch it.'|locale) ~ '"></i>',
+                                            'help': ('System field. If you don\'t know what this field is for, it\'s best not to touch it.'|locale),
                                             'args': {
                                                 'value': item.system,
                                                 'style': 'min-height: 133px;'
@@ -227,7 +217,7 @@
                         </div>
                     </div>
 
-                    <div class="card-action">
+                    <div class="flex items-center justify-end gap-2 border-t px-6 py-4">
                         {% include "cup/form-save.twig" %}
                     </div>
                 </form>

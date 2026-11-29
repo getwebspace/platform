@@ -64,6 +64,35 @@ RUN set -eux; \
     php -m
 
 
+# Admin panel stylesheet: Tailwind standalone CLI, no Node. Same version as bin/css.sh.
+# Only what the class scan reads is copied, so the layer is reused
+# until a template, a script or a style actually changes.
+FROM alpine:3.23 AS css
+
+ARG TARGETARCH
+ARG TAILWIND_VERSION=v4.3.5
+
+RUN apk add --no-cache curl libstdc++ libgcc
+RUN set -eux; \
+    case "${TARGETARCH}" in \
+        amd64) asset="linux-x64-musl" ;; \
+        arm64) asset="linux-arm64-musl" ;; \
+        *) echo "unsupported arch ${TARGETARCH}" >&2; exit 1 ;; \
+    esac; \
+    base="https://github.com/tailwindlabs/tailwindcss/releases/download/${TAILWIND_VERSION}"; \
+    curl -fsSL -o /usr/local/bin/tailwindcss "${base}/tailwindcss-${asset}"; \
+    want="$(curl -fsSL "${base}/sha256sums.txt" | awk -v f="./tailwindcss-${asset}" '$2 == f { print $1 }')"; \
+    echo "${want}  /usr/local/bin/tailwindcss" | sha256sum -c -; \
+    chmod +x /usr/local/bin/tailwindcss
+
+WORKDIR /build
+COPY assets-src assets-src
+COPY public/assets/js/cup public/assets/js/cup
+COPY src/Template src/Template
+COPY theme/default theme/default
+RUN tailwindcss -i assets-src/cup/tailwind.css -o public/assets/cup/cup.css --minify
+
+
 # Application build: permissions are fixed here, so the final stage copies
 # the tree once instead of storing every file twice (COPY + chmod -R).
 FROM base AS app
@@ -77,6 +106,7 @@ RUN --mount=type=cache,target=/tmp/composer-cache \
     composer install ${NO_DEV} --no-scripts --no-autoloader --no-interaction --no-progress
 
 COPY --chmod=755 . .
+COPY --from=css --chmod=755 /build/public/assets/cup public/assets/cup
 
 RUN --mount=type=cache,target=/tmp/composer-cache \
     set -eux; \

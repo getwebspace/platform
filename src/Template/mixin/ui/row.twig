@@ -1,0 +1,25 @@
+{#
+    Row actions of a list (macros), for the last cell of a row.
+    {% import 'mixin/ui/row.twig' as row %}
+    <td class="text-right">{{ row.actions('/cup/page/' ~ item.uuid, 'Are you sure you want to delete the page?'|locale) }}</td>
+    The base is the entity address: /edit and /delete are added (`delete_url` when the delete lives elsewhere). `extra` is html put before the buttons (a "view" link, ...).
+    `can_edit` false drops the edit button; `locked` (a text) shows a dimmed delete icon with that hint when can_delete is false. A delete is a POST form with data-confirm, the confirm dialog is in cup/_partials/overlays.twig.
+#}
+{% macro actions(base, confirm = null, extra = '', can_delete = true, delete_url = null, can_edit = true, locked = null) %}
+    <div class="inline-flex items-center justify-end gap-1">
+        {{ extra }}
+        {% if can_edit %}<a href="{{ base }}/edit" title="{{ 'Change'|locale }}" class="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground">{{ icon('square-pen', 'size-4') }}</a>{% endif %}
+        {% if can_delete %}
+            <form action="{{ delete_url ?? (base ~ '/delete') }}" method="post" class="inline-flex" {% if confirm %}data-confirm="{{ confirm }}" data-confirm-ok="{{ 'Delete'|locale }}"{% endif %}>
+                <button type="submit" title="{{ 'Delete'|locale }}" class="inline-flex size-8 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive">{{ icon('trash-2', 'size-4') }}</button>
+            </form>
+        {% elseif locked %}
+            <span title="{{ locked }}" class="inline-flex size-8 cursor-not-allowed items-center justify-center rounded-md text-muted-foreground/40">{{ icon('trash-2', 'size-4') }}</span>
+        {% endif %}
+    </div>
+{% endmacro %}
+
+{# a small icon link next to the edit button #}
+{% macro link(href, icon, title, quick = false) %}
+    <a href="{{ href }}" title="{{ title }}" {{ quick ? 'data-quick' : '' }} class="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground">{{ icon(icon, 'size-4') }}</a>
+{% endmacro %}

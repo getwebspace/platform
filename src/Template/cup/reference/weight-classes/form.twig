@@ -1,25 +1,15 @@
 {% extends 'cup/layout.twig' %}
 
-{% block breadcrumb %}
-    <div class="page-inner py-5">
-        <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row">
-            {% include 'cup/form-header.twig' with {
-                'item': item,
-                'create': 'Create a new weight class',
-                'update': 'Edit weight class'
-            } only %}
-        </div>
-    </div>
-{% endblock %}
+{% block heading %}{% include 'cup/form-header.twig' with { 'item': item, 'create': 'Create a new weight class', 'update': 'Edit weight class' } only %}{% endblock %}
 
 {% block content %}
     <form method="post" enctype="multipart/form-data">
-        <div class="row">
-            <div class="col-md-12">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-6">
+        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+            <div class="col-span-12">
+                <div class="rounded-xl border bg-card text-card-foreground shadow-sm">
+                    <div class="p-6">
+                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Title'|locale,
                                     'type': 'text',
@@ -31,8 +21,8 @@
                                 } %}
                             </div>
                         </div>
-                        <div class="row">
-                            <div class="col-md-6">
+                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Weight Unit'|locale,
                                     'type': 'text',
@@ -43,12 +33,12 @@
                                     }
                                 } %}
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Value'|locale,
                                     'type': 'number',
                                     'name': 'value[value]',
-                                    'postfix': '<i class="far fa-question-circle" data-toggle="tooltip" data-placement="top" title="' ~ ('The value of your default weight in the current weight unit. Set to 1 for your default weight.'|locale) ~ '"></i>',
+                                    'help': ('The value of your default weight in the current weight unit. Set to 1 for your default weight.'|locale),
                                     'args': {
                                         'required': true,
                                         'value': item.value.value,
@@ -59,8 +49,8 @@
                                 } %}
                             </div>
                         </div>
-                        <div class="row">
-                            <div class="col-md-6">
+                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Enabled'|locale,
                                     'type': 'select',
@@ -71,7 +61,7 @@
                                     }
                                 } %}
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Sort order'|locale,
                                     'type': 'number',
@@ -85,7 +75,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="card-action">
+                    <div class="flex items-center justify-end gap-2 border-t px-6 py-4">
                         {% include "cup/form-save.twig" %}
                     </div>
                 </div>

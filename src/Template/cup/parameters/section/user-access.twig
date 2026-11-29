@@ -1,0 +1,19 @@
+{% include 'cup/parameters/field.twig' with {
+    'label': 'User group (default)',
+    'type': 'select',
+    'name': 'user[group]',
+    'description': 'The new user will be automatically added to the selected group',
+    'args': {
+        'option': {'': '---'}|merge(groups.pluck('title', 'uuid').all())
+    }
+} %}
+
+<div class="grid gap-3 py-4 md:grid-cols-12 md:gap-6">
+    <div class="md:col-span-5">
+        <div class="text-sm font-medium">{{ 'Permissions (default)'|locale }}</div>
+        <p class="mt-1 text-xs text-muted-foreground">{{ 'The specified access rights will also be applied to an unregistered user'|locale }}</p>
+    </div>
+    <div class="md:col-span-7">
+        {% include 'mixin/ui/access-matrix.twig' with {name: 'user[access][]', routes: routes.all|keys, selected: parameter['user[access]'].value ? parameter['user[access]'].value|split(',') : routes.guest} only %}
+    </div>
+</div>

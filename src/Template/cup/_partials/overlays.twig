@@ -1,0 +1,58 @@
+{# Toasts and the confirm dialog: stores "toast" and "confirm" in public/assets/js/cup/app.js #}
+<div class="pointer-events-none fixed right-4 bottom-4 z-[80] grid w-80 max-w-[calc(100vw-2rem)] gap-2" aria-live="polite">
+    <template x-for="item in $store.toast.items" :key="item.id">
+        <div x-transition class="pointer-events-auto flex items-start gap-3 rounded-lg border bg-popover p-3 text-sm text-popover-foreground shadow-lg"
+            :class="{ 'border-destructive/60': item.type === 'error', 'border-success/60': item.type === 'success', 'border-warning/60': item.type === 'warning' }">
+            <span class="min-w-0 flex-1 break-words" x-text="item.text"></span>
+            <button type="button" class="cursor-pointer text-muted-foreground hover:text-foreground" @click="$store.toast.remove(item.id)" aria-label="{{ 'Close'|locale }}">{{ icon('x', 'size-4') }}</button>
+        </div>
+    </template>
+</div>
+
+<div x-cloak x-show="$store.confirm.open" @keydown.escape.window="$store.confirm.open && $store.confirm.answer(false)"
+    class="fixed inset-0 z-[90] flex items-center justify-center p-4" role="alertdialog" aria-modal="true">
+    <div class="fixed inset-0 bg-black/50" x-show="$store.confirm.open" x-transition.opacity @click="$store.confirm.answer(false)"></div>
+    <div x-show="$store.confirm.open" x-transition class="relative w-full max-w-sm rounded-xl border bg-popover p-6 text-popover-foreground shadow-lg">
+        <p class="text-sm" x-text="$store.confirm.text"></p>
+        <div class="mt-6 flex justify-end gap-2">
+            <button type="button" class="inline-flex h-9 cursor-pointer items-center rounded-md border border-input px-4 text-sm font-medium hover:bg-accent" @click="$store.confirm.answer(false)">{{ 'Cancel'|locale }}</button>
+            <button type="button" class="inline-flex h-9 cursor-pointer items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90" x-text="$store.confirm.ok || '{{ 'Yes'|locale }}'" @click="$store.confirm.answer(true)"></button>
+        </div>
+    </div>
+</div>
+
+{# command palette: Ctrl/Cmd+K, the list is the sidebar menu (store "palette", component "palette" in app.js) #}
+<div x-data="palette" x-cloak x-show="$store.palette.open" @keydown.escape.window="$store.palette.open = false" class="fixed inset-0 z-[95] flex items-start justify-center p-4 pt-[15vh]" role="dialog" aria-modal="true">
+    <div class="fixed inset-0 bg-black/50" x-show="$store.palette.open" x-transition.opacity @click="$store.palette.open = false"></div>
+    <div x-show="$store.palette.open" x-transition class="relative w-full max-w-lg overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-lg">
+        <div class="flex items-center gap-2 border-b px-4">
+            {{ icon('search', 'size-4 text-muted-foreground') }}
+            <input x-ref="input" type="text" x-model="query" @keydown.arrow-down.prevent="move(1)" @keydown.arrow-up.prevent="move(-1)" @keydown.enter.prevent="go()" autocomplete="off" placeholder="{{ 'Search'|locale }}…" class="h-12 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground">
+        </div>
+        <ul class="max-h-72 overflow-y-auto p-1">
+            <template x-for="(item, i) in found" :key="i + item.href">
+                <li><a :href="item.href" class="flex items-center justify-between gap-3 rounded-sm px-3 py-2 text-sm" :class="i === index ? 'bg-accent text-accent-foreground' : ''" @mousemove="index = i">
+                    <span x-text="item.label"></span><span class="text-xs text-muted-foreground" x-text="item.group"></span>
+                </a></li>
+            </template>
+            <li x-show="!found.length" class="px-3 py-6 text-center text-sm text-muted-foreground">{{ 'No data'|locale }}</li>
+        </ul>
+    </div>
+</div>
+
+{# quick view drawer: links with data-quick (store "quick" in app.js) #}
+<div x-cloak x-show="$store.quick.open" @keydown.escape.window="$store.quick.open = false" class="fixed inset-0 z-[70]">
+    <div class="fixed inset-0 bg-black/40" x-show="$store.quick.open" x-transition.opacity @click="$store.quick.open = false"></div>
+    <aside x-show="$store.quick.open" x-transition:enter="transition duration-200" x-transition:enter-start="translate-x-full" x-transition:leave="transition duration-150" x-transition:leave-end="translate-x-full"
+        class="fixed inset-y-0 right-0 flex w-[34rem] max-w-full flex-col border-l bg-background text-foreground shadow-xl" role="dialog" aria-modal="true">
+        <header class="flex items-center gap-3 border-b px-5 py-3">
+            <h2 class="min-w-0 flex-1 truncate font-semibold" x-text="$store.quick.title"></h2>
+            <a :href="$store.quick.href" class="inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-xs font-medium hover:bg-accent">{{ icon('external-link', 'size-3.5') }}{{ 'Open'|locale }}</a>
+            <button type="button" class="inline-flex size-8 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-accent" @click="$store.quick.open = false" aria-label="{{ 'Close'|locale }}">{{ icon('x', 'size-4') }}</button>
+        </header>
+        <div class="flex-1 overflow-y-auto p-5">
+            <div x-show="$store.quick.loading" class="flex items-center gap-2 text-sm text-muted-foreground">{{ icon('loader-circle', 'size-4 animate-spin') }}{{ 'Loading'|locale }}</div>
+            <div x-show="!$store.quick.loading" data-quick-body x-html="$store.quick.html"></div>
+        </div>
+    </aside>
+</div>

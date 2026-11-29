@@ -1,208 +1,65 @@
-<div class="quick-sidebar">
-    <a href="#" class="close-quick-sidebar">
-        <i class="fa fa-times"></i>
-    </a>
+{# Side panel: background tasks, plugin tabs, maintenance actions. Open state: store "panel", tasks: components/task-panel.js #}
+<div x-cloak x-show="$store.panel.open" x-transition.opacity class="fixed inset-0 z-40 bg-black/40" @click="$store.panel.open = false"></div>
+<aside x-cloak x-show="$store.panel.open" x-transition:enter="transition duration-200" x-transition:enter-start="translate-x-full" x-transition:leave="transition duration-150" x-transition:leave-end="translate-x-full"
+    x-data="taskPanel({{ {
+        queue: 'Queue'|locale, work: 'Work'|locale, done: 'Done'|locale, fail: 'Error'|locale, cancel: 'Canceled'|locale, delete: 'Deleted'|locale
+    }|json_encode }})"
+    class="fixed inset-y-0 right-0 z-50 flex w-96 max-w-full flex-col border-l bg-popover text-popover-foreground shadow-xl"
+    role="complementary" aria-label="{{ 'Tasks'|locale }}" @keydown.escape.window="$store.panel.open = false">
 
-    <div class="quick-sidebar-wrapper">
-        <ul class="nav nav-tabs nav-line nav-color-secondary" role="tablist">
-            <li class="nav-item">
-                <a class="nav-link active show" data-toggle="tab" href="#task">
-                    <i class="fas fa-tasks"></i>
-                </a>
-            </li>
+    <div class="flex h-14 shrink-0 items-center gap-1 border-b px-3">
+        <button type="button" class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md px-3 text-sm" :class="tab === 'task' ? 'bg-accent font-medium' : 'text-muted-foreground hover:bg-accent/50'" @click="tab = 'task'" title="{{ 'Tasks'|locale }}">
+            {{ icon('list-checks', 'size-4') }}{{ 'Tasks'|locale }}
+        </button>
+        {% for plugin in plugins.where('sidebar', true) %}
+            <button type="button" class="inline-flex h-8 cursor-pointer items-center rounded-md px-3 text-sm" :class="tab === 'plugin-{{ plugin.getCredentials('name') }}' ? 'bg-accent font-medium' : 'text-muted-foreground hover:bg-accent/50'" @click="tab = 'plugin-{{ plugin.getCredentials('name') }}'" title="{{ plugin.getCredentials('title') }}">
+                {{ icon('puzzle', 'size-4') }}
+            </button>
+        {% endfor %}
+        <button type="button" class="inline-flex h-8 cursor-pointer items-center rounded-md px-3 text-sm" :class="tab === 'cog' ? 'bg-accent font-medium' : 'text-muted-foreground hover:bg-accent/50'" @click="tab = 'cog'" title="{{ 'Actions'|locale }}">
+            {{ icon('settings', 'size-4') }}
+        </button>
+        <button type="button" class="ml-auto inline-flex size-8 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-accent" @click="$store.panel.open = false" aria-label="{{ 'Close'|locale }}">{{ icon('x', 'size-4') }}</button>
+    </div>
 
-            {% for plugin in plugins.where('sidebar', true) %}
-                <li class="nav-item">
-                    <a class="nav-link" data-toggle="tab" href="#plugin-{{ plugin.getCredentials('name') }}">
-                        <i class="fas fa-puzzle-piece"></i>
-                    </a>
-                </li>
+    <div class="flex-1 overflow-y-auto p-4">
+        {# TAB: tasks #}
+        <div x-show="tab === 'task'">
+            <p x-show="!tasks.length" class="py-8 text-center text-sm text-muted-foreground">{{ 'No data about background tasks'|locale }}</p>
+            <ul class="grid gap-3">
+                <template x-for="task in tasks" :key="task.uuid">
+                    <li class="rounded-lg border p-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <span class="min-w-0 break-words text-sm font-medium" x-text="task.title || task.action"></span>
+                            <span class="shrink-0 text-xs" :class="statusClass(task.status)" x-text="statusText(task.status)"></span>
+                        </div>
+                        <div class="mt-0.5 text-xs text-muted-foreground" x-text="formatDate(task.date)"></div>
+                        <div x-show="task.status === 'work' && task.progress > 0" class="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
+                            <div class="h-full bg-primary transition-all" :style="'width:' + task.progress + '%'"></div>
+                        </div>
+                    </li>
+                </template>
+            </ul>
+        </div>
+
+        {# TABS: plugins #}
+        {% for plugin in plugins.where('sidebar', true) %}
+            {% for item in plugin.getSidebarTabs() %}
+                <!-- {{ plugin.getCredentials('name') }} -->
+                <div x-cloak x-show="tab === 'plugin-{{ plugin.getCredentials('name') }}'">{% include item %}</div>
             {% endfor %}
+        {% endfor %}
 
-            <li class="nav-item">
-                <a class="nav-link" data-toggle="tab" href="#cog">
-                    <i class="fas fa-cog"></i>
-                </a>
-            </li>
-        </ul>
-
-        <div class="tab-content mt-3">
-
-            {# TAB: Tasks #}
-            <div class="tab-chat tab-pane fade show active" id="task">
-                <div class="quick-wrapper">
-                    <div class="quick-scroll scrollbar-outer">
-                        <div class="quick-content">
-                            <div class="task-center list-group list-group-flush">
-                                <div data-task-empty>
-                                    <div class="text-center my-3">
-                                        {{ 'No data about background tasks'|locale }}
-                                    </div>
-                                </div>
-
-                                <div class="list-group-item flex-column pl-0" data-task-item>
-                                    <div class="row">
-                                        <div class="col-7">
-                                            <h5 class="text-truncate my-0"></h5>
-                                        </div>
-                                        <div class="col-5 text-right">
-                                            <div class="row">
-                                                <div class="col-12"><small class="status text-small"></small></div>
-                                                <div class="col-12"><small class="date text-small text-muted"></small></div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="row">
-                                        <div class="col-12">
-                                            <div class="progress mt-2" style="display: none; height: 10px">
-                                                <div class="progress-bar" style="width: 0"></div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {# TAB: Plugin tabs #}
-            {% for plugin in plugins.where('sidebar', true) %}
-                {% for item in plugin.getSidebarTabs() %}
-                    <!-- {{ plugin.getCredentials('name') }} -->
-                    <div class="tab-pane fade" id="plugin-{{ plugin.getCredentials('name') }}">
-                        <div class="quick-wrapper">
-                            <div class="quick-scroll scrollbar-outer">
-                                <div class="quick-content">
-                                    {% include item %}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                {% endfor %}
-            {% endfor %}
-
-            {# TAB: Cog #}
-            <div class="tab-chat tab-pane fade" id="cog">
-                <div class="quick-wrapper">
-                    <div class="scroll-wrapper scrollbar-outer" style="position: relative;">
-                        <div class="quick-content">
-                            <form action="/cup/task/run" method="post" class="row m-0" onsubmit="return confirm('{{ 'Are you sure you want to perform this action now?'|locale }}');">
-                                <button type="submit" name="task" value="App\Domain\Tasks\SearchIndexTask" class="col-12 btn btn-dark mb-1">
-                                    <div class="quick-actions-item">
-                                        <i class="fas fa-search"></i>
-                                        <span class="text">{{ 'Update search index'|locale }}</span>
-                                    </div>
-                                </button>
-
-                                <button type="submit" name="task" value="App\Domain\Tasks\ReConvertImageTask" class="col-12 btn btn-dark mb-1">
-                                    <div class="quick-actions-item">
-                                        <i class="fas fa-images"></i>
-                                        <span class="text">{{ 'Convert all images'|locale }}</span>
-                                    </div>
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
+        {# TAB: actions #}
+        <div x-cloak x-show="tab === 'cog'">
+            <form action="/cup/task/run" method="post" class="grid gap-2" data-confirm="{{ 'Are you sure you want to perform this action now?'|locale }}">
+                <button type="submit" name="task" value="App\Domain\Tasks\SearchIndexTask" class="inline-flex h-10 cursor-pointer items-center gap-2 rounded-md border px-3 text-sm hover:bg-accent">
+                    {{ icon('search', 'size-4 text-muted-foreground') }}{{ 'Update search index'|locale }}
+                </button>
+                <button type="submit" name="task" value="App\Domain\Tasks\ReConvertImageTask" class="inline-flex h-10 cursor-pointer items-center gap-2 rounded-md border px-3 text-sm hover:bg-accent">
+                    {{ icon('images', 'size-4 text-muted-foreground') }}{{ 'Convert all images'|locale }}
+                </button>
+            </form>
         </div>
     </div>
-</div>
-
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        let
-            data = {
-                tasks: {},
-            },
-            $quickSidebar = $('.quick-sidebar'),
-            $taskList = $quickSidebar.find('.task-center'),
-            $elTaskEmpty = $quickSidebar.find('[data-task-empty]'),
-            $elTaskItem = $quickSidebar.find('[data-task-item]').detach().removeAttr('data-task-item');
-
-        (function refresh() {
-            $.post('/cup/refresh', data, (res) => {
-                if (res) {
-                    // task
-                    if (res.task && (res.task.new.length || res.task.update.length || res.task.delete.length)) {
-                        $elTaskEmpty.hide();
-
-                        function renderTask(task, $buf) {
-                            let color = '', text = '';
-
-                            // color & status
-                            switch (task.status) {
-                                case 'queue': {
-                                    color = 'text-muted';
-                                    text = '{{ 'Queue'|locale }}';
-                                    break;
-                                }
-                                case 'work': {
-                                    color = 'text-info';
-                                    text = '{{ 'Work'|locale }}';
-                                    break;
-                                }
-                                case 'done': {
-                                    color = 'text-success';
-                                    text = '{{ 'Done'|locale }}';
-                                    break;
-                                }
-                                case 'fail': {
-                                    color = 'text-danger';
-                                    text = '{{ 'Error'|locale }}';
-                                    break;
-                                }
-                                case 'cancel': {
-                                    color = 'text-warning';
-                                    text = '{{ 'Canceled'|locale }}';
-                                    break;
-                                }
-                                case 'delete': {
-                                    color = 'text-warning';
-                                    text = '{{ 'Deleted'|locale }}';
-                                    break;
-                                }
-                            }
-
-                            $buf.attr('data-task-uuid', task.uuid);
-                            $buf.find('h5').text(task.title ? task.title : task.action);
-                            $buf.find('.progress').toggle(task.progress > 0 && task.status === 'work');
-                            $buf.find('.progress-bar').css('width', task.progress + '%');
-                            $buf.find('small.status')
-                                .removeClass((i, cn) => (cn.match(/\btext-\S+/g) || []).join(' '))
-                                .addClass(color).text(text);
-                            $buf.find('small.date').text(
-                                moment(task.date)   .format('{{ parameter('common_date_format', 'j-m-Y, H:i')|dfm }}')
-                            );
-
-                            return $buf;
-                        }
-
-                        // new
-                        for (let task of res.task.new) {
-                            $taskList.prepend(renderTask(task, $elTaskItem.clone()));
-                            data.tasks[task.uuid] = {status: task.status, progress: task.progress};
-                        }
-
-                        // update
-                        for (let task of res.task.update) {
-                            renderTask(task, $taskList.find('[data-task-uuid="' + task.uuid + '"]'));
-                            data.tasks[task.uuid] = {status: task.status, progress: task.progress};
-                        }
-
-                        // delete
-                        for (let uuid of res.task.delete) {
-                            $taskList.find('[data-task-uuid="' + uuid + '"]').remove();
-                            delete data.tasks[uuid];
-                        }
-                    }
-                }
-            });
-
-            setTimeout(refresh, 5000);
-        })();
-    });
-</script>
+</aside>

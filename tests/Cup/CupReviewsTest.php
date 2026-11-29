@@ -60,6 +60,9 @@ class CupReviewsTest extends CupTestCase
     public function testAnAnswerIsNotListedAsAReviewOfItsOwn(): void
     {
         $review = $this->entry('review', 'publication', 'publication', 'The question part');
+        $rows = fn (): int => substr_count((string) $this->cup('GET', '/cup/publication/review')->getBody(), '/delete"');
+        $before = $rows();
+
         $this->getService(ReviewService::class)->create([
             'parent_uuid' => $review->uuid, 'type' => 'review', 'entity_type' => 'publication', 'entity_uuid' => $review->entity_uuid, 'message' => 'The answer part',
         ]);
@@ -67,7 +70,8 @@ class CupReviewsTest extends CupTestCase
         $body = (string) $this->cup('GET', '/cup/publication/review')->getBody();
 
         $this->assertStringContainsString('The question part', $body);
-        $this->assertSame(1, substr_count($body, 'data-bulk-row='), 'one row');
+        $this->assertStringContainsString('The answer part', $body, 'shown under the entry it answers');
+        $this->assertSame($before, $rows(), 'but not as a row of its own');
     }
 
     // --------------------------------------------------------------------- edit

@@ -1,0 +1,112 @@
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Enable API models access',
+    'description': 'Restricts access to model data',
+    'type': 'select',
+    'name': 'entity[is_enabled]',
+    'args': {
+        'option': _(['yes', 'no']),
+        'selected': 'yes'
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Enable API search access',
+    'description': 'Restricts access to search via API',
+    'type': 'select',
+    'name': 'search[is_enabled]',
+    'args': {
+        'option': _(['yes', 'no']),
+        'selected': 'yes'
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Enable API telemetry access',
+    'description': 'Restricts access to telemetry data',
+    'type': 'select',
+    'name': 'telemetry[is_enabled]',
+    'args': {
+        'option': _(['yes', 'no']),
+        'selected': 'yes'
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Enable MCP server',
+    'description': 'Access for AI assistants via /api/v1/mcp, private tools require API key',
+    'type': 'select',
+    'name': 'mcp[is_enabled]',
+    'args': {
+        'option': _(['yes', 'no']),
+        'selected': 'yes'
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Edit templates through MCP',
+    'description': 'Lets an AI assistant with a full access key change templates, styles and scripts of the site. The change is live at once; every change keeps the previous version. Off by default',
+    'type': 'select',
+    'name': 'mcp[theme_edit]',
+    'args': {
+        'option': _(['yes', 'no']),
+        'selected': 'no'
+    }
+} %}
+
+
+    <h3 class="mt-8 mb-4 border-t pt-6 font-semibold">{{ 'Access'|locale }}</h3>
+    <div>
+        {% include 'cup/parameters/field.twig' with {
+            'label': 'API access',
+            'description': 'Restricts access rights',
+            'type': 'select',
+            'name': 'entity[access]',
+            'args': {
+                'option': _(['all', 'key', 'user']),
+                'selected': 'key'
+            }
+        } %}
+
+        <label><b>{{ 'API access keys'|locale }}</b></label>
+        <p class="text-muted-foreground">
+            {{ 'Each key is scoped to the entities it may read or write, issued and revoked from its own page.'|locale }}
+        </p>
+        <a href="/cup/api-key" class="inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-md font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-8 px-3 text-xs gap-1.5">
+            {{ icon('key', 'size-4') }}
+            {{ 'Manage API keys'|locale }}
+        </a>
+    </div>
+
+    <h3 class="mt-8 mb-4 border-t pt-6 font-semibold">{{ 'CORS'|locale }}</h3>
+    <div>
+        {% include 'cup/parameters/field.twig' with {
+            'label': 'Allow Methods',
+            'type': 'text',
+            'name': 'entity[cors_methods]',
+            'message': '',
+            'args': {
+                'placeholder': 'GET, POST, OPTIONS'
+            }
+        } %}
+
+        {% include 'cup/parameters/field.twig' with {
+            'label': 'Allow Headers',
+            'type': 'text',
+            'name': 'entity[cors_headers]',
+            'message': '',
+            'args': {
+                'placeholder': '*',
+            }
+        } %}
+
+        {% include 'cup/parameters/field.twig' with {
+            'label': 'Allow Origin',
+            'type': 'textarea',
+            'name': 'entity[cors_origin]',
+            'message': 'Each domain on a new line',
+            'args': {
+                'style': 'height: 100px!important;',
+                'placeholder': 'https://developer.mozilla.org'
+            }
+        } %}
+    </div>

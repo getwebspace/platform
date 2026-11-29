@@ -1,25 +1,15 @@
 {% extends 'cup/layout.twig' %}
 
-{% block breadcrumb %}
-    <div class="page-inner py-5">
-        <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row">
-            {% include 'cup/form-header.twig' with {
-                'item': item,
-                'create': 'Create a new delivery',
-                'update': 'Edit delivery'
-            } only %}
-        </div>
-    </div>
-{% endblock %}
+{% block heading %}{% include 'cup/form-header.twig' with { 'item': item, 'create': 'Create a new delivery', 'update': 'Edit delivery' } only %}{% endblock %}
 
 {% block content %}
     <form method="post" enctype="multipart/form-data">
-        <div class="row">
-            <div class="col-md-12">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-6">
+        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+            <div class="col-span-12">
+                <div class="rounded-xl border bg-card text-card-foreground shadow-sm">
+                    <div class="p-6">
+                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Title'|locale,
                                     'type': 'text',
@@ -32,8 +22,8 @@
                             </div>
                         </div>
 
-                        <div class="row">
-                            <div class="col-md-6">
+                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Delivery type'|locale,
                                     'type': 'select',
@@ -44,7 +34,7 @@
                                     }
                                 } %}
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Description'|locale,
                                     'type': 'textarea',
@@ -57,8 +47,8 @@
                             </div>
                         </div>
 
-                        <div class="row">
-                            <div class="col-md-6">
+                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Enabled'|locale,
                                     'type': 'select',
@@ -69,7 +59,7 @@
                                     }
                                 } %}
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Sort order'|locale,
                                     'type': 'number',
@@ -83,37 +73,44 @@
                             </div>
                         </div>
                     </div>
-                    <div class="card-action">
+                    <div class="flex items-center justify-end gap-2 border-t px-6 py-4">
                         {% include "cup/form-save.twig" %}
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="row">
-            <div class="col-md-12">
-                <div class="card">
-                    <div class="card-header">
-                        <div class="d-flex align-items-center">
-                            <button type="button" data-btn-reference-deliveries-add class="btn btn-outline-secondary ml-auto">
-                                <i class="far fa-fw fa-plus"></i>
-                                {{ 'Add service'|locale }}
-                            </button>
+        {% set products = catalog_product({'type': 'service'}, {'order': 'asc'}, 100).pluck('title', 'uuid').all() %}
+        {% set pairs = [] %}
+        {% for pair in item.value %}{% set pairs = pairs|merge([{uuid: pair.uuid, condition: pair.condition ?? 0}]) %}{% endfor %}
+
+        <div class="mt-6 rounded-xl border bg-card text-card-foreground shadow-sm" x-data="{ rows: {{ (pairs ?: [{uuid: '', condition: 0}])|json_encode }} }">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b px-6 py-4">
+                <h3 class="font-semibold leading-none">{{ 'Add service'|locale }}</h3>
+                <button type="button" class="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md border border-input px-4 text-sm font-medium hover:bg-accent" @click="rows.push({uuid: '', condition: 0})">{{ icon('plus', 'size-4') }}{{ 'Add service'|locale }}</button>
+            </div>
+            <div class="grid gap-4 p-6">
+                <template x-for="(row, i) in rows" :key="i">
+                    <div class="grid gap-4 md:grid-cols-12 md:items-end">
+                        <div class="grid gap-1.5 md:col-span-6">
+                            <label class="text-sm font-medium">{{ 'Service'|locale }} <span class="text-destructive">*</span></label>
+                            <select :name="'value[' + i + '][uuid]'" x-model="row.uuid" required class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs" data-native>
+                                <option value=""></option>
+                                {% for uuid, title in products %}<option value="{{ uuid }}">{{ title }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="grid gap-1.5 md:col-span-6">
+                            <label class="flex items-center gap-1.5 text-sm font-medium">{{ 'Condition'|locale }} <span class="text-destructive">*</span><span class="cursor-help text-muted-foreground" title="{{ 'Cart total must be greater than or equal.'|locale }}">{{ icon('circle-help', 'size-3.5') }}</span></label>
+                            <div class="flex gap-2">
+                                <div class="flex min-w-0 flex-1 items-stretch">
+                                    <span class="inline-flex items-center rounded-l-md border border-r-0 bg-muted px-3 text-sm text-muted-foreground">{{ 'total >='|locale }}</span>
+                                    <input type="number" step="any" min="0" required :name="'value[' + i + '][condition]'" x-model="row.condition" class="h-9 min-w-0 flex-1 rounded-r-md border border-input bg-transparent px-3 text-sm shadow-xs">
+                                </div>
+                                <button type="button" class="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive" title="{{ 'Delete'|locale }}" @click="rows.splice(i, 1)">{{ icon('trash-2', 'size-4') }}</button>
+                            </div>
                         </div>
                     </div>
-
-                    <div class="card-body">
-                        {% set products = catalog_product({'type': 'service'}, {'order': 'asc'}, 100).pluck('title', 'uuid').all() %}
-
-                        {% if item.value|count() %}
-                            {% for pair in item.value %}
-                                {% include 'cup/reference/deliveries/form-item.twig' with {'products': products, 'pair': pair} %}
-                            {% endfor %}
-                        {% else %}
-                            {% include 'cup/reference/deliveries/form-item.twig' with {'products': products} %}
-                        {% endif %}
-                    </div>
-                </div>
+                </template>
             </div>
         </div>
     </form>

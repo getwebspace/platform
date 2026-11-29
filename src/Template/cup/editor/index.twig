@@ -1,24 +1,20 @@
 {% extends 'cup/layout.twig' %}
 
-{% block breadcrumb %}
-    <div class="page-inner py-5"></div>
-{% endblock %}
-
 {% block panelinner %}
     <div class="container container-full p-0">
         <div class="vsc" id="vsc">
             <div class="vsc-activity">
-                <button type="button" class="active" title="{{ 'List of files'|locale }}" data-act="sidebar"><i class="far fa-copy"></i></button>
-                <button type="button" title="{{ 'Quick open'|locale }} (Ctrl+P)" data-act="quick"><i class="fas fa-search"></i></button>
-                <button type="button" title="{{ 'New file'|locale }}" data-act="new"><i class="far fa-plus-square"></i></button>
+                <button type="button" class="active" title="{{ 'List of files'|locale }}" data-act="sidebar">{{ icon('copy', 'size-4') }}</button>
+                <button type="button" title="{{ 'Quick open'|locale }} (Ctrl+P)" data-act="quick">{{ icon('search', 'size-4') }}</button>
+                <button type="button" title="{{ 'New file'|locale }}" data-act="new">{{ icon('square-plus', 'size-4') }}</button>
             </div>
 
             <div class="vsc-side" id="vsc-side">
                 <div class="vsc-side-head">
                     <span>{{ 'Explorer'|locale }}</span>
                     <span>
-                        <button type="button" title="{{ 'New file'|locale }}" data-act="new"><i class="fas fa-file-medical"></i></button>
-                        <button type="button" title="{{ 'Collapse all'|locale }}" data-act="collapse"><i class="fas fa-compress-alt"></i></button>
+                        <button type="button" title="{{ 'New file'|locale }}" data-act="new">{{ icon('file-plus', 'size-4') }}</button>
+                        <button type="button" title="{{ 'Collapse all'|locale }}" data-act="collapse">{{ icon('minimize-2', 'size-4') }}</button>
                     </span>
                 </div>
                 <div class="vsc-filter"><input type="search" placeholder="{{ 'Search'|locale }}" autocomplete="off" data-filter></div>
@@ -30,15 +26,15 @@
                 <div class="vsc-tabbar">
                     <div class="vsc-tabs" data-tabs></div>
                     <div class="vsc-actions">
-                        <button type="button" data-act="save" title="{{ 'Save'|locale }} (Ctrl+S)" disabled><i class="fas fa-save"></i> {{ 'Save'|locale }}</button>
-                        <button type="button" data-act="saveall" title="{{ 'Save all'|locale }} (Ctrl+Shift+S)" disabled><i class="fas fa-layer-group"></i> {{ 'Save all'|locale }}</button>
+                        <button type="button" data-act="save" title="{{ 'Save'|locale }} (Ctrl+S)" disabled>{{ icon('save', 'size-4') }} {{ 'Save'|locale }}</button>
+                        <button type="button" data-act="saveall" title="{{ 'Save all'|locale }} (Ctrl+Shift+S)" disabled>{{ icon('layers', 'size-4') }} {{ 'Save all'|locale }}</button>
                     </div>
                 </div>
                 <div class="vsc-crumbs" data-crumbs></div>
                 <div class="vsc-editor">
                     <div class="vsc-welcome" data-welcome>
                         <div>
-                            <i class="fas fa-code fa-3x mb-3"></i>
+                            {{ icon('code', 'size-4 mb-3') }}
                             <h4>{{ 'File editor'|locale }}</h4>
                             <table>
                                 <tr><td>{{ 'Quick open'|locale }}</td><td><kbd>Ctrl</kbd> <kbd>P</kbd></td></tr>
@@ -91,6 +87,7 @@
             }
         };
     </script>
-    <script type="text/javascript" src="/assets/js/cup/editor.js?v={{ SHA }}"></script>
-    <link rel="stylesheet" href="/assets/css/cup-editor.css?v={{ SHA }}">
+    <script src="/assets/js/cup/icons.js?v={{ ASSET_V }}"></script>
+    <script type="text/javascript" src="/assets/js/cup/editor.js?v={{ ASSET_V }}"></script>
+    <link rel="stylesheet" href="/assets/css/cup-editor.css?v={{ ASSET_V }}">
 {% endblock %}

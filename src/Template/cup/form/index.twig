@@ -1,65 +1,32 @@
 {% extends 'cup/layout.twig' %}
 
-{% block breadcrumb %}
-    <div class="page-inner py-5">
-        <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row">
-            <div>
-                <h2 class="text-white pb-2 fw-bold">{{ 'List of forms'|locale }} ({{ list.count() }})</h2>
-            </div>
-        </div>
-    </div>
+{% block heading %}{{ 'List of forms'|locale }} ({{ list.count() }}){% endblock %}
+
+{% block actions %}
+    {% import 'mixin/ui/button.twig' as ui %}
+    {{ ui.button('Create form'|locale, 'default', 'md', 'plus', '/cup/form/add') }}
 {% endblock %}
 
 {% block content %}
-    <div class="row">
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-header">
-                    <div class="d-flex align-items-center">
-                        <a href="/cup/form/add" class="btn btn-primary btn-round ml-auto">
-                            <i class="fa fa-plus"></i>
-                            {{ 'Create form'|locale }}
-                        </a>
-                    </div>
-                </div>
-                <div class="card-body">
-                    {% embed 'mixin/datatable.twig' %}
-                        {% block thead %}
-                            <div class="col-6 col-sm">{{ 'Title'|locale }}</div>
-                            <div class="col-sm-3 d-none d-sm-block">{{ 'E-Mail addresses of recipients'|locale }}</div>
-                            <div class="col-6 col-sm-4 text-right"></div>
-                        {% endblock %}
+    {% embed 'mixin/datatable.twig' %}
+        {% block thead %}
+            <th data-sort="text">{{ 'Title'|locale }}</th>
+            <th>{{ 'E-Mail addresses of recipients'|locale }}</th>
+            <th></th>
+        {% endblock %}
 
-                        {% block tbody %}
-                            {% for item in list %}
-                                <div class="row">
-                                    <div class="col-6 col-sm">{{ item.title }}</div>
-                                    <div class="col-sm-3 d-none d-sm-block">
-                                        {{ item.mailto|join('<br>+ ')|raw }}
-                                        {{ (item.authorSend ? '<br>+ ' ~ 'applicant'|locale)|raw }}
-                                    </div>
-                                    <div class="col-6 col-sm-4 text-right">
-                                        <form action="/cup/form/{{ item.uuid }}/delete" style="display: inline-block" method="post" onsubmit="return confirm('{{ 'Are you sure you want to delete the form?'|locale }}');">
-                                            <div class="btn-group">
-                                                <a href="/cup/form/{{ item.uuid }}/view" class="btn btn-sm btn-outline-info">
-                                                    <i class="fas fa-fw fa-eye"></i>
-                                                    <span class="d-none d-md-inline-block">{{ 'Applications'|locale }}</span>
-                                                </a>
-                                                <a href="/cup/form/{{ item.uuid }}/edit" class="btn btn-sm btn-info" title="{{ 'Change'|locale }}">
-                                                    <i class="fas fa-fw fa-edit"></i>
-                                                </a>
-                                                <button type="submit" class="btn btn-sm btn-danger" title="{{ 'Delete'|locale }}">
-                                                    <i class="fas fa-fw fa-trash-alt"></i>
-                                                </button>
-                                            </div>
-                                        </form>
-                                    </div>
-                                </div>
-                            {% endfor %}
-                        {% endblock %}
-                    {% endembed %}
-                </div>
-            </div>
-        </div>
-    </div>
+        {% block tbody %}
+            {% import 'mixin/ui/row.twig' as row %}
+            {% for item in list %}
+                <tr>
+                    <td class="font-medium">{{ item.title }}</td>
+                    <td class="text-muted-foreground">
+                        {% for mail in item.mailto %}<div>{{ mail }}</div>{% endfor %}
+                        {% if item.authorSend %}<div>+ {{ 'applicant'|locale }}</div>{% endif %}
+                    </td>
+                    <td class="text-right">{{ row.actions('/cup/form/' ~ item.uuid, 'Are you sure you want to delete the form?'|locale, row.link('/cup/form/' ~ item.uuid ~ '/view', 'eye', 'Applications'|locale)) }}</td>
+                </tr>
+            {% endfor %}
+        {% endblock %}
+    {% endembed %}
 {% endblock %}

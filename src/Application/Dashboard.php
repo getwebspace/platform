@@ -137,11 +137,11 @@ class Dashboard
     }
 
     /**
-     * 30-day daily revenue / order counts, aggregated in SQL.
+     * Daily revenue / order counts, aggregated in SQL.
      *
      * @return array{total: float, orders: int, today_orders: int, avg_check: float, daily: array<int, array{date: string, order_count: int, sum: float, average_check: float}>}
      */
-    public function revenue(): array
+    public function revenue(int $days = 30): array
     {
         $rows = $this->db
             ->table('catalog_order as co')
@@ -151,7 +151,7 @@ class Dashboard
                 $this->db->raw('SUM(' . self::lineSql('cop') . ') as sum')
             )
             ->leftJoin('catalog_order_product as cop', 'co.uuid', '=', 'cop.order_uuid')
-            ->where('co.date', '>=', datetime()->subDays(29)->startOfDay())
+            ->where('co.date', '>=', datetime()->subDays($days - 1)->startOfDay())
             ->groupBy($this->db->raw('DATE(co.date)'))
             ->get()
             ->keyBy('date');
@@ -161,15 +161,15 @@ class Dashboard
         $orders = 0;
         $todayOrders = 0;
         $today = datetime()->format('Y-m-d');
-        $cursor = datetime()->subDays(29)->startOfDay();
+        $cursor = datetime()->subDays($days - 1)->startOfDay();
 
-        for ($i = 0; $i < 30; ++$i) {
+        for ($i = 0; $i < $days; ++$i) {
             $key = $cursor->format('Y-m-d');
             $row = $rows->get($key);
             $sum = $row ? (float) $row->sum : 0.0;
             $count = $row ? (int) $row->order_count : 0;
 
-            // keys match what assets/js/cup/script.js#orders_revenue expects
+            // keys match what components/revenue-chart.js expects
             $daily[] = [
                 'date' => $key,
                 'order_count' => $count,

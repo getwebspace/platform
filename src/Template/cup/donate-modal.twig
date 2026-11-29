@@ -1,0 +1,8 @@
+{# the frame is created on the first opening only #}
+{% embed 'mixin/ui/modal.twig' with {name: 'donate', title: 'Donate'|locale, size: 'xl'} %}
+    {% block body %}
+        <div x-data="{ src: null }" @modal-open.window="if ($event.detail === 'donate') src = src || 'https://getwebspace.github.io/platform-donate/index.{{ _language }}.html'">
+            <template x-if="src"><iframe :src="src" class="h-[70vh] w-full border-0"></iframe></template>
+        </div>
+    {% endblock %}
+{% endembed %}

@@ -1,42 +1,11 @@
-<div class="btn-group" data-form-save>
-    <button type="submit" name="save" value="exit" class="btn btn-primary" style="height: 40px;" title="{{ 'Save and close'|locale }} (Ctrl+Shift+S)">
+{# Save buttons of a form (in the card footer). Component "formSave": Ctrl+S saves and stays (the floppy), Ctrl+Shift+S saves and closes, unsaved changes are warned about. #}
+<div class="inline-flex" data-form-save x-data="formSave" x-init="init()">
+    <button type="submit" name="save" value="exit" title="{{ 'Save and close'|locale }} (Ctrl+Shift+S)"
+        class="inline-flex h-9 cursor-pointer items-center justify-center rounded-l-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">
         {{ 'Save'|locale }}
     </button>
-    <button type="submit" name="save" class="btn btn-info btn-icon" data-form-save-stay title="{{ 'Save and stay'|locale }} (Ctrl+S)">
-        <i class="fas fa-save"></i>
+    <button type="submit" name="save" data-form-save-stay title="{{ 'Save and stay'|locale }} (Ctrl+S)" aria-label="{{ 'Save and stay'|locale }}"
+        class="inline-flex h-9 cursor-pointer items-center justify-center rounded-r-md border-l border-primary-foreground/25 bg-primary px-3 text-primary-foreground transition-colors hover:bg-primary/90">
+        {{ icon('save', 'size-4') }}
     </button>
 </div>
-
-<script type="text/javascript">
-    document.addEventListener('DOMContentLoaded', () => {
-        const box = document.querySelector('[data-form-save]'),
-            form = box ? box.closest('form') : null;
-
-        if (!form) {
-            return;
-        }
-
-        const state = () => new URLSearchParams(new FormData(form)).toString();
-        let initial = null, submitting = false;
-
-        // widgets (editors, tag inputs) fill their fields after the load
-        window.addEventListener('load', () => setTimeout(() => initial = state(), 700));
-        form.addEventListener('submit', () => submitting = true);
-
-        // warn about unsaved changes
-        window.addEventListener('beforeunload', (e) => {
-            if (!submitting && initial !== null && state() !== initial) {
-                e.preventDefault();
-                e.returnValue = '';
-            }
-        });
-
-        // Ctrl/Cmd+S saves and stays, with Shift saves and closes
-        document.addEventListener('keydown', (e) => {
-            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
-                e.preventDefault();
-                (e.shiftKey ? box.querySelector('button[value="exit"]') : box.querySelector('[data-form-save-stay]')).click();
-            }
-        });
-    });
-</script>

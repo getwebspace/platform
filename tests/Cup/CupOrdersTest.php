@@ -177,6 +177,27 @@ class CupOrdersTest extends CupTestCase
         $this->assertNull(CatalogOrder::find($order->uuid)->status_uuid);
     }
 
+    public function testTheHistoryOfAnOrderKeepsWhoChangedWhat(): void
+    {
+        $new = $this->orderStatus('New');
+        $done = $this->orderStatus('Done');
+
+        $this->cup('POST', '/cup/catalog/order/add', ['form_params' => ['email' => 'hist@example.com', 'phone' => '+380501234567', 'status_uuid' => $new->uuid, 'delivery' => ['client' => 'Ann', 'address' => 'x']]]);
+        $order = CatalogOrder::firstWhere(['email' => 'hist@example.com']);
+        $this->assertSame(['create'], \App\Domain\Models\CatalogOrderHistory::where('order_uuid', $order->uuid)->pluck('event')->all());
+
+        $this->cup('POST', '/cup/catalog/order/' . $order->uuid . '/status', ['form_params' => ['status_uuid' => $done->uuid]]);
+        $this->cup('POST', '/cup/catalog/order/' . $order->uuid . '/status', ['form_params' => ['status_uuid' => $done->uuid]]);
+
+        $rows = \App\Domain\Models\CatalogOrderHistory::where('order_uuid', $order->uuid)->orderBy('date')->get();
+        $this->assertCount(2, $rows, 'a save that changes nothing leaves no row');
+        $this->assertSame('status', $rows[1]->event);
+        $this->assertSame([$new->uuid, $done->uuid], $rows[1]->changes['status_uuid']);
+        $this->assertNotNull($rows[1]->user_uuid);
+
+        $this->assertStringContainsString('History', (string) $this->cup('GET', '/cup/catalog/order/' . $order->uuid . '/edit')->getBody());
+    }
+
     public function testAnOrderIsNotMovedToAnUnknownStatusOrFromAnUnknownOrder(): void
     {
         $new = $this->orderStatus('New');

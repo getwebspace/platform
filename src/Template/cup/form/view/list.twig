@@ -1,79 +1,45 @@
 {% extends 'cup/layout.twig' %}
 
-{% block breadcrumb %}
-    <div class="page-inner py-5">
-        <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row">
-            <div>
-                <h2 class="text-white pb-2 fw-bold">{{ 'List of applications received'|locale }} ({{ list.count() }})</h2>
-            </div>
-        </div>
+{% block heading %}{{ 'List of applications received'|locale }} ({{ list.count() }}){% endblock %}
+
+{% block actions %}
+    {% import 'mixin/ui/button.twig' as ui %}
+    {{ ui.button('', 'outline', 'icon', 'arrow-left', '/cup/form') }}
+    <div class="inline-flex rounded-lg bg-muted p-1 text-sm">
+        <a class="rounded-md px-3 py-1 {{ spam ? 'text-muted-foreground hover:text-foreground' : 'bg-background font-medium shadow-sm' }}" href="/cup/form/{{ form.uuid }}/view">{{ 'Applications'|locale }}</a>
+        <a class="rounded-md px-3 py-1 {{ spam ? 'bg-background font-medium shadow-sm' : 'text-muted-foreground hover:text-foreground' }}" href="/cup/form/{{ form.uuid }}/view?spam=1">{{ 'Spam'|locale }} ({{ spam_count }})</a>
     </div>
 {% endblock %}
 
 {% block content %}
-    <div class="row">
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-header">
-                    <div class="d-flex align-items-center">
-                        <a href="/cup/form" class="btn btn-secondary btn-icon mr-1">
-                            <i class="fas fa-long-arrow-alt-left"></i>
-                        </a>
+    {% embed 'mixin/datatable.twig' %}
+        {% block thead %}
+            <th data-sort="date">{{ 'Date received'|locale }}</th>
+            <th></th>
+        {% endblock %}
 
-                        <ul class="nav nav-pills ml-3">
-                            <li class="nav-item"><a class="nav-link {{ spam ? '' : 'active' }}" href="/cup/form/{{ form.uuid }}/view">{{ 'Applications'|locale }}</a></li>
-                            <li class="nav-item"><a class="nav-link {{ spam ? 'active' : '' }}" href="/cup/form/{{ form.uuid }}/view?spam=1">{{ 'Spam'|locale }} ({{ spam_count }})</a></li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="card-body">
-                    {% embed 'mixin/datatable.twig' %}
-                        {% block thead %}
-                            <div class="col-6 col-sm">{{ 'Date received'|locale }}</div>
-                            <div class="col-6 col-sm-4 text-right"></div>
-                        {% endblock %}
-
-                        {% block tbody %}
-                            {% for item in list %}
-                                <div class="row">
-                                    <div class="col-6 col-sm">
-                                        {{ item.date|df }}
-
-                                        {% if spam and item.spam_reason %}
-                                            <small class="text-muted ml-2">{{ item.spam_reason }}</small>
-                                        {% endif %}
-
-                                        <div class="text-black-50 ml-2 d-none d-lg-inline">
-                                            {% if item.files.count %}
-                                                <i class="fas fa-file" data-toggle="tooltip" data-placement="right" title="{{ 'Has files'|locale }}"></i>
-                                            {% endif %}
-                                        </div>
-                                    </div>
-                                    <div class="col-6 col-sm-4 text-right">
-                                        <form action="/cup/form/{{ form.uuid }}/view/{{ item.uuid }}/delete" style="display: inline-block" method="post" onsubmit="return confirm('{{ 'Are you sure you want to delete the entry?'|locale }}');">
-                                            <div class="btn-group">
-                                                {% if spam %}
-                                                    <button type="submit" formaction="/cup/form/{{ form.uuid }}/view/{{ item.uuid }}/restore" formnovalidate onclick="this.form.onsubmit = null" class="btn btn-sm btn-success">
-                                                        <i class="fas fa-fw fa-check"></i>
-                                                        <span class="d-none d-md-inline-block">{{ 'Not spam'|locale }}</span>
-                                                    </button>
-                                                {% endif %}
-                                                <a href="/cup/form/{{ form.uuid }}/view/{{ item.uuid }}" class="btn btn-sm btn-info">
-                                                    <i class="fas fa-fw fa-eye"></i>
-                                                    <span class="d-none d-md-inline-block">{{ 'View'|locale }}</span>
-                                                </a>
-                                                <button type="submit" class="btn btn-sm btn-danger" title="{{ 'Delete'|locale }}">
-                                                    <i class="fas fa-fw fa-trash-alt"></i>
-                                                </button>
-                                            </div>
-                                        </form>
-                                    </div>
-                                </div>
-                            {% endfor %}
-                        {% endblock %}
-                    {% endembed %}
-                </div>
-            </div>
-        </div>
-    </div>
+        {% block tbody %}
+            {% import 'mixin/ui/row.twig' as row %}
+            {% for item in list %}
+                <tr class="cursor-pointer" onclick="if (!event.target.closest('a, button, form')) location.href = '/cup/form/{{ form.uuid }}/view/{{ item.uuid }}'">
+                    <td class="font-medium">
+                        {{ item.date|df }}
+                        {% if spam and item.spam_reason %}<span class="ml-2 text-xs font-normal text-muted-foreground">{{ item.spam_reason }}</span>{% endif %}
+                        {% if item.files.count %}<span title="{{ 'Has files'|locale }}" class="ml-2 text-muted-foreground">{{ icon('file', 'inline size-4') }}</span>{% endif %}
+                    </td>
+                    <td class="text-right">
+                        {% set extra %}
+                            {% if spam %}
+                                <form action="/cup/form/{{ form.uuid }}/view/{{ item.uuid }}/restore" method="post" class="inline-flex">
+                                    <button type="submit" title="{{ 'Not spam'|locale }}" class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs font-medium text-success hover:bg-success/10">{{ icon('circle-check', 'size-4') }}{{ 'Not spam'|locale }}</button>
+                                </form>
+                            {% endif %}
+                            {{ row.link('/cup/form/' ~ form.uuid ~ '/view/' ~ item.uuid, 'eye', 'View'|locale, true) }}
+                        {% endset %}
+                        {{ row.actions('/cup/form/' ~ form.uuid ~ '/view/' ~ item.uuid, 'Are you sure you want to delete the entry?'|locale, extra, can_edit=false) }}
+                    </td>
+                </tr>
+            {% endfor %}
+        {% endblock %}
+    {% endembed %}
 {% endblock %}

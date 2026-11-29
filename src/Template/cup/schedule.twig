@@ -1,76 +1,69 @@
 {% extends 'cup/layout.twig' %}
 
-{% block breadcrumb %}
-    <div class="page-inner py-5"></div>
-{% endblock %}
+{% block heading %}{{ 'Scheduled jobs'|locale }}{% endblock %}
 
-{% block panelinner %}
-    <div class="container container-full">
-        <div class="page-inner page-inner-fill">
-            <div class="card mb-0">
-                <div class="card-body p-0">
-                    {% if jobs is empty %}
-                        <p class="text-muted text-center py-5 mb-0">{{ 'No scheduled jobs'|locale }}</p>
-                    {% else %}
-                        <div class="table-responsive">
-                            <table class="table table-hover mb-0">
-                                <thead>
-                                    <tr>
-                                        <th>{{ 'Job'|locale }}</th>
-                                        <th>{{ 'Schedule'|locale }}</th>
-                                        <th>{{ 'Last run'|locale }}</th>
-                                        <th>{{ 'Next run'|locale }}</th>
-                                        <th>{{ 'Status'|locale }}</th>
-                                        <th></th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for job in jobs %}
-                                        {% set state = job.state %}
-                                        <tr>
-                                            <td>
-                                                {{ job.key }}
-                                                {% if job.catch_up %}<span class="badge badge-info ml-1">{{ 'catch-up'|locale }}</span>{% endif %}
-                                            </td>
-                                            <td><code>{{ job.schedule }}</code></td>
-                                            <td>{{ state and state.last_run ? state.last_run|date('Y-m-d H:i:s') : '-' }}</td>
-                                            <td>{{ state and not state.enabled ? '-' : job.next|date('Y-m-d H:i') }}</td>
-                                            <td>
-                                                {% if state and not state.enabled %}
-                                                    <span class="badge badge-secondary">{{ 'Disabled'|locale }}</span>
-                                                {% elseif state and state.run_now %}
-                                                    <span class="badge badge-info">{{ 'Waiting for the next minute'|locale }}</span>
-                                                {% elseif state and state.status == 'fail' %}
-                                                    <span class="badge badge-danger">{{ 'Failed'|locale }} &times;{{ state.failures }}</span>
-                                                    <div class="small text-danger">{{ state.error }}</div>
-                                                {% elseif state and state.status == 'ok' %}
-                                                    <span class="badge badge-success">OK</span>
-                                                    <span class="small text-muted">{{ state.duration }} s</span>
-                                                {% elseif state and state.status == 'running' %}
-                                                    <span class="badge badge-warning">{{ 'Running'|locale }}</span>
-                                                {% else %}
-                                                    <span class="text-muted">-</span>
-                                                {% endif %}
-                                            </td>
-                                            <td class="text-right text-nowrap">
-                                                <form method="post" class="d-inline">
-                                                    <input type="hidden" name="key" value="{{ job.key }}">
-                                                    <button type="submit" name="do" value="run" class="btn btn-sm btn-primary">{{ 'Run'|locale }}</button>
-                                                    {% if state and not state.enabled %}
-                                                        <button type="submit" name="do" value="enable" class="btn btn-sm btn-success">{{ 'Enable'|locale }}</button>
-                                                    {% else %}
-                                                        <button type="submit" name="do" value="disable" class="btn btn-sm btn-secondary">{{ 'Disable'|locale }}</button>
-                                                    {% endif %}
-                                                </form>
-                                            </td>
-                                        </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </div>
-                    {% endif %}
-                </div>
+{% block content %}
+    {% if jobs is empty %}
+        <div class="flex flex-col items-center gap-2 rounded-xl border bg-card px-4 py-14 text-sm text-muted-foreground">{{ icon('inbox', 'size-8 opacity-40') }}{{ 'No scheduled jobs'|locale }}</div>
+    {% else %}
+        {% import 'mixin/ui/badge.twig' as badge %}
+        {% import 'mixin/ui/button.twig' as ui %}
+        <div class="rounded-xl border bg-card text-card-foreground shadow-sm" data-table>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr>
+                            <th>{{ 'Job'|locale }}</th>
+                            <th>{{ 'Schedule'|locale }}</th>
+                            <th>{{ 'Last run'|locale }}</th>
+                            <th>{{ 'Next run'|locale }}</th>
+                            <th>{{ 'Status'|locale }}</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for job in jobs %}
+                            {% set state = job.state %}
+                            <tr>
+                                <td class="font-medium">
+                                    {{ job.key }}
+                                    {% if job.catch_up %}<span class="ml-1">{{ badge.badge('catch-up'|locale, 'outline') }}</span>{% endif %}
+                                </td>
+                                <td><code class="rounded bg-muted px-1.5 py-0.5 text-xs">{{ job.schedule }}</code></td>
+                                <td class="whitespace-nowrap text-muted-foreground">{{ state and state.last_run ? state.last_run|date('Y-m-d H:i:s') : '-' }}</td>
+                                <td class="whitespace-nowrap text-muted-foreground">{{ state and not state.enabled ? '-' : job.next|date('Y-m-d H:i') }}</td>
+                                <td>
+                                    {% if state and not state.enabled %}
+                                        {{ badge.badge('Disabled'|locale, 'secondary') }}
+                                    {% elseif state and state.run_now %}
+                                        {{ badge.badge('Waiting for the next minute'|locale, 'outline') }}
+                                    {% elseif state and state.status == 'fail' %}
+                                        {{ badge.badge('Failed'|locale ~ ' ×' ~ state.failures, 'destructive') }}
+                                        <div class="mt-1 text-xs text-destructive">{{ state.error }}</div>
+                                    {% elseif state and state.status == 'ok' %}
+                                        {{ badge.badge('OK', 'success') }} <span class="text-xs text-muted-foreground">{{ state.duration }} s</span>
+                                    {% elseif state and state.status == 'running' %}
+                                        {{ badge.badge('Running'|locale, 'warning') }}
+                                    {% else %}
+                                        <span class="text-muted-foreground">-</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-right whitespace-nowrap">
+                                    <form method="post" class="inline-flex gap-1">
+                                        <input type="hidden" name="key" value="{{ job.key }}">
+                                        {{ ui.button('Run'|locale, 'default', 'sm', 'refresh-cw', null, 'submit', {'name': 'do', 'value': 'run'}) }}
+                                        {% if state and not state.enabled %}
+                                            {{ ui.button('Enable'|locale, 'outline', 'sm', null, null, 'submit', {'name': 'do', 'value': 'enable'}) }}
+                                        {% else %}
+                                            {{ ui.button('Disable'|locale, 'outline', 'sm', null, null, 'submit', {'name': 'do', 'value': 'disable'}) }}
+                                        {% endif %}
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
         </div>
-    </div>
+    {% endif %}
 {% endblock %}

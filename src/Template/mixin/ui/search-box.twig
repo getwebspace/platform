@@ -1,0 +1,19 @@
+{#
+    A search box over `entitySearch` (components/entity-search.js). Put it inside x-data="entitySearch(...)";
+    the page listens for `@entity-picked` on a parent element.
+    {% include 'mixin/ui/search-box.twig' with {placeholder: 'Product'|locale} %}
+    Rows: `result.label` and `result.sub`; for other row markup write the same wrapper by hand.
+#}
+<div class="relative" @click.outside="open = false">
+    <span class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground">{{ icon('search', 'size-4') }}</span>
+    <input type="search" x-model="query" @focus="open = results.length > 0" autocomplete="off" placeholder="{{ placeholder|default('') }}"
+        class="h-9 w-full rounded-md border border-input bg-transparent pr-3 pl-9 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none">
+    <div x-cloak x-show="open && results.length" class="absolute z-50 mt-1 max-h-72 w-full overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md">
+        <template x-for="result in results" :key="result.label + result.sub">
+            <button type="button" class="flex w-full cursor-pointer items-center justify-between gap-3 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent" @click="pick(result)">
+                <span class="truncate" x-text="result.label"></span>
+                <span class="shrink-0 text-xs text-muted-foreground" x-text="result.sub"></span>
+            </button>
+        </template>
+    </div>
+</div>

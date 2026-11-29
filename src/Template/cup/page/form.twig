@@ -1,126 +1,98 @@
 {% extends 'cup/layout.twig' %}
 
-{% block breadcrumb %}
-    <div class="page-inner py-5">
-        <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row">
-            {% include 'cup/form-header.twig' with {
-                'item': item,
-                'create': 'Create a new page',
-                'update': 'Page editing'
-            } only %}
-        </div>
-    </div>
-{% endblock %}
+{% block heading %}{% include 'cup/form-header.twig' with { 'item': item, 'create': 'Create a new page', 'update': 'Page editing' } only %}{% endblock %}
 
 {% block content %}
-    <div class="row">
-        <div class="col-md-12">
-            <div class="card">
-                <form method="post" enctype="multipart/form-data">
-                    <div class="card-body">
-                        <div class="tab-content">
-                            <div class="row">
-                                <div class="col-md-6">
-                                    {% include 'cup/form.twig' with {
-                                        'label': 'Title'|locale,
-                                        'type': 'text',
-                                        'name': 'title',
-                                        'postfix': '<i class="far fa-question-circle" data-toggle="tooltip" data-placement="top" title="' ~ ('Short page description'|locale) ~ '"></i>',
-                                        'args': {
-                                            'value': item.title,
-                                            'required': true,
-                                            'placeholder': 'About Us'|locale,
-                                        }
-                                    } %}
-                                </div>
-                                <div class="col-md-6">
-                                    {% include 'cup/form.twig' with {
-                                        'label': 'Address'|locale,
-                                        'type': 'text',
-                                        'name': 'address',
-                                        'prefix': base_url() ~ '/',
-                                        'postfix': '<i class="far fa-question-circle" data-toggle="tooltip" data-placement="top" title="' ~ ('Page title. You can leave it blank, then the value will be generated automatically. It is allowed to use only Latin characters and numbers without spaces')|locale ~ '"></i>',
-                                        'args': {
-                                            'value': item.address,
-                                            'placeholder': 'about',
-                                        }
-                                    } %}
-                                </div>
-                            </div>
-
-                            <div class="row">
-                                <div class="col-md-12">
-                                    {% include 'cup/editor.twig' with {
-                                        'label': 'Body of the page'|locale,
-                                        'name': 'content',
-                                        'args': {
-                                            'value': item.content
-                                        }
-                                    } %}
-                                </div>
-                            </div>
-
-                            <div class="accordion mt-3">
-                                <button class="btn btn-outline-white btn-block text-center" type="button" data-toggle="collapse" data-target="#page-more">
-                                    {{ 'More'|locale }} <i class="fas fa-arrow-down"></i>
-                                </button>
-
-                                <div id="page-more" class="collapse" data-parent=".accordion">
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            {% include 'cup/form.twig' with {
-                                                'label': 'Date'|locale,
-                                                'type': 'datetime',
-                                                'name': 'date',
-                                                'args': {
-                                                    'value': item.date|df('Y-m-d\\TH:i'),
-                                                    'placeholder': '20.01.2019 12:34',
-                                                }
-                                            } %}
-                                        </div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            {% include 'cup/form.twig' with {
-                                                'label': 'Type of content'|locale,
-                                                'type': 'select',
-                                                'name': 'type',
-                                                'message': 'If there is no understanding of what this field affects, leave the default value.'|locale,
-                                                'args': {
-                                                    'option': _(constant('/App/Domain/Casts/Page/Type::LIST')),
-                                                    'selected': item.type
-                                                }
-                                            } %}
-                                        </div>
-                                        <div class="col-md-6">
-                                            {% include 'cup/form.twig' with {
-                                                'label': 'Template'|locale,
-                                                'type': 'text',
-                                                'name': 'template',
-                                                'postfix': '<i class="far fa-question-circle" data-toggle="tooltip" data-placement="top" data-html="true" title="' ~ ('Specify the name of the template you want to use for this page or leave <b>page.twig</b>')|locale ~ '"></i>',
-                                                'args': {
-                                                    'value': item.template is not empty ? item.template : 'page.twig',
-                                                    'required': true,
-                                                }
-                                            } %}
-                                        </div>
-                                    </div>
-
-                                    {% include 'cup/form-image.twig' with { 'entity': item } %}
-
-                                    {% include 'cup/form-file.twig' with { 'entity': item } %}
-
-                                    {% include "cup/form-meta.twig" with { 'entity': item } %}
-                                </div>
-                            </div>
-                        </div>
+    <form method="post" enctype="multipart/form-data" class="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_21rem]">
+        <div class="grid min-w-0 gap-4">
+            <section class="rounded-xl border bg-card text-card-foreground shadow-sm">
+                <div class="grid gap-4 p-6">
+                    <div class="grid gap-4 md:grid-cols-2">
+                        {% include 'cup/form.twig' with {
+                                                                'label': 'Title'|locale,
+                                                                'type': 'text',
+                                                                'name': 'title',
+                                                                'help': ('Short page description'|locale),
+                                                                'args': {
+                                                                    'value': item.title,
+                                                                    'required': true,
+                                                                    'placeholder': 'About Us'|locale,
+                                                                }
+                                                            } %}
+                        {% include 'cup/form.twig' with {
+                                                                'label': 'Address'|locale,
+                                                                'type': 'text',
+                                                                'name': 'address',
+                                                                'prefix': base_url() ~ '/',
+                                                                'help': (('Page title. You can leave it blank, then the value will be generated automatically. It is allowed to use only Latin characters and numbers without spaces')|locale)|striptags,
+                                                                'args': {
+                                                                    'value': item.address,
+                                                                    'placeholder': 'about',
+                                                                }
+                                                            } %}
                     </div>
 
-                    <div class="card-action">
-                        {% include "cup/form-save.twig" %}
-                    </div>
-                </form>
-            </div>
+                    {% include 'cup/editor.twig' with {
+                        'label': 'Body of the page'|locale,
+                        'name': 'content',
+                        'args': {'value': item.content, 'data': {'fill': ''}}
+                    } %}
+                </div>
+            </section>
         </div>
-    </div>
+
+        <aside class="grid gap-3 xl:sticky xl:top-20">
+            <section class="rounded-xl border bg-card p-4 text-card-foreground shadow-sm">
+                {% include "cup/form-save.twig" %}
+            </section>
+
+            <section class="rounded-xl border bg-card text-card-foreground shadow-sm">
+                <header class="border-b px-4 py-3 text-sm font-semibold">{{ 'Publishing'|locale }}</header>
+                <div class="grid gap-4 p-4">
+                    {% include 'cup/form.twig' with {
+                                                                    'label': 'Date'|locale,
+                                                                    'type': 'datetime',
+                                                                    'name': 'date',
+                                                                    'args': {
+                                                                        'value': item.date|df('Y-m-d\\TH:i'),
+                                                                        'placeholder': '20.01.2019 12:34',
+                                                                    }
+                                                                } %}
+                    {% include 'cup/form.twig' with {
+                                                                    'label': 'Type of content'|locale,
+                                                                    'type': 'select',
+                                                                    'name': 'type',
+                                                                    'message': 'If there is no understanding of what this field affects, leave the default value.'|locale,
+                                                                    'args': {
+                                                                        'option': _(constant('/App/Domain/Casts/Page/Type::LIST')),
+                                                                        'selected': item.type
+                                                                    }
+                                                                } %}
+                    {% include 'cup/form.twig' with {
+                                                                    'label': 'Template'|locale,
+                                                                    'type': 'text',
+                                                                    'name': 'template',
+                                                                    'help': (('Specify the name of the template you want to use for this page or leave <b>page.twig</b>')|locale)|striptags,
+                                                                    'args': {
+                                                                        'value': item.template is not empty ? item.template : 'page.twig',
+                                                                        'required': true,
+                                                                    }
+                                                                } %}
+                </div>
+            </section>
+
+            {% embed 'mixin/ui/fold.twig' with {title: 'Images'|locale ~ ' / ' ~ 'Files'|locale, entity: item} %}
+                {% block body %}
+                    <div class="grid gap-4">
+                    {% include 'cup/form-image.twig' with { 'entity': entity } %}
+                    {% include 'cup/form-file.twig' with { 'entity': entity } %}
+                </div>
+                {% endblock %}
+            {% endembed %}
+
+            {% embed 'mixin/ui/fold.twig' with {title: 'SEO', entity: item} %}
+                {% block body %}{% include "cup/form-meta.twig" with { 'entity': entity, 'stacked': true } %}{% endblock %}
+            {% endembed %}
+        </aside>
+    </form>
 {% endblock %}

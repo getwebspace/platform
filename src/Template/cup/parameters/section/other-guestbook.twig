@@ -1,0 +1,32 @@
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Enable guest book',
+    'description': 'Allows users to leave feedback about the site',
+    'type': 'select',
+    'name': 'guestbook[is_enabled]',
+    'args': {
+        'option': _(['yes', 'no']),
+        'selected': 'yes'
+    }
+} %}
+
+<hr>
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Guest book template',
+    'type': 'text',
+    'name': 'guestbook[template]',
+    'args': {
+        'placeholder': 'guestbook.twig',
+        'value': 'guestbook.twig'
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Number of entries per page',
+    'type': 'number',
+    'name': 'guestbook[pagination]',
+    'args': {
+        'placeholder': '10',
+        'value': '10'
+    }
+} %}

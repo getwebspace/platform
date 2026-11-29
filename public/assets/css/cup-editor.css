@@ -5,7 +5,7 @@
     display: grid;
     grid-template-columns: 48px var(--side-w, 280px) 4px 1fr;
     grid-template-rows: 1fr 22px;
-    height: calc(100vh - 62px);
+    height: calc(100vh - 56px);
     background: var(--bg);
     color: var(--fg);
     font-family: -apple-system, 'Segoe UI', sans-serif;
@@ -129,3 +129,9 @@
 @media (max-width: 856px) {
     .vsc { grid-template-columns: 40px 200px 4px 1fr; }
 }
+
+/* inline svg icons instead of font glyphs */
+.vsc-row .ico { width: 16px; height: 16px; }
+.vsc-row .dot { width: 8px; height: 8px; }
+.vsc-row .chev svg { width: 10px; height: 10px; }
+.vsc-tab .ico, .vsc-palette-item .ico { width: 14px; height: 14px; flex: none; }

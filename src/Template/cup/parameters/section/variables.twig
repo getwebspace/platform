@@ -1,0 +1,57 @@
+{# Global variables `var_*`: the existing ones are fields named by their key, a new one is posted as var[name] #}
+<div class="grid gap-8 lg:grid-cols-2" x-data="{ name: '', rows: [], flash: false,
+    add() {
+        let key = this.name.trim();
+        if (!/^[A-Za-z0-9_]+$/.test(key) || this.rows.some((r) => r.name === key) || document.querySelector('[name=\'var_' + key + '\']')) { this.flash = true; setTimeout(() => this.flash = false, 2500); return; }
+        this.rows.push({name: key, value: ''}); this.name = '';
+        this.$nextTick(() => this.$refs.list.querySelector('input:last-of-type')?.focus());
+    } }">
+    <div class="grid content-start gap-4">
+        <p class="text-sm text-muted-foreground">
+            {% locale %}
+                In this settings section, you can set additional global variables that
+                can be easily used in a template.
+            {% endlocale %}<br>
+            <b>{{ 'For example'|locale }}</b>: {{ 'variable named'|locale }} <code>office_phone</code>
+            {{ 'can be displayed on the page using the following code:'|locale }}<br>
+            <code>&lbrace;&lbrace; parameter('var_office_phone', 'default value') &rbrace;&rbrace;</code>
+        </p>
+
+        <div class="grid gap-1.5">
+            <label class="text-sm font-medium">{{ 'New variable name'|locale }}</label>
+            <div class="flex gap-2">
+                <div class="flex min-w-0 flex-1 items-stretch">
+                    <span class="inline-flex items-center rounded-l-md border border-r-0 bg-muted px-3 text-sm text-muted-foreground">var_</span>
+                    <input type="text" x-model="name" @keydown.enter.prevent="add()" placeholder="office_phone" autocomplete="off"
+                        class="h-9 min-w-0 flex-1 rounded-r-md border bg-transparent px-3 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none" :class="flash ? 'border-destructive' : 'border-input'">
+                </div>
+                <button type="button" @click="add()" class="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md border border-input px-4 text-sm font-medium hover:bg-accent">{{ icon('plus', 'size-4') }}{{ 'Add'|locale }}</button>
+            </div>
+            <p class="text-xs text-muted-foreground">{{ 'Only latin letters are allowed: <code>[A-Za-z0-9]</code>'|locale|raw }}</p>
+        </div>
+    </div>
+
+    <div class="grid content-start gap-4" x-ref="list">
+        {% for index, item in parameter %}
+            {% if item.key starts with 'var_' %}
+                <div class="grid gap-1.5" data-input>
+                    <label class="text-sm font-medium"><code class="text-muted-foreground">var_</code><code>{{ item.key|replace({'var_': ''}) }}</code></label>
+                    <div class="flex gap-2">
+                        <input type="text" name="{{ index }}" value="{{ item.value }}" class="h-9 min-w-0 flex-1 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none">
+                        <button type="button" title="{{ 'Copy'|locale }}" data-copy-text="{{ '{{ parameter(\'' ~ item.key ~ '\', \'\') }}' }}" class="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-accent" x-data @click="navigator.clipboard.writeText($el.dataset.copyText); $store.toast.add($el.dataset.copyText, 'success', 2000)">{{ icon('copy', 'size-4') }}</button>
+                    </div>
+                </div>
+            {% endif %}
+        {% endfor %}
+
+        <template x-for="row in rows" :key="row.name">
+            <div class="grid gap-1.5" data-input>
+                <label class="text-sm font-medium"><code class="text-muted-foreground">var_</code><code x-text="row.name"></code></label>
+                <div class="flex gap-2">
+                    <input type="text" :name="'var[' + row.name + ']'" x-model="row.value" class="h-9 min-w-0 flex-1 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs">
+                    <button type="button" class="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive" @click="rows = rows.filter((r) => r !== row)">{{ icon('trash-2', 'size-4') }}</button>
+                </div>
+            </div>
+        </template>
+    </div>
+</div>

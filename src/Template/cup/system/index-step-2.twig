@@ -1,50 +1,38 @@
-<div class="card-body">
-    <h5 class="text-center">{{ 'Self system check'|locale }}</h5>
+{% import 'mixin/ui/button.twig' as ui %}
+{% import 'mixin/ui/badge.twig' as badge %}
+<div class="p-6">
+    <h2 class="text-center font-medium">{{ 'Self system check'|locale }}</h2>
 
-    <div class="row my-3">
-        <div class="col-12">
-            <div class="row">
-                <div class="col-7">
-                    <table class="w-100">
-                        {% for folder, status in health.folders %}
-                            <tr>
-                                <td>{{ folder }}</td>
-                                <td>
-                                    <span class="badge {{ status == 1 ? 'badge-success' : 'badge-danger' }} badge-pill">{{ status == 1 ? 'Ok' : status }}</span>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </table>
-                </div>
-                <div class="col-5">
-                    <table class="w-100">
-                        <tr>
-                            <td>{{ 'PHP version'|locale }}</td>
-                            <td>
-                                <span class="badge {{ health.php ? 'badge-success' : 'badge-danger' }} badge-pill">{{ health.php ? 'Ok' : 'Fail' }}</span>
-                            </td>
-                        </tr>
-                        {% for ext, status in health.extensions %}
-                            <tr>
-                                <td>Ext. {{ ext }}</td>
-                                <td>
-                                    <span class="badge {{ status ? 'badge-success' : 'badge-danger' }} badge-pill">{{ status ? 'Ok' : 'Fail' }}</span>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </table>
-                </div>
-            </div>
-        </div>
+    <div class="mt-4 grid gap-6 sm:grid-cols-2">
+        <table class="w-full text-sm">
+            {% for folder, status in health.folders %}
+                <tr class="border-b last:border-0">
+                    <td class="py-1.5">{{ folder }}</td>
+                    <td class="text-right">{{ badge.badge(status == 1 ? 'Ok' : status, status == 1 ? 'success' : 'destructive') }}</td>
+                </tr>
+            {% endfor %}
+        </table>
+        <table class="w-full text-sm">
+            <tr class="border-b">
+                <td class="py-1.5">{{ 'PHP version'|locale }}</td>
+                <td class="text-right">{{ badge.badge(health.php ? 'Ok' : 'Fail', health.php ? 'success' : 'destructive') }}</td>
+            </tr>
+            {% for ext, status in health.extensions %}
+                <tr class="border-b last:border-0">
+                    <td class="py-1.5">Ext. {{ ext }}</td>
+                    <td class="text-right">{{ badge.badge(status ? 'Ok' : 'Fail', status ? 'success' : 'destructive') }}</td>
+                </tr>
+            {% endfor %}
+        </table>
     </div>
 
-    <p class="text-center text-muted">
+    <p class="mt-6 text-center text-sm text-muted-foreground">
         {{ 'If any of these items fail the test'|locale }},<br>
         {{ 'then please follow the steps to fix it'|locale }}.
     </p>
 </div>
 
-<div class="card-footer d-flex justify-content-center">
-    <a href="/cup/system/1" class="btn btn-secondary mx-1 w-25">{{ 'Back'|locale }}</a>
-    <a href="/cup/system/3" class="btn btn-primary mx-1 w-75">{{ 'Next'|locale }}</a>
+<div class="flex gap-2 border-t px-6 py-4">
+    {{ ui.button('Back'|locale, 'outline', 'md', null, '/cup/system/1') }}
+    {{ ui.button('Next'|locale, 'default', 'md', null, '/cup/system/3', class='flex-1') }}
 </div>

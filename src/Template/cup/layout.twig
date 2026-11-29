@@ -4,6 +4,7 @@
 
 {% block head %}
     <meta name="csrf-token" content="{{ csrf_token(user) }}">
+    <meta name="asset-version" content="{{ SHA }}">
     <meta name="google" content="notranslate">
     <meta name="theme-color" content="#1269db">
     <meta name="apple-mobile-web-app-title" content="WebSpace Engine">
@@ -17,160 +18,129 @@
     <link rel="icon" type="image/png" sizes="256x256" href="/assets/img/icon/256.png">
     <link rel="icon" type="image/png" sizes="256x256" href="/assets/img/icon/512.png">
 
-    <link rel="stylesheet" href="/assets/css/bootstrap.min.css?v={{ SHA }}">
-    <link rel="stylesheet" href="/assets/css/atlantis.css?v={{ SHA }}">
+    {# the theme is set before the first paint, so there is no flash of the wrong one #}
+    <script>
+        try {
+            let t = localStorage.getItem('cup-theme');
+            if (t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+        } catch (e) {}
+    </script>
+
+    <link rel="stylesheet" href="/assets/cup/cup.css?v={{ ASSET_V }}">
 {% endblock %}
 
 {% block body %}
-    <body data-background-color="bg3">
+    <body class="min-h-screen bg-background text-foreground antialiased" x-data="{ nav: false, ready: false, collapsed: (() => { try { return localStorage.getItem('cup-nav') === '0' } catch (e) { return false } })() }" x-init="setTimeout(() => ready = true, 100); $watch('collapsed', (v) => { try { localStorage.setItem('cup-nav', v ? '0' : '1') } catch (e) {} })" @keydown.escape.window="nav = false">
         {% block bodyinner %}
-            <div class="wrapper">
-                <div class="main-header">
-                    <!-- Logo Header -->
-                    <div class="logo-header" data-background-color="blue2">
-                        <a href="/cup" class="logo text-white">WebSpace Engine</a>
-
-                        <button class="navbar-toggler sidenav-toggler ml-auto" type="button" data-toggle="collapse" data-target="collapse" aria-expanded="false" aria-label="Toggle navigation">
-                            <span class="navbar-toggler-icon">
-                                <i class="fas fa-bars"></i>
-                            </span>
-                        </button>
-                        <button class="topbar-toggler more"><i class="fas fa-bars"></i></button>
-                        <div class="nav-toggle">
-                            <button class="btn btn-toggle toggle-sidebar">
-                                <i class="fas fa-ellipsis-h"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <!-- End Logo Header -->
-
-                    <!-- Navbar Header -->
-                    <nav class="navbar navbar-header navbar-expand-lg" data-background-color="blue2">
-                        <div class="container-fluid">
-                            {% include 'cup/toolbar.twig' %}
-                        </div>
-                    </nav>
-                    <!-- End Navbar -->
+            {# sidebar: fixed from lg, a drawer below #}
+            <div x-cloak x-show="nav" x-transition.opacity class="fixed inset-0 z-40 bg-black/50 lg:hidden" @click="nav = false"></div>
+            <aside id="cup-nav" class="fixed inset-y-0 left-0 z-50 flex w-64 -translate-x-full flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:translate-x-0"
+                :class="{'translate-x-0': nav, '-translate-x-full': !nav, 'lg:translate-x-0': !nav && !collapsed, 'transition-transform duration-200': ready}">
+                <a href="/cup" class="flex h-14 shrink-0 items-center gap-2 border-b border-sidebar-border px-4 font-semibold">
+                    <span class="inline-flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">{{ icon('layout-grid', 'size-4') }}</span>
+                    WebSpace Engine
+                </a>
+                <div class="flex-1 overflow-y-auto p-3">
+                    {% include 'cup/navigation.twig' %}
                 </div>
+            </aside>
 
-                <!-- Sidebar -->
-                <div class="sidebar sidebar-style-2" data-background-color="white">
-                    <div class="sidebar-wrapper scrollbar scrollbar-inner">
-                        <div class="sidebar-content">
-                            {% include 'cup/navigation.twig' %}
-                        </div>
-                    </div>
-                </div>
-                <!-- End Sidebar -->
+            <div class="flex min-h-screen flex-col lg:pl-64" :class="{'lg:pl-0': collapsed, 'lg:pl-64': !collapsed, 'transition-[padding] duration-200': ready}">
+                <header class="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b bg-background/80 px-4 backdrop-blur">
+                    <button type="button" class="inline-flex size-9 cursor-pointer items-center justify-center rounded-md hover:bg-accent lg:hidden" @click="nav = true" aria-label="{{ 'Menu'|locale }}" aria-controls="cup-nav">
+                        {{ icon('menu', 'size-5') }}
+                    </button>
+                    <button type="button" class="hidden size-9 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground lg:inline-flex" @click="collapsed = !collapsed" aria-label="{{ 'Menu'|locale }}">
+                        {{ icon('panel-left', 'size-4') }}
+                    </button>
+                    <button type="button" class="hidden h-9 cursor-pointer items-center gap-2 rounded-md border px-3 text-sm text-muted-foreground hover:bg-accent sm:inline-flex" @click="$store.palette.open = true">
+                        {{ icon('search', 'size-4') }}{{ 'Search'|locale }}<kbd class="ml-4 rounded border bg-muted px-1.5 text-xs">Ctrl K</kbd>
+                    </button>
+                    {% include 'cup/toolbar.twig' %}
+                </header>
 
-                <div class="main-panel">
+                <main class="flex-1">
                     {% block panelinner %}
-                        <div class="content">
-                            <div class="panel-header bg-primary-gradient">
-                                {% block breadcrumb %}
-                                    <div class="page-inner py-5">
-                                        <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row">
-                                            <div>
-                                                <h2 class="text-white pb-2 fw-bold">{{ 'Control Panel'|locale }}</h2>
-                                                <h5 class="text-white op-7 mb-2">{{ 'Welcome to the site control panel'|locale }}</h5>
-                                            </div>
-                                            <div class="ml-md-auto py-2 py-md-0">
-                                                {#<a href="#" class="btn btn-white btn-border btn-round mr-2">Manage</a>
-                                                <a href="#" class="btn btn-secondary btn-round">Add Customer</a>#}
-                                            </div>
-                                        </div>
+                        <div class="page-inner mx-auto w-full max-w-7xl p-4 lg:p-6">
+                            {# page title: blocks `heading`, `subheading`, `actions` (html of buttons) #}
+                            {% set _heading %}{% block heading %}{% endblock %}{% endset %}
+                            {% set _subheading %}{% block subheading %}{% endblock %}{% endset %}
+                            {% set _actions %}{% block actions %}{% endblock %}{% endset %}
+                            {% if _heading|trim or _actions|trim %}
+                                <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <h1 class="text-2xl font-semibold tracking-tight">{{ _heading|raw }}</h1>
+                                        {% if _subheading|trim %}<p class="mt-1 text-sm text-muted-foreground">{{ _subheading|raw }}</p>{% endif %}
                                     </div>
-                                {% endblock %}
-                            </div>
+                                    {% if _actions|trim %}<div class="flex flex-wrap items-center gap-2">{{ _actions|raw }}</div>{% endif %}
+                                </div>
+                            {% endif %}
 
-                            <div class="page-inner container-xl float-left mt--5">
-                                {% if _error is not empty %}
-                                    <div class="row">
-                                        <div class="col-md-12">
-                                            <div class="card bg-danger">
-                                                <div class="card-header text-center">
-                                                    <h4 class="card-title text-white">{{ 'Errors found'|locale }} ({{ _error|count }})</h4>
-                                                    <p class="text-white my-0">
-                                                        {% locale %}
-                                                            Errors were found in the form, please check the fields
-                                                            highlighted in red, correct the errors and try again.
-                                                        {% endlocale %}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                {% endif %}
+                            {% if _error is not empty %}
+                                <div class="mb-6">
+                                    {% embed 'mixin/ui/alert.twig' with {variant: 'destructive', title: 'Errors found'|locale ~ ' (' ~ _error|count ~ ')'} %}
+                                        {% block body %}
+                                            {% locale %}
+                                                Errors were found in the form, please check the fields
+                                                highlighted in red, correct the errors and try again.
+                                            {% endlocale %}
+                                        {% endblock %}
+                                    {% endembed %}
+                                </div>
+                            {% endif %}
 
-                                {% block content %}{% endblock %}
-                            </div>
+                            {% set _content %}{% block content %}{% endblock %}{% endset %}
+                            {# the references are switched inside the page, like the settings #}
+                            {% if ('/' ~ current_path()) starts with '/cup/reference/' %}
+                                {% include 'cup/reference/_sidebar.twig' with {content: _content} only %}
+                            {% else %}
+                                {{ _content|raw }}
+                            {% endif %}
                         </div>
                     {% endblock %}
+                </main>
 
-                    <footer class="footer">
-                        <div class="container-fluid">
-                            <div class="copyright mr-auto">
-                                Copyright: &copy; 2011-{{ 'now'|df('Y') }} Aleksey Ilyin<br>
-                                {{ 'Build'|locale }}: <span class="text-muted">{{ SHA }}</span>
-                            </div>
-                            <nav class="pull-right">
-                                <ul class="nav">
-                                    <li class="nav-item">
-                                        <a class="nav-link" href="https://getwebspace.org" target="_blank">
-                                            WebSpace
-                                        </a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a class="nav-link" href="https://github.com/getwebspace/platform" target="_blank">
-                                            GitHub
-                                        </a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a class="nav-link" href="https://github.com/getwebspace/platform/wiki" target="_blank">
-                                            {{ 'Documentation'|locale }}
-                                        </a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a class="nav-link" href="https://github.com/getwebspace/platform/issues" target="_blank">
-                                            {{ 'Support'|locale }}
-                                        </a>
-                                    </li>
-                                </ul>
-                            </nav>
+                <footer class="border-t px-4 py-4 text-sm text-muted-foreground lg:px-6">
+                    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2">
+                        <div>
+                            &copy; 2011-{{ 'now'|df('Y') }} Aleksey Ilyin ·
+                            {{ 'Build'|locale }}: {{ SHA }}
                         </div>
-                    </footer>
-                </div>
-
-                {% include 'cup/sidebar.twig' %}
+                        <nav class="flex flex-wrap gap-x-4">
+                            <a class="hover:text-foreground" href="https://getwebspace.org" target="_blank">WebSpace</a>
+                            <a class="hover:text-foreground" href="https://github.com/getwebspace/platform" target="_blank">GitHub</a>
+                            <a class="hover:text-foreground" href="https://github.com/getwebspace/platform/wiki" target="_blank">{{ 'Documentation'|locale }}</a>
+                            <a class="hover:text-foreground" href="https://github.com/getwebspace/platform/issues" target="_blank">{{ 'Support'|locale }}</a>
+                        </nav>
+                    </div>
+                </footer>
             </div>
+
+            {% include 'cup/sidebar.twig' %}
+            {% include 'cup/_partials/overlays.twig' %}
+            {# not in the header: its backdrop-filter would make a fixed dialog relative to the 56px bar #}
+            {% include 'cup/donate-modal.twig' %}
         {% endblock %}
     </body>
 
-    <link rel="stylesheet" href="/assets/js/plugin/jquery.modal/jquery.modal.min.css?v={{ SHA }}">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css">
-
-    <script src="/assets/js/core/jquery.3.7.1.min.js?v={{ SHA }}"></script>
-    <script src="/assets/js/core/popper.min.js?v={{ SHA }}"></script>
-    <script src="/assets/js/core/tooltip.min.js?v={{ SHA }}"></script>
-    <script src="/assets/js/core/bootstrap.min.js?v={{ SHA }}"></script>
-    <script src="/assets/js/core/bootstrap-tagsinput.min.js?v={{ SHA }}"></script>
-    <script src="/assets/js/core/moment.min.js?v={{ SHA }}"></script>
-    <script src="/assets/js/core/moment-with-locales.min.js?v={{ SHA }}"></script>
-    <script src="/assets/js/core/moment-timezone-with-data.js?v={{ SHA }}"></script>
-    <script src="/assets/js/core/chart.min.js?v={{ SHA }}"></script>
-
-    <script>moment.locale('{{ _language }}')</script>
-
-    <script src="/assets/js/plugin/jquery-ui-1.12.1.custom/jquery-ui.min.js?v={{ SHA }}"></script>
-    <script src="/assets/js/plugin/jquery-ui-touch-punch/jquery.ui.touch-punch.min.js?v={{ SHA }}"></script>
-    <script src="/assets/js/plugin/jquery-scrollbar/jquery.scrollbar.min.js?v={{ SHA }}"></script>
-    <script src="/assets/js/plugin/jquery.modal/jquery.modal.min.js?v={{ SHA }}"></script>
-    <script src="/assets/js/plugin/sweetalert/sweetalert2.all.min.js?v={{ SHA }}"></script>
-    <script src="/assets/js/plugin/select2/select2.full.min.js?v={{ SHA }}"></script>
-    <script src="/assets/js/plugin/bootstrap-notify/bootstrap-notify.min.js?v={{ SHA }}"></script>
-
-    <script src="/assets/js/cup/csrf.js?v={{ SHA }}"></script>
-    <script src="/assets/js/cup/script.js?v={{ SHA }}"></script>
+    <script src="/assets/js/core/chart.min.js?v={{ ASSET_V }}"></script>
+    <script src="/assets/js/plugin/tom-select/tom-select.complete.min.js?v={{ ASSET_V }}"></script>
+    <script src="/assets/js/cup/csrf.js?v={{ ASSET_V }}"></script>
+    <script src="/assets/js/cup/icons.js?v={{ ASSET_V }}"></script>
+    <script defer src="/assets/js/cup/app.js?v={{ ASSET_V }}"></script>
+    <script defer src="/assets/js/cup/components/token-filter.js?v={{ ASSET_V }}"></script>
+    <script defer src="/assets/js/cup/components/datatable.js?v={{ ASSET_V }}"></script>
+    <script defer src="/assets/js/cup/components/uploader.js?v={{ ASSET_V }}"></script>
+    <script defer src="/assets/js/cup/components/form-save.js?v={{ ASSET_V }}"></script>
+    <script defer src="/assets/js/cup/components/task-panel.js?v={{ ASSET_V }}"></script>
+    <script defer src="/assets/js/cup/components/entity-search.js?v={{ ASSET_V }}"></script>
+    <script defer src="/assets/js/cup/components/order-form.js?v={{ ASSET_V }}"></script>
+    <script defer src="/assets/js/cup/components/order-board.js?v={{ ASSET_V }}"></script>
+    <script defer src="/assets/js/cup/components/settings.js?v={{ ASSET_V }}"></script>
+    <script defer src="/assets/js/cup/components/editor.js?v={{ ASSET_V }}"></script>
+    <script defer src="/assets/js/cup/components/dashboard.js?v={{ ASSET_V }}"></script>
+    <script defer src="/assets/js/cup/components/revenue-chart.js?v={{ ASSET_V }}"></script>
+    <script defer src="/assets/js/core/alpine.3.14.9.min.js?v={{ ASSET_V }}"></script>
 
     {# plugin scripts #}
     {% for plugin in plugins.where('script', true) %}

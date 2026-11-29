@@ -1,0 +1,33 @@
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Enable Search',
+    'description': '',
+    'type': 'select',
+    'name': 'search[is_enabled]',
+    'args': {
+        'option': _(['yes', 'no']),
+        'selected': 'yes'
+    }
+} %}
+
+<hr>
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Search Page Template',
+    'type': 'text',
+    'name': 'search[template]',
+    'args': {
+        'placeholder': 'search.twig',
+        'value': 'search.twig'
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Number of results',
+    'description': 'Maximum number of search results',
+    'type': 'number',
+    'name': 'search[limit]',
+    'args': {
+        'placeholder': '10',
+        'value': '10'
+    }
+} %}

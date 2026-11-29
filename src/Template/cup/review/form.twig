@@ -1,24 +1,15 @@
 {% extends 'cup/layout.twig' %}
 
-{% block breadcrumb %}
-    <div class="page-inner py-5">
-        <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row">
-            {% include 'cup/form-header.twig' with {
-                'item': item,
-                'update': context.title
-            } only %}
-        </div>
-    </div>
-{% endblock %}
+{% block heading %}{% include 'cup/form-header.twig' with { 'item': item, 'update': context.title } only %}{% endblock %}
 
 {% block content %}
-    <div class="row">
-        <div class="col-md-12">
-            <div class="card">
+    <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+        <div class="col-span-12">
+            <div class="rounded-xl border bg-card text-card-foreground shadow-sm">
                 <form method="post" enctype="multipart/form-data">
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-6">
+                    <div class="p-6">
+                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Author'|locale,
                                     'type': 'text',
@@ -29,7 +20,7 @@
                                     }
                                 } %}
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-span-12 md:col-span-3">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Type'|locale,
                                     'type': 'text',
@@ -40,7 +31,7 @@
                                     }
                                 } %}
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-span-12 md:col-span-3">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Rating'|locale,
                                     'type': 'number',
@@ -55,8 +46,8 @@
                             </div>
                         </div>
 
-                        <div class="row">
-                            <div class="col-md-6">
+                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Message'|locale,
                                     'type': 'textarea',
@@ -68,7 +59,7 @@
                                     }
                                 } %}
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Answer'|locale,
                                     'type': 'textarea',
@@ -82,8 +73,8 @@
                         </div>
 
                         {% if item.files.count() %}
-                            <div class="row">
-                                <div class="col-md-12">
+                            <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                                <div class="col-span-12">
                                     <label><b>{{ 'Files'|locale }}</b></label>
                                     <ul>
                                         {% for file in item.files %}
@@ -94,8 +85,8 @@
                             </div>
                         {% endif %}
 
-                        <div class="row">
-                            <div class="col-md-6">
+                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Date'|locale,
                                     'type': 'datetime',
@@ -106,7 +97,7 @@
                                     }
                                 } %}
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Status'|locale,
                                     'type': 'select',
@@ -120,7 +111,7 @@
                         </div>
                     </div>
 
-                    <div class="card-action">
+                    <div class="flex items-center justify-end gap-2 border-t px-6 py-4">
                         {% include "cup/form-save.twig" %}
                     </div>
                 </form>

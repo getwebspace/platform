@@ -26,3 +26,7 @@
 /var/*.worker.lock
 /var/cron-*.lock
 /var/form-guard.secret
+
+# admin panel CSS: built by bin/css.sh and the Dockerfile, never committed
+/.tools
+/public/assets/cup

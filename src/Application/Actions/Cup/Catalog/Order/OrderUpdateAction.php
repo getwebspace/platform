@@ -19,6 +19,7 @@ class OrderUpdateAction extends CatalogAction
 
                 if ($this->isPost()) {
                     try {
+                        $before = \App\Application\OrderHistory::snapshot($order);
                         $order = $this->catalogOrderService->update($order, [
                             'delivery' => $this->getParam('delivery'),
                             'list' => $this->getParam('list', []),
@@ -36,6 +37,7 @@ class OrderUpdateAction extends CatalogAction
                             'products' => $this->getParam('products', []),
                         ]);
 
+                        \App\Application\OrderHistory::record($order->refresh(), $before, \App\Application\OrderHistory::userUuid($this->request));
                         $this->container->get(\App\Application\PubSub::class)->publish('cup:catalog:order:edit', $order);
 
                         switch (true) {
@@ -54,8 +56,12 @@ class OrderUpdateAction extends CatalogAction
                     }
                 }
 
+                $history = \App\Domain\Models\CatalogOrderHistory::where('order_uuid', $order->uuid)->orderByDesc('date')->limit(50)->get();
+
                 return $this->respondWithTemplate('cup/catalog/order/form.twig', [
                     'order' => $order,
+                    'history' => $history,
+                    'history_users' => \App\Domain\Models\User::whereIn('uuid', $history->pluck('user_uuid')->filter()->unique()->all())->get()->keyBy('uuid'),
                     'groups' => $this->userGroupService->read(),
                     'status_list' => $this->referenceService->read(['type' => ReferenceType::ORDER_STATUS, 'status' => true, 'order' => ['order' => 'asc']]),
                     'payment_list' => $this->referenceService->read(['type' => ReferenceType::PAYMENT, 'status' => true, 'order' => ['order' => 'asc']]),

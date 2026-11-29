@@ -25,3 +25,6 @@ public/uploads/*
 !public/uploads/**/.gitkeep
 public/resource/*
 !public/resource/**/.gitkeep
+
+# Tailwind binary for local builds (the image downloads its own)
+.tools

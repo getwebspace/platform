@@ -1,0 +1,32 @@
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Authorization method on the site',
+    'description': 'You can choose how users will be authorized on the site',
+    'type': 'select',
+    'name': 'user[login_type]',
+    'args': {
+        'option': _(['username', 'email', 'phone'])
+    }
+} %}
+
+<hr>
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'List mode',
+    'type': 'select',
+    'name': 'user[email_list_mode]',
+    'args': {
+        'option': _(['blacklist', 'whitelist']),
+        'selected': 'blacklist'
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'List of domains for registration',
+    'type': 'textarea',
+    'name': 'user[email_list]',
+    'message': 'Each domain on a new line',
+    'args': {
+        'style': 'height: 100px!important;',
+        'placeholder': '@yahoo.com'
+    }
+} %}

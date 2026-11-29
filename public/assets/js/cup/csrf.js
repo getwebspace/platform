@@ -1,6 +1,6 @@
 /*
  * Every change in the panel carries the token of the signed in account:
- * the forms get a hidden field, the scripts (fetch, jQuery) a header.
+ * the forms get a hidden field, the scripts (fetch, XMLHttpRequest) a header.
  * The token is in <meta name="csrf-token">
  */
 (() => {
@@ -33,15 +33,6 @@
 
         return originalFetch(input, init);
     };
-
-    // jQuery ajax and $.post
-    if (window.jQuery) {
-        window.jQuery.ajaxPrefilter((options, original, xhr) => {
-            if (!safe(options.type) && local(options.url)) {
-                xhr.setRequestHeader('X-CSRF-Token', token);
-            }
-        });
-    }
 
     // forms: now, and at the moment of sending for those made later
     const sign = (form) => {

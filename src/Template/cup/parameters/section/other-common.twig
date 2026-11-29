@@ -1,0 +1,110 @@
+{% include 'cup/parameters/field.twig' with {
+    'label': 'The site is available to visitors',
+    'description': 'Can be used during maintenance and / or inventory',
+    'type': 'select',
+    'name': 'common[site_enabled]',
+    'args': {
+        'option': _(['yes', 'no']),
+        'selected': 'yes'
+    }
+} %}
+
+<hr>
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Site title',
+    'description': 'for example: "My home page"',
+    'type': 'text',
+    'name': 'common[title]',
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Home page address',
+    'description': 'Enter the address of the home page of your site, including a slash at the end. For example: http://yoursite.com/',
+    'type': 'text',
+    'name': 'common[homepage]',
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Auto redirect to non-www',
+    'type': 'select',
+    'name': 'common[non_www]',
+    'args': {
+        'option': _(['yes', 'no']),
+        'selected': 'no'
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Description (Description) of the site',
+    'description': 'Short description, no more than 200 characters',
+    'type': 'text',
+    'name': 'common[description]',
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Key words',
+    'description': 'Comma separated',
+    'type': 'textarea',
+    'name': 'common[keywords]',
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Theme name',
+    'description': 'Default: "default"',
+    'type': 'text',
+    'name': 'common[theme]',
+    'args': {
+        'placeholder': 'default',
+        'value': 'default'
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Home page template',
+    'type': 'text',
+    'name': 'common[template]',
+    'args': {
+        'placeholder': 'main.twig',
+        'value': 'main.twig'
+    }
+} %}
+
+<hr>
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Time format',
+    'description': '',
+    'type': 'text',
+    'name': 'common[date_format]',
+    'args': {
+        'placeholder': 'j-m-Y, H:i',
+        'value': 'j-m-Y, H:i'
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Site language (code)',
+    'description': [
+        'Sets the language of the site and the value of the attribute <code>&lt;html lang="en"&gt;</code>',
+        'For example: <code>en-US</code>'
+    ]|locale|join('<br>'),
+    'type': 'text',
+    'name': 'common[language]',
+    'args': {
+        'value': _language ?? 'ru-RU'
+    }
+} %}
+
+<hr>
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Automatically generate addresses',
+    'description': 'Some entity addresses will automatically include the category address',
+    'type': 'select',
+    'name': 'common[auto_generate_address]',
+    'args': {
+        'option': _(['yes', 'no']),
+        'selected': 'yes'
+    }
+} %}

@@ -1,0 +1,36 @@
+{# The list of references on every reference page, like the sections of the settings (and the target of the sidebar link). `content` is the page itself. #}
+{% set reference_items = [
+    {href: '/cup/reference/documents', label: 'Documents'|locale},
+    {href: '/cup/reference/social-networks', label: 'Social networks'|locale},
+    {href: '/cup/reference/countries', label: 'Countries'|locale},
+    {href: '/cup/reference/payments', label: 'Payment methods'|locale},
+    {href: '/cup/reference/deliveries', label: 'Deliveries'|locale},
+    {href: '/cup/reference/address-format', label: 'Address format'|locale},
+    {href: '/cup/reference/store-locations', label: 'Store locations'|locale},
+    {href: '/cup/reference/requisites', label: 'Requisites'|locale},
+    {href: '/cup/reference/manufacturer', label: 'Manufacturers'|locale},
+    {href: '/cup/reference/order-status', label: 'Order statuses'|locale},
+    {href: '/cup/reference/stock-status', label: 'Stock statuses'|locale},
+    {href: '/cup/reference/length-classes', label: 'Length classes'|locale},
+    {href: '/cup/reference/weight-classes', label: 'Weight classes'|locale},
+    {href: '/cup/reference/tax-rates', label: 'Tax rates'|locale},
+] %}
+{% set here = '' %}
+{% for item in reference_items %}{% if ('/' ~ current_path()) starts with item.href %}{% set here = item.href %}{% endif %}{% endfor %}
+
+<div class="grid items-start gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
+    <aside class="grid gap-4 lg:sticky lg:top-20">
+        {# a phone: one select instead of the list #}
+        <select data-native class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs lg:hidden" aria-label="{{ 'Reference'|locale }}" onchange="location.href = this.value">
+            {% for item in reference_items %}<option value="{{ item.href }}" {{ item.href == here ? 'selected' }}>{{ item.label }}</option>{% endfor %}
+        </select>
+        <nav class="hidden gap-0.5 text-sm lg:grid" aria-label="{{ 'Reference'|locale }}">
+            <div class="px-3 pb-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">{{ 'Reference'|locale }}</div>
+            {% for item in reference_items %}
+                <a href="{{ item.href }}" {% if item.href == here %}aria-current="page"{% endif %}
+                    class="truncate rounded-md px-3 py-1.5 transition-colors {{ item.href == here ? 'bg-accent font-medium text-accent-foreground' : 'text-foreground/80 hover:bg-accent/50' }}">{{ item.label }}</a>
+            {% endfor %}
+        </nav>
+    </aside>
+    <div class="min-w-0">{{ content|raw }}</div>
+</div>

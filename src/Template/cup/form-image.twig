@@ -1,57 +1,39 @@
 {#
+    Images of an entity: a file input and the thumbnails already there (tick to delete, a number to order).
     multiple - few images (default: true)
 #}
-{% if multiple is null %}
-    {% set multiple = true %}
-{% endif %}
+{% set multiple = multiple ?? true %}
 
 {% block fileimage %}
     {% if parameter('file_is_enabled', 'yes') == 'yes' %}
-        <div data-fileimage class="row">
-            <div class="col-md-12">
-                {% include 'cup/form.twig' with {
-                    'label': multiple ? 'Images'|locale : 'Image'|locale,
-                    'type': 'file',
-                    'name': 'files[]',
-                    'postfix': multiple ? '<i class="far fa-question-circle" data-toggle="tooltip" data-placement="top" title="' ~ ('Multiple images can be selected here')|locale ~ '"></i>' : '',
-                    'args': {
-                        'class': ['d-block', 'btn', 'btn-sm', 'bg-grey2'],
-                        'multiple': multiple,
-                        'accept': 'image/*'
-                    }
-                } %}
+        <div data-fileimage class="grid gap-3">
+            {% include 'cup/form.twig' with {
+                'label': multiple ? 'Images'|locale : 'Image'|locale,
+                'type': 'file',
+                'name': 'files[]',
+                'message': multiple ? 'Multiple images can be selected here'|locale : '',
+                'args': {'multiple': multiple, 'accept': 'image/*'}
+            } %}
 
-                {% for file in entity.images %}
-                    <div class="d-inline-block bg-grey2 text-center rounded">
-                        {% if multiple %}
-                            <div class="pb-2">
-                                {% include 'cup/form.twig' with {
-                                    'type': 'number',
-                                    'name': 'files[' ~ file.uuid ~ '][order]',
-                                    'args': {
-                                        'value': file.order(),
-                                    }
-                                } %}
+            {% if entity.images|length %}
+                <div class="flex flex-wrap gap-3">
+                    {% for file in entity.images %}
+                        <div class="w-32 overflow-hidden rounded-lg border bg-muted/30">
+                            <a href="{{ file.public_path() }}" target="_blank" class="block">
+                                <img class="h-24 w-full object-cover" src="{{ file.public_path('small') }}" alt="" title="{{ file.filename() }} ({{ file.size() }})">
+                            </a>
+                            <div class="flex items-center justify-between gap-2 p-2">
+                                {% if multiple %}
+                                    <input type="number" name="files[{{ file.uuid }}][order]" value="{{ file.order() }}" class="h-7 w-14 rounded-md border border-input bg-transparent px-2 text-xs" title="{{ 'Sort order'|locale }}">
+                                {% endif %}
+                                <label class="ml-auto inline-flex cursor-pointer items-center gap-1 text-xs text-muted-foreground hover:text-destructive" title="{{ 'Delete'|locale }}">
+                                    <input type="checkbox" name="files[{{ file.uuid }}][delete]" value="1" class="size-4 accent-destructive">{{ icon('trash-2', 'size-4') }}
+                                </label>
                             </div>
-                        {% endif %}
-
-                        <a href="{{ file.public_path() }}" target="_blank">
-                            <img class="rounded" height="100" src="{{ file.public_path('small') }}" alt="preview" data-toggle="tooltip" data-placement="top" title="{{ file.filename() }} ({{ file.size() }})" />
-                        </a>
-
-                        <div class="pt-2">
-                            {% include 'cup/form.twig' with {
-                                'label': '<i class="fa fa-trash"></i>',
-                                'type': 'checkbox',
-                                'name': 'files[' ~ file.uuid ~ '][delete]',
-                                'args': {
-                                    'value': 1
-                                }
-                            } %}
                         </div>
-                    </div>
-                {% endfor %}
-            </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
         </div>
     {% endif %}
 {% endblock %}

@@ -25,6 +25,7 @@ make up              # docker-compose up + composer install + phinx migrate
 make run-test         # ./vendor/bin/phpunit --configuration phpunit.xml
 make run-stan         # ./vendor/bin/phpstan analyse (level 5, known findings in phpstan-baseline.neon)
 make run-lint         # ./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.dist.php
+make run-e2e         # Playwright UI tests of the admin panel (tests/e2e, needs the dev container up)
 make migrate-up       # phinx migrate
 make migrate-down     # phinx rollback
 make migrate-create   # phinx create (new empty migration)

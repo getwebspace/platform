@@ -1,39 +1,46 @@
 {% extends 'cup/layout.twig' %}
 
 {% block body %}
-    <body class="login">
-        <div class="wrapper wrapper-login wrapper-login-full p-0">
-            <div class="login-aside w-50 d-flex flex-column align-items-center justify-content-center text-center bg-secondary-gradient">
-                <h1 class="title fw-bold text-white mb-3">WebSpace Engine</h1>
-                <p class="subtitle text-white op-7">{{ 'Content management system'|locale }}</p>
+    <body class="min-h-screen bg-background text-foreground antialiased" x-data>
+        <div class="grid min-h-screen lg:grid-cols-2">
+            <div class="relative hidden flex-col justify-between bg-primary p-10 text-primary-foreground lg:flex">
+                <div class="flex items-center gap-2 text-lg font-semibold">
+                    <span class="inline-flex size-8 items-center justify-center rounded-md bg-primary-foreground/15">{{ icon('layout-grid', 'size-5') }}</span>
+                    WebSpace Engine
+                </div>
+                <p class="max-w-sm text-sm opacity-80">{{ 'Content management system'|locale }}</p>
             </div>
 
-            <div class="login-aside w-50 d-flex align-items-center justify-content-center bg-white">
-                <div class="container container-login container-transparent animated fadeIn">
-                    <h3 class="text-center">{{ 'Admin panel login'|locale }}</h3>
-                    <div class="login-form">
-                        <form method="post" data-grecaptcha>
-                            {% include 'cup/form.twig' with {
-                                'label': 'Login/E-Mail/Phone'|locale,
-                                'type': 'text',
-                                'name': 'identifier'
-                            } %}
-
-                            {% include 'cup/form.twig' with {
-                                'label': 'Password'|locale,
-                                'type': 'password',
-                                'name': 'password'
-                            } %}
-
-                            <div class="form-group form-action-d-flex">
-                                <button class="btn w-100 btn-secondary">{{ 'Sign In'|locale }}</button>
-                            </div>
-                        </form>
+            <div class="flex items-center justify-center p-6">
+                <div class="w-full max-w-sm">
+                    <div class="mb-8 flex items-center gap-2 text-lg font-semibold lg:hidden">
+                        <span class="inline-flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground">{{ icon('layout-grid', 'size-5') }}</span>
+                        WebSpace Engine
                     </div>
+
+                    <h1 class="text-2xl font-semibold tracking-tight">{{ 'Admin panel login'|locale }}</h1>
+
+                    <form method="post" data-grecaptcha class="mt-6 grid gap-4">
+                        {% include 'cup/form.twig' with {
+                            'label': 'Login/E-Mail/Phone'|locale,
+                            'type': 'text',
+                            'name': 'identifier',
+                            'args': {'autofocus': true, 'autocomplete': 'username'}
+                        } %}
+
+                        {% include 'cup/form.twig' with {
+                            'label': 'Password'|locale,
+                            'type': 'password',
+                            'name': 'password'
+                        } %}
+
+                        <button class="inline-flex h-9 w-full cursor-pointer items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">{{ 'Sign In'|locale }}</button>
+                    </form>
                 </div>
             </div>
         </div>
 
         {% include 'mixin/recaptcha.twig' %}
+        {% include 'cup/_partials/overlays.twig' %}
     </body>
 {% endblock %}

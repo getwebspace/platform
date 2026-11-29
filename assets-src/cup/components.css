@@ -1,0 +1,155 @@
+/* Small shared rules that are awkward as utilities */
+
+@layer base {
+    html { color-scheme: light; }
+    html.dark { color-scheme: dark; }
+
+    body {
+        background-color: var(--background);
+        color: var(--foreground);
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { border-color: var(--border); }
+    :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+    [x-cloak] { display: none !important; }
+}
+
+/* Tom Select (selects with search, multiple choice, tags, remote data) in the theme's tokens */
+.ts-wrapper { width: 100%; }
+.ts-wrapper.single .ts-control,
+.ts-wrapper.multi .ts-control {
+    min-height: 2.25rem;
+    border: 1px solid var(--input);
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--foreground);
+    padding: 0.25rem 0.75rem;
+    font-size: 0.875rem;
+    box-shadow: none;
+}
+.ts-wrapper.single .ts-control {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.625rem center;
+    padding-right: 2rem;
+}
+.ts-wrapper.single .ts-control::after { display: none; }
+.ts-wrapper.focus .ts-control { border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 30%, transparent); }
+.ts-control input { color: var(--foreground); font-size: 0.875rem; }
+.ts-wrapper.multi .ts-control > div {
+    border-radius: var(--radius-sm);
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+    border: 0;
+    padding: 0 0.5rem;
+}
+.ts-dropdown {
+    margin-top: 4px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.12);
+    z-index: 70;
+}
+.ts-dropdown .option, .ts-dropdown .no-results, .ts-dropdown .create { padding: 0.375rem 0.75rem; font-size: 0.875rem; }
+.ts-dropdown .active { background: var(--accent); color: var(--accent-foreground); }
+.ts-dropdown .optgroup-header { background: transparent; color: var(--muted-foreground); font-size: 0.75rem; }
+.invalid + .ts-wrapper .ts-control, [data-error] .ts-wrapper .ts-control { border-color: var(--destructive); }
+
+/* Tables of mixin/datatable.twig: plain th/td/tr in the markup, the look is here */
+@layer components {
+    [data-table] table { border-collapse: collapse; }
+    [data-table] th {
+        height: 2.5rem;
+        padding: 0 0.75rem;
+        text-align: left;
+        font-weight: 500;
+        white-space: nowrap;
+        color: var(--muted-foreground);
+        border-bottom: 1px solid var(--border);
+    }
+    [data-table] td { padding: 0.625rem 0.75rem; vertical-align: middle; }
+    [data-table] tbody tr { border-bottom: 1px solid var(--border); transition: background-color 0.1s; }
+    [data-table] tbody tr:last-child { border-bottom: 0; }
+    [data-table] tbody tr:hover { background: color-mix(in oklab, var(--muted) 50%, transparent); }
+    [data-table] tbody tr[hidden] { display: none; }
+    [data-table] th.text-right, [data-table] td.text-right { text-align: right; }
+}
+
+/* log viewer (cup/logs.twig) */
+.log-line { display: block; min-height: 1.55em; padding: 0 .35rem; border-left: 3px solid transparent; }
+.log-line--info { color: #d4d4d4; }
+.log-line--debug, .log-line--plain { color: #8a8a8a; }
+.log-line--warning { color: #ffd166; background: rgb(255 209 102 / .10); border-left-color: #ffd166; }
+.log-line--error { color: #ff6b6b; background: rgb(255 107 107 / .14); border-left-color: #ff6b6b; }
+.log-view--issues .log-line:not(.log-line--error):not(.log-line--warning) { display: none; }
+
+/* orders board (cup/catalog/order/board.twig, components/order-board.js) */
+.kb-board { display: flex; gap: 12px; align-items: flex-start; overflow-x: auto; padding-bottom: 12px; }
+.kb-col { flex: 1 0 270px; max-width: 420px; background: color-mix(in oklab, var(--muted) 70%, transparent); border-radius: var(--radius-lg); transition: background-color .15s; }
+.kb-col.is-over { background: color-mix(in oklab, var(--primary) 12%, var(--muted)); }
+.kb-col-head { padding: 10px 12px; border-top: 3px solid var(--border); border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+.kb-col-title { margin-right: 4px; }
+.kb-col-sum { font-size: 13px; color: var(--muted-foreground); margin-top: 2px; }
+.kb-cards { padding: 0 8px 8px; min-height: 60px; }
+.kb-card { background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px; margin-bottom: 8px; box-shadow: 0 1px 2px rgb(0 0 0 / .06); cursor: grab; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.kb-card.is-dragged { opacity: .4; }
+.kb-card.is-busy { opacity: .6; pointer-events: none; }
+.kb-serial { font-weight: 600; }
+.kb-client { margin-top: 4px; word-break: break-word; }
+.kb-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; font-size: 12px; color: var(--muted-foreground); }
+.kb-empty { text-align: center; color: var(--muted-foreground); padding: 10px 0; }
+.kb-ghost { position: fixed; z-index: 100; pointer-events: none; transform: translate(-50%, -130%); background: var(--primary); color: var(--primary-foreground); border-radius: 16px; padding: 4px 12px; font-weight: 600; box-shadow: 0 4px 12px rgb(0 0 0 / .25); }
+.kb-tabs { position: sticky; top: 56px; z-index: 20; background: var(--background); padding-top: 8px; display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+.kb-tab { flex: 0 0 auto; border: 1px solid var(--border); background: var(--card); border-radius: 18px; padding: 6px 12px; white-space: nowrap; }
+.kb-tab.is-droppable { border-style: dashed; border-color: var(--primary); }
+.kb-tab.is-over { background: color-mix(in oklab, var(--primary) 15%, var(--card)); border-style: solid; transform: scale(1.06); }
+.kb-tab.is-active { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+@media (max-width: 767.98px) {
+    .kb-board { display: block; overflow: visible; }
+    .kb-col { display: none; width: 100%; max-width: none; }
+    .kb-col.is-active { display: block; }
+    .kb-card { cursor: default; }
+}
+
+/* settings page (cup/parameters/index.twig, components/settings.js) */
+.settings-found { outline: 2px solid var(--warning); outline-offset: 4px; border-radius: var(--radius-sm); }
+.settings-changed input, .settings-changed select, .settings-changed textarea { border-color: var(--warning) !important; }
+
+/* the save bar of a long form stays at the bottom of the window */
+div.border-t:has(> [data-form-save]) {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    background: color-mix(in oklab, var(--card) 92%, transparent);
+    backdrop-filter: blur(6px);
+    border-bottom-left-radius: var(--radius-xl);
+    border-bottom-right-radius: var(--radius-xl);
+}
+
+/* pages shown in the quick view drawer: one column, no page padding */
+[data-quick-body] .page-inner { padding: 0; max-width: none; }
+[data-quick-body] .xl\:grid-cols-2 { grid-template-columns: minmax(0, 1fr); }
+
+/* native selects look like the Tom Select ones: the same frame and chevron instead of the system arrow */
+main select:not([multiple]):not(.ts-hidden-accessible):not([data-plain]) {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.625rem center;
+    padding-right: 2rem;
+}
+
+/* code editor (CodeMirror) in a form: a frame like the other fields, room below it */
+main form .CodeMirror {
+    border: 1px solid var(--input);
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--foreground);
+    font-size: 0.8125rem;
+    margin-bottom: 0.25rem;
+}
+main form .CodeMirror-gutters { background: var(--muted); border-right: 1px solid var(--border); border-radius: var(--radius-md) 0 0 var(--radius-md); }
+main form .CodeMirror-focused { border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 30%, transparent); }

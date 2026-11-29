@@ -1,0 +1,10 @@
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Enable Users',
+    'description': 'Allows users to register on the site',
+    'type': 'select',
+    'name': 'user[is_enabled]',
+    'args': {
+        'option': _(['yes', 'no']),
+        'selected': 'yes'
+    }
+} %}

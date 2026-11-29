@@ -1,69 +1,32 @@
 {% extends 'cup/layout.twig' %}
 
-{% block breadcrumb %}
-    <div class="page-inner py-5">
-        <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row">
-            <div>
-                <h2 class="text-white pb-2 fw-bold">{{ 'List of attributes'|locale }} ({{ attributes.count() }})</h2>
-            </div>
-        </div>
-    </div>
+{% block heading %}{{ 'List of attributes'|locale }} ({{ attributes.count() }}){% endblock %}
+
+{% block actions %}
+    {% import 'mixin/ui/button.twig' as ui %}
+    {{ ui.button('Create attribute'|locale, 'default', 'md', 'plus', '/cup/catalog/attribute/add') }}
 {% endblock %}
 
 {% block content %}
-    <div class="row">
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-header">
-                    <div class="d-flex align-items-center">
-                        <a href="/cup/catalog/attribute/add" class="btn btn-primary btn-round ml-auto">
-                            <i class="fa fa-plus"></i>
-                            {{ 'Create attribute'|locale }}
-                        </a>
-                    </div>
-                </div>
-                <div class="card-body">
-                    {% embed 'mixin/datatable.twig' %}
-                        {% block thead %}
-                            <div class="col-8 col-sm">{{ 'Title'|locale }}</div>
-                            <div class="col-4 col-sm-3 text-right"></div>
-                        {% endblock %}
+    {% embed 'mixin/datatable.twig' %}
+        {% block thead %}
+            <th data-sort="text">{{ 'Title'|locale }}</th>
+            <th></th>
+        {% endblock %}
 
-                        {% block tbody %}
-                            {% for item in attributes %}
-                                <div class="row">
-                                    <div class="col-8 col-sm">
-                                        {% if item.group %}
-                                            {{ item.group }}
-                                            <i class="fas fa-long-arrow-alt-right px-1"></i>
-                                        {% endif %}
-
-                                        {{ item.title }}
-
-                                        <div class="text-black-50 float-right d-none d-lg-inline">
-                                            {% if item.is_filter %}
-                                                <span class="badge badge-secondary">Filter</span>
-                                            {% endif %}
-                                        </div>
-                                    </div>
-                                    <div class="col-4 col-sm-3 text-right">
-                                        <form action="/cup/catalog/attribute/{{ item.uuid }}/delete" style="display: inline-block" method="post" onsubmit="return confirm('{{ 'Are you sure you want to delete the attribute?'|locale }}');">
-                                            <div class="btn-group">
-                                                <a href="/cup/catalog/attribute/{{ item.uuid }}/edit" class="btn btn-sm btn-info" title="{{ 'Change'|locale }}">
-                                                    <i class="fas fa-fw fa-edit"></i>
-                                                </a>
-                                                <button type="submit" class="btn btn-sm btn-danger" title="{{ 'Delete'|locale }}">
-                                                    <i class="fas fa-fw fa-trash-alt"></i>
-                                                </button>
-                                            </div>
-                                        </form>
-                                    </div>
-                                </div>
-                            {% endfor %}
-                        {% endblock %}
-                    {% endembed %}
-                </div>
-            </div>
-        </div>
-    </div>
+        {% block tbody %}
+            {% import 'mixin/ui/row.twig' as row %}
+            {% import 'mixin/ui/badge.twig' as badge %}
+            {% for item in attributes %}
+                <tr>
+                    <td class="font-medium">
+                        {% if item.group %}<span class="font-normal text-muted-foreground">{{ item.group }} {{ icon('arrow-right', 'inline size-3.5') }}</span>{% endif %}
+                        {{ item.title }}
+                        {% if item.is_filter %}<span class="ml-2">{{ badge.badge('Filter', 'secondary') }}</span>{% endif %}
+                    </td>
+                    <td class="text-right">{{ row.actions('/cup/catalog/attribute/' ~ item.uuid, 'Are you sure you want to delete the attribute?'|locale) }}</td>
+                </tr>
+            {% endfor %}
+        {% endblock %}
+    {% endembed %}
 {% endblock %}

@@ -1,34 +1,26 @@
 {% extends 'cup/layout.twig' %}
 
-{% block breadcrumb %}
-    <div class="page-inner py-5">
-        <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row">
-            <div>
-                <h2 class="text-white pb-2 fw-bold">{{ 'New newsletter'|locale }}</h2>
-            </div>
-        </div>
-    </div>
-{% endblock %}
+{% block heading %}{{ 'New newsletter'|locale }}{% endblock %}
 
 {% block content %}
-    <div class="row">
-        <div class="col-md-12">
-            <div class="card">
+    <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+        <div class="col-span-12">
+            <div class="rounded-xl border bg-card text-card-foreground shadow-sm">
                 <form method="post">
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-6">
+                    <div class="p-6">
+                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Title'|locale,
                                     'type': 'text',
                                     'name': 'subject',
-                                    'postfix': '<i class="far fa-question-circle" data-toggle="tooltip" data-placement="top" title="' ~ ('Letter title'|locale) ~ '"></i>',
+                                    'help': ('Letter title'|locale),
                                     'args': {
                                         'required': true,
                                     }
                                 } %}
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Recipients'|locale,
                                     'type': 'select',
@@ -41,8 +33,8 @@
                             </div>
                         </div>
 
-                        <div class="row">
-                            <div class="col-md-12">
+                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                            <div class="col-span-12">
                                 {% include 'cup/editor.twig' with {
                                     'label': 'Message'|locale,
                                     'name': 'body'
@@ -51,8 +43,8 @@
                         </div>
                     </div>
 
-                    <div class="card-action">
-                        <button type="submit" name="save" value="exit" class="btn btn-primary">
+                    <div class="flex items-center justify-end gap-2 border-t px-6 py-4">
+                        <button type="submit" name="save" value="exit" class="inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-md font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 text-sm gap-2">
                             {{ 'Submit'|locale }}
                         </button>
                     </div>

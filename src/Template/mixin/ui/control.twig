@@ -1,0 +1,44 @@
+{#
+    Form controls (macros). All take `error` (a message) and `attrs` (extra html attributes).
+      {% import 'mixin/ui/control.twig' as ctl %}
+      {{ ctl.input('title', item.title, attrs={required: 'required'}) }}
+#}
+{% macro control_class(error = false) -%}
+    flex w-full rounded-md border bg-transparent px-3 text-sm shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 {{ error ? 'border-destructive' : 'border-input' }}
+{%- endmacro %}
+
+{% macro input(name, value = '', type = 'text', error = null, attrs = {}) %}
+    {%- import _self as f -%}
+    <input type="{{ type }}" id="{{ name }}" name="{{ name }}" {% if type != 'password' %}value="{{ value }}"{% endif %} class="h-9 py-1 {{ f.control_class(error) }}" {% if error %}aria-invalid="true"{% endif %}{% for k, v in attrs %} {{ k }}="{{ v }}"{% endfor %}>
+{% endmacro %}
+
+{% macro textarea(name, value = '', rows = 4, error = null, attrs = {}) %}
+    {%- import _self as f -%}
+    <textarea id="{{ name }}" name="{{ name }}" rows="{{ rows }}" class="py-2 {{ f.control_class(error) }}" {% if error %}aria-invalid="true"{% endif %}{% for k, v in attrs %} {{ k }}="{{ v }}"{% endfor %}>{{ value }}</textarea>
+{% endmacro %}
+
+{# options: {value: label}; selected: a value or a list of values #}
+{% macro select(name, options, selected = null, error = null, attrs = {}) %}
+    {%- import _self as f -%}
+    {%- set chosen = (selected is iterable ? selected : [selected])|map(c => c|string) -%}
+    <select id="{{ name }}" name="{{ name }}" class="h-9 py-1 {{ f.control_class(error) }}" {% if error %}aria-invalid="true"{% endif %}{% for k, v in attrs %} {{ k }}="{{ v }}"{% endfor %}>
+        {%- for value, text in options %}
+            <option value="{{ value }}" {{ (value|string) in chosen ? 'selected' }}>{{ text }}</option>
+        {%- endfor %}
+    </select>
+{% endmacro %}
+
+{% macro checkbox(name, label, checked = false, value = '1', attrs = {}) %}
+    <label class="inline-flex cursor-pointer items-center gap-2 text-sm">
+        <input type="checkbox" name="{{ name }}" value="{{ value }}" {{ checked ? 'checked' }} class="size-4 rounded border-input accent-primary"{% for k, v in attrs %} {{ k }}="{{ v }}"{% endfor %}>
+        <span>{{ label }}</span>
+    </label>
+{% endmacro %}
+
+{% macro switch(name, label, checked = false, value = '1') %}
+    <label class="inline-flex cursor-pointer items-center gap-3 text-sm">
+        <input type="checkbox" name="{{ name }}" value="{{ value }}" {{ checked ? 'checked' }} class="peer sr-only">
+        <span class="relative h-5 w-9 rounded-full bg-input transition-colors after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-background after:shadow after:transition-transform peer-checked:bg-primary peer-checked:after:translate-x-4 peer-focus-visible:ring-2 peer-focus-visible:ring-ring/40"></span>
+        <span>{{ label }}</span>
+    </label>
+{% endmacro %}

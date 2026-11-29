@@ -34,6 +34,7 @@ class OrderStatusAction extends CatalogAction
         }
 
         try {
+            $before = \App\Application\OrderHistory::snapshot($this->catalogOrderService->read(['uuid' => $uuid]));
             $order = $this->catalogOrderService->update($uuid, ['status_uuid' => $status ?: null]);
         } catch (OrderNotFoundException $e) {
             return $this->respondWithJson(['ok' => false, 'error' => 'Order not found'])->withStatus(404);
@@ -42,6 +43,7 @@ class OrderStatusAction extends CatalogAction
             return $this->respondWithJson(['ok' => false, 'error' => $e->getMessage()])->withStatus(422);
         }
 
+        \App\Application\OrderHistory::record($order->refresh(), $before, \App\Application\OrderHistory::userUuid($this->request), 'status');
         $this->container->get(\App\Application\PubSub::class)->publish('cup:catalog:order:edit', $order);
 
         return $this->respondWithJson(['ok' => true, 'status_uuid' => (string) $order->status_uuid]);

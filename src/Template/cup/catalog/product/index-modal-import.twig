@@ -1,28 +1,23 @@
-<div id="btn-modal-import" class="modal">
-    <form action="/cup/catalog/product/import" method="post"  enctype="multipart/form-data" class="row m-0">
-        <div class="row">
-            <div class="col-12 text-center">
-                {% include 'cup/form.twig' with {
-                    'label': 'Excel file',
-                    'type': 'file',
-                    'name': 'excel',
-                    'args': {
-                        'required': true,
-                        'class': ['d-block', 'btn', 'btn-sm', 'bg-grey2', 'm-auto'],
-                        'accept': 'application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-                    }
-                } %}
-            </div>
-            <div class="col-12 text-center">
-                <p>
-                    {{ 'The Excel file must match the import settings'|locale }}<br>
-                    (<a href="/cup/parameters">{{ 'Settings'|locale }}</a> <i class="fas fa-caret-right"></i> {{ 'Catalog'|locale }} <i class="fas fa-caret-right"></i> {{ 'Import and Export'|locale }})
-                </p>
+{% embed 'mixin/ui/modal.twig' with {name: 'import', title: 'Import products'|locale, size: 'md'} %}
+    {% block body %}
+        {% import 'mixin/ui/button.twig' as ui %}
+        <form action="/cup/catalog/product/import" method="post" enctype="multipart/form-data" class="grid gap-4">
+            {% include 'cup/form.twig' with {
+                'label': 'Excel file',
+                'type': 'file',
+                'name': 'excel',
+                'args': {
+                    'required': true,
+                    'accept': 'application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                }
+            } %}
 
-                <button type="submit" name="save" class="btn btn-info">
-                    <span class="text">{{ 'Upload'|locale }}</span>
-                </button>
-            </div>
-        </div>
-    </form>
-</div>
+            <p class="text-sm text-muted-foreground">
+                {{ 'The Excel file must match the import settings'|locale }}
+                (<a class="text-primary hover:underline" href="/cup/parameters">{{ 'Settings'|locale }}</a> &rsaquo; {{ 'Catalog'|locale }} &rsaquo; {{ 'Import and Export'|locale }})
+            </p>
+
+            <div class="flex justify-end">{{ ui.button('Upload'|locale, 'default', 'md', 'upload', null, 'submit', {'name': 'save'}) }}</div>
+        </form>
+    {% endblock %}
+{% endembed %}

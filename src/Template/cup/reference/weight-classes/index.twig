@@ -1,74 +1,37 @@
 {% extends 'cup/layout.twig' %}
 
-{% block breadcrumb %}
-    <div class="page-inner py-5">
-        <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row">
-            <div>
-                <h2 class="text-white pb-2 fw-bold">{{ 'Weight classes'|locale }} ({{ list.count() }})</h2>
-            </div>
-        </div>
-    </div>
+{% block heading %}{{ 'Weight classes'|locale }} ({{ list.count() }}){% endblock %}
+
+{% block actions %}
+    {% import 'mixin/ui/button.twig' as ui %}
+    {{ ui.button('Create'|locale, 'default', 'md', 'plus', '/cup/reference/weight-classes/add') }}
 {% endblock %}
 
 {% block content %}
-    <div class="row">
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-header">
-                    <div class="d-flex align-items-center">
-                        <a href="/cup/reference/weight-classes/add" class="btn btn-primary btn-round ml-auto">
-                            <i class="fa fa-plus"></i>
-                            {{ 'Create'|locale }}
-                        </a>
-                    </div>
-                </div>
+    {% embed 'mixin/datatable.twig' %}
+        {% block thead %}
+            <th class="w-12" data-sort="num">#</th>
+            <th data-sort="text">{{ 'Title'|locale }}</th>
+            <th data-sort="text">{{ 'Unit'|locale }}</th>
+            <th data-sort="num">{{ 'Value'|locale }}</th>
+            <th></th>
+        {% endblock %}
 
-                <div class="card-body">
-                    {% embed 'mixin/datatable.twig' %}
-                        {% block thead %}
-                            <div class="col col-sm-1 d-none d-sm-block">#</div>
-                            <div class="col">{{ 'Title'|locale }}</div>
-                            <div class="col-2 text-center">{{ 'Unit'|locale }}</div>
-                            <div class="col-2 text-right">{{ 'Value'|locale }}</div>
-                            <div class="col-4 col-sm-3 text-right"></div>
-                        {% endblock %}
-
-                        {% block tbody %}
-                            {% for item in list.sortBy('order') %}
-                                <div class="row">
-                                    <div class="col col-sm-1 d-none d-sm-block">{{ item.order }}</div>
-                                    <div class="col">
-                                        {{ item.title }}
-
-                                        <div class="text-black-50 float-right d-none d-lg-inline">
-                                            {% if item.value.value == 1 %}
-                                                <i class="fas fa-check" data-toggle="tooltip" data-placement="right" title="{{ 'Default weight'|locale }}"></i>
-                                            {% endif %}
-                                            {% if item.status == 0 %}
-                                                <i class="fas fa-eye-slash" data-toggle="tooltip" data-placement="right" title="{{ 'Disabled'|locale }}"></i>
-                                            {% endif %}
-                                        </div>
-                                    </div>
-                                    <div class="col-2 text-center">{{ item.value.unit }}</div>
-                                    <div class="col-2 text-right">{{ item.value.value|number_format(8, '.', ' ') }}</div>
-                                    <div class="col-4 col-sm-3 text-right">
-                                        <form action="/cup/reference/{{ item.uuid }}/delete" style="display: inline-block" method="post" onsubmit="return confirm('{{ 'Are you sure you want to delete this element?'|locale }}');">
-                                            <div class="btn-group">
-                                                <a href="/cup/reference/weight-classes/{{ item.uuid }}/edit" class="btn btn-sm btn-info" title="{{ 'Change'|locale }}">
-                                                    <i class="fas fa-fw fa-edit"></i>
-                                                </a>
-                                                <button type="submit" class="btn btn-sm btn-danger" title="{{ 'Delete'|locale }}">
-                                                    <i class="fas fa-fw fa-trash-alt"></i>
-                                                </button>
-                                            </div>
-                                        </form>
-                                    </div>
-                                </div>
-                            {% endfor %}
-                        {% endblock %}
-                    {% endembed %}
-                </div>
-            </div>
-        </div>
-    </div>
+        {% block tbody %}
+            {% import 'mixin/ui/row.twig' as row %}
+            {% for item in list.sortBy('order') %}
+                <tr>
+                    <td class="text-muted-foreground">{{ item.order }}</td>
+                    <td class="font-medium">
+                        {{ item.title }}
+                        {% if item.value.value == 1 %}<span title="{{ 'Default weight'|locale }}" class="ml-2 text-success">{{ icon('circle-check', 'inline size-4') }}</span>{% endif %}
+                        {% if item.status == 0 %}<span title="{{ 'Disabled'|locale }}" class="ml-2 text-muted-foreground">{{ icon('eye-off', 'inline size-4') }}</span>{% endif %}
+                    </td>
+                    <td>{{ item.value.unit }}</td>
+                    <td class="text-right">{{ item.value.value|number_format(8, '.', ' ') }}</td>
+                    <td class="text-right">{{ row.actions('/cup/reference/weight-classes/' ~ item.uuid, 'Are you sure you want to delete this element?'|locale, delete_url='/cup/reference/' ~ item.uuid ~ '/delete') }}</td>
+                </tr>
+            {% endfor %}
+        {% endblock %}
+    {% endembed %}
 {% endblock %}

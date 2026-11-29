@@ -1,0 +1,10 @@
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Enable Publications',
+    'description': 'Ability to publish posts by category',
+    'type': 'select',
+    'name': 'publication[is_enabled]',
+    'args': {
+        'option': _(['yes', 'no']),
+        'selected': 'yes'
+    }
+} %}

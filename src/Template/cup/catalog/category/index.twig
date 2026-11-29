@@ -1,47 +1,25 @@
 {% extends 'cup/layout.twig' %}
 
-{% block breadcrumb %}
-    <div class="page-inner py-5">
-        <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row">
-            <div>
-                <h2 class="text-white pb-2 fw-bold">{{ 'List of categories'|locale }} {{ category ? 'embedded in'|locale ~ ' ' ~ category.title : '' }} ({{ category ? categories.where('parent_uuid', category.uuid).count() : categories.count() }})</h2>
-            </div>
-        </div>
-    </div>
+{% block heading %}{{ 'List of categories'|locale }} {{ category ? 'embedded in'|locale ~ ' ' ~ category.title : '' }} ({{ category ? categories.where('parent_uuid', category.uuid).count() : categories.count() }}){% endblock %}
+
+{% block actions %}
+    {% import 'mixin/ui/button.twig' as ui %}
+    {% if category %}
+        {{ ui.button('', 'outline', 'icon', 'arrow-left', '/cup/catalog/category/' ~ category.parent_uuid) }}
+    {% endif %}
+    {{ ui.button('Create category'|locale, 'default', 'md', 'plus', '/cup/catalog/category/add' ~ (category ? '?parent=' ~ category.uuid : '')) }}
 {% endblock %}
 
 {% block content %}
-    <div class="row">
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-header">
-                    <div class="d-flex align-items-center">
-                        {% if category %}
-                            <a href="/cup/catalog/category/{{ category.parent_uuid }}" class="btn btn-secondary btn-icon mr-1">
-                                <i class="fas fa-arrow-left"></i>
-                            </a>
-                        {% endif %}
+    {% embed 'mixin/datatable.twig' %}
+        {% block thead %}
+            <th>{{ 'Title'|locale }}</th>
+            <th>{{ 'Category'|locale }}</th>
+            <th></th>
+        {% endblock %}
 
-                        <a href="/cup/catalog/category/add{{ category ? '?parent=' ~ category.uuid : '' }}" class="btn btn-primary btn-round ml-auto">
-                            <i class="fa fa-plus"></i>
-                            {{ 'Create category'|locale }}
-                        </a>
-                    </div>
-                </div>
-                <div class="card-body">
-                    {% embed 'mixin/datatable.twig' %}
-                        {% block thead %}
-                            <div class="col-6 col-sm">{{ 'Title'|locale }}</div>
-                            <div class="col-6 col-sm-3">{{ 'Category'|locale }}</div>
-                            <div class="col-12 col-sm-3 text-right"></div>
-                        {% endblock %}
-
-                        {% block tbody %}
-                            {% include 'cup/catalog/category/index-item.twig' with {'parent': null, 'parent_uuid': null} %}
-                        {% endblock %}
-                    {% endembed %}
-                </div>
-            </div>
-        </div>
-    </div>
+        {% block tbody %}
+            {% include 'cup/catalog/category/index-item.twig' with {'parent': null, 'parent_uuid': null} %}
+        {% endblock %}
+    {% endembed %}
 {% endblock %}

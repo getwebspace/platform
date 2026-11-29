@@ -1,30 +1,20 @@
 {% extends 'cup/layout.twig' %}
 
-{% block breadcrumb %}
-    <div class="page-inner py-5">
-        <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row">
-            {% include 'cup/form-header.twig' with {
-                'item': item,
-                'create': 'Create a group',
-                'update': 'Editing a group'
-            } only %}
-        </div>
-    </div>
-{% endblock %}
+{% block heading %}{% include 'cup/form-header.twig' with { 'item': item, 'create': 'Create a group', 'update': 'Editing a group' } only %}{% endblock %}
 
 {% block content %}
-    <div class="row">
-        <div class="col-md-12">
-            <div class="card">
+    <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+        <div class="col-span-12">
+            <div class="rounded-xl border bg-card text-card-foreground shadow-sm">
                 <form method="post" enctype="multipart/form-data">
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-6">
+                    <div class="p-6">
+                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Title'|locale,
                                     'type': 'text',
                                     'name': 'title',
-                                    'postfix': '<i class="far fa-question-circle" data-toggle="tooltip" data-placement="top" title="' ~ ('Short name of the group'|locale) ~ '"></i>',
+                                    'help': ('Short name of the group'|locale),
                                     'args': {
                                         'value': item.title,
                                         'required': true,
@@ -36,8 +26,8 @@
 
                         <hr>
 
-                        <div class="row">
-                            <div class="col-md-12">
+                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                            <div class="col-span-12">
                                 {% include 'cup/editor.twig' with {
                                     'label': 'Group description'|locale,
                                     'name': 'description',
@@ -48,28 +38,15 @@
                             </div>
                         </div>
 
-                        <div class="row">
-                            <div class="col-md-12">
-                                {% include 'cup/form.twig' with {
-                                    'label': 'Permissions'|locale,
-                                    'type': 'select',
-                                    'name': 'access[]',
-                                    'message': [
-                                           '<button class="btn btn-outline-success btn-sm mr-1" type="button" data-access-click="common">' ~ ('Common'|locale) ~ '</button>',
-                                           '<button class="btn btn-outline-secondary btn-sm mr-1" type="button" data-access-click="cup">' ~ ('Control Panel'|locale) ~ '</button>',
-                                           '<button class="btn btn-outline-danger btn-sm mr-1" type="button" data-access-click="none">' ~ ('Nothing'|locale) ~ '</button>',
-                                       ]|join(''),
-                                    'args': {
-                                        'multiple': true,
-                                        'option': routes.all,
-                                        'selected': item.access
-                                    }
-                                } %}
+                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                            <div class="col-span-12">
+                                <label class="mb-2 block text-sm font-medium">{{ 'Permissions'|locale }}</label>
+                                {% include 'mixin/ui/access-matrix.twig' with {name: 'access[]', routes: routes.all|keys, selected: item.access} only %}
                             </div>
                         </div>
                     </div>
 
-                    <div class="card-action">
+                    <div class="flex items-center justify-end gap-2 border-t px-6 py-4">
                         {% include "cup/form-save.twig" %}
                     </div>
                 </form>

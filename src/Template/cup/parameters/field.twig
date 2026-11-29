@@ -56,60 +56,32 @@
         {% set error = 'has-error' %}
     {% endif %}
 
-    <div data-input class="row mb-2">
-        {# COMMON LABEL #}
-        <div class="col-lg-5 col-md-5 col-sm-12 col-xs-12">
-            {{ label|locale|raw }}
-            {% if args.required is not empty %}
-                <span class="required-label">*</span>
-            {% endif %}
-            {% if description is not empty %}
-                <br>
-                <span class="text-muted">{{ description|locale|raw }}</span>
-            {% endif %}
+    {% set invalid = _error[name] is same as(false) or _error[name] is not empty %}
+    {% set line = 'w-full rounded-md border bg-transparent px-3 text-sm shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none disabled:opacity-50 ' ~ (invalid ? 'border-destructive' : 'border-input') %}
+
+    <div data-input class="grid gap-3 border-b py-4 first:pt-0 last:border-0 last:pb-0 md:grid-cols-12 md:gap-6" {{ invalid ? 'data-error' : '' }}>
+        <div class="md:col-span-5">
+            <div class="text-sm font-medium">{{ label|locale|raw }}{% if args.required is not empty %} <span class="text-destructive">*</span>{% endif %}</div>
+            {% if description is not empty %}<p class="mt-1 text-xs text-muted-foreground">{{ description|locale|raw }}</p>{% endif %}
         </div>
 
-        {# INPUT #}
-        <div class="col-lg-7 col-md-7 col-sm-12 col-xs-12">
-            <div class="form-group {{ type == 'checkbox' or type == 'radio' ? type : '' }} {{ error }}">
-                {# PREFIX #}
-                {% if prefix is not empty or postfix is not empty %}
-                    <div class="input-group">
-                    {% if prefix is not empty %}
-                        <div class="input-group-prepend">
-                            <span class="input-group-text">{{ prefix|locale|raw }}</span>
-                        </div>
-                    {% endif %}
-                {% endif %}
-
-                {# LABEL FOR CHECKBOX OR RADIO #}
-                {% if type in ['checkbox'] %}
-                    <label class="colorinput">
-                        {{ form(type, name, {'class':['colorinput-input']}|merge(args)) }}
-                        <span class="colorinput-color bg-primary"></span>
-                    </label>
-                {% else %}
-                    {{ form( type, name, { 'class': ['form-control'] } | merge(args) ) }}
-                {% endif %}
-
-                {# POSTFIX #}
-                {% if prefix is not empty or postfix is not empty %}
-                    {% if postfix is not empty %}
-                        <div class="input-group-append">
-                            <span class="input-group-text">{{ postfix|locale|raw }}</span>
-                        </div>
-                    {% endif %}
+        <div class="grid content-start gap-1.5 md:col-span-7">
+            {% if type == 'checkbox' %}
+                <label class="inline-flex cursor-pointer items-center gap-3">
+                    {{ form(type, name, {'class': ['size-4 cursor-pointer accent-primary']}|merge(args)) }}
+                </label>
+            {% else %}
+                <div class="flex items-stretch">
+                    {% if prefix is not empty %}<span class="inline-flex items-center rounded-l-md border border-r-0 bg-muted px-3 text-sm text-muted-foreground">{{ prefix|locale|raw }}</span>{% endif %}
+                    <div class="min-w-0 flex-1 {{ prefix is not empty ? '[&_input]:rounded-l-none [&_select]:rounded-l-none' : '' }} {{ postfix is not empty ? '[&_input]:rounded-r-none [&_select]:rounded-r-none' : '' }}">
+                        {{ form(type, name, {'class': [(type == 'textarea' ? 'min-h-20 py-2' : 'h-9 py-1') ~ ' ' ~ line]}|merge(args)) }}
                     </div>
-                {% endif %}
-            </div>
-
-            {% if error %}
-                <label class="error" for="{{ label }}">{{ _error[name]|locale }}</label>
+                    {% if postfix is not empty %}<span class="inline-flex items-center rounded-r-md border border-l-0 bg-muted px-3 text-sm text-muted-foreground">{{ postfix|locale|raw }}</span>{% endif %}
+                </div>
             {% endif %}
 
-            {% if message is not empty %}
-                <small class="form-text text-muted">{{ message|locale|raw }}</small>
-            {% endif %}
+            {% if invalid %}<p class="error text-xs text-destructive">{{ _error[name]|locale }}</p>{% endif %}
+            {% if message is not empty %}<p class="text-xs text-muted-foreground">{{ message|locale|raw }}</p>{% endif %}
         </div>
     </div>
 {% endblock %}

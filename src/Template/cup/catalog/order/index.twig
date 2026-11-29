@@ -1,117 +1,80 @@
 {% extends 'cup/layout.twig' %}
 
-{% block breadcrumb %}
-    <div class="page-inner py-5">
-        <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row">
-            <div>
-                <h2 class="text-white pb-2 fw-bold">{{ 'List of orders'|locale }} ({{ list.count() }})</h2>
-            </div>
-            <div class="ml-md-auto py-2 py-md-0">
-                <div class="btn-group">
-                    <a href="/cup/catalog/order" class="btn btn-white  btn-icon" title="{{ 'List of orders'|locale }}">
-                        <i class="fas fa-list"></i>
-                    </a>
-                    <a href="/cup/catalog/order/board" class="btn btn-white btn-border btn-icon" title="{{ 'Orders board'|locale }}">
-                        <i class="fas fa-columns"></i>
-                    </a>
-                </div>
-            </div>
-        </div>
+{% block heading %}{{ 'List of orders'|locale }} ({{ list.count() }}){% endblock %}
+
+{% block actions %}
+    {% import 'mixin/ui/button.twig' as ui %}
+    <div class="inline-flex rounded-md border p-0.5">
+        {{ ui.button('', 'secondary', 'icon', 'list', '/cup/catalog/order', attrs={'title': 'List of orders'|locale}, class='size-8') }}
+        {{ ui.button('', 'ghost', 'icon', 'columns-3', '/cup/catalog/order/board', attrs={'title': 'Orders board'|locale}, class='size-8') }}
     </div>
+    {{ ui.button('', 'outline', 'icon', 'file-output', path_for('cup:catalog:order:export', [], {'status': status}|merge(date)), attrs={'title': 'Export current order list'|locale}) }}
+    {{ ui.button('Create order'|locale, 'default', 'md', 'plus', '/cup/catalog/order/add') }}
 {% endblock %}
 
 {% block content %}
-    <div class="row">
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-header">
-                    <div class="d-flex flex-wrap align-items-center" style="gap: 8px">
-                        {% set period_names = {'today': 'Today'|locale, 'week': 'Week'|locale, 'month': 'Month'|locale, '30days': '30 days'|locale, 'all': 'All time'|locale, 'custom': 'Custom period'|locale} %}
-                        {% include 'cup/filterbar.twig' with {
-                            'fields': [
-                                {'type': 'search', 'name': 'q', 'value': q, 'label': 'Search'|locale, 'placeholder': '# / ' ~ ('Client'|locale) ~ ' / ' ~ ('Phone'|locale) ~ ' / E-Mail'},
-                                {'type': 'select', 'name': 'period', 'label': 'Period'|locale, 'value': period, 'default': '30days', 'options': period_names},
-                                {'type': 'date', 'name': 'date[from]', 'value': date.from, 'label': 'Date From'|locale, 'hidden': period != 'custom'},
-                                {'type': 'date', 'name': 'date[to]', 'value': date.to, 'label': 'Date To'|locale, 'hidden': period != 'custom'},
-                                {'type': 'select', 'name': 'status', 'label': 'Status'|locale, 'value': status, 'options': {'': 'Status'|locale}|merge(status_list.pluck('title', 'uuid').all())},
-                                {'type': 'select', 'name': 'payment', 'label': 'Payment method'|locale, 'value': payment, 'options': {'': 'Payment method'|locale}|merge(payment_list.pluck('title', 'uuid').all())},
-                            ],
-                            'reset': '/cup/catalog/order',
-                            'active': (q ? 1 : 0) + (period != '30days' ? 1 : 0) + (status ? 1 : 0) + (payment ? 1 : 0),
-                        } %}
+    {% embed 'mixin/datatable.twig' with {'bulk': true, 'search': false} %}
+        {% block tbutton %}
+            {% set period_names = {'today': 'Today'|locale, 'week': 'Week'|locale, 'month': 'Month'|locale, '30days': '30 days'|locale, 'all': 'All time'|locale, 'custom': 'Custom period'|locale} %}
+            {% include 'cup/filterbar.twig' with {
+                'fields': [
+                    {'type': 'search', 'name': 'q', 'value': q, 'label': 'Search'|locale, 'placeholder': '# / ' ~ ('Client'|locale) ~ ' / ' ~ ('Phone'|locale) ~ ' / E-Mail'},
+                    {'type': 'select', 'name': 'period', 'label': 'Period'|locale, 'value': period, 'default': '30days', 'options': period_names},
+                    {'type': 'date', 'name': 'date[from]', 'value': period == 'custom' ? date.from : '', 'label': 'Date From'|locale},
+                    {'type': 'date', 'name': 'date[to]', 'value': period == 'custom' ? date.to : '', 'label': 'Date To'|locale},
+                    {'type': 'select', 'name': 'status', 'label': 'Status'|locale, 'value': status, 'options': {'': 'Status'|locale}|merge(status_list.pluck('title', 'uuid').all())},
+                    {'type': 'select', 'name': 'payment', 'label': 'Payment method'|locale, 'value': payment, 'options': {'': 'Payment method'|locale}|merge(payment_list.pluck('title', 'uuid').all())},
+                ],
+                'reset': '/cup/catalog/order',
+                'active': (q ? 1 : 0) + (period != '30days' ? 1 : 0) + (status ? 1 : 0) + (payment ? 1 : 0),
+            } only %}
+        {% endblock %}
 
-                        <a href="{{ path_for('cup:catalog:order:export', [], {'status': status}|merge(date)) }}" class="btn btn-secondary btn-icon text-white" data-toggle="tooltip" data-placement="top" title="{{ 'Export current order list'|locale }}">
-                            <i class="fas fa-file-export"></i>
-                        </a>
+        {% block thead %}
+            <th data-sort="num">#</th>
+            <th data-sort="text">{{ 'Client'|locale }}</th>
+            <th>{{ 'Status'|locale }}</th>
+            <th data-sort="date">{{ 'Added date'|locale }}</th>
+            <th></th>
+        {% endblock %}
 
-
-                        <a href="/cup/catalog/order/add" class="btn btn-primary btn-round">
-                            <i class="fa fa-plus"></i>
-                            {{ 'Create order'|locale }}
-                        </a>
-                    </div>
-                </div>
-
-                <div class="card-body">
-                    {% embed 'mixin/datatable.twig' with {'bulk': true} %}
-                        {% block thead %}
-                            <div class="col-4 col-sm-1" data-sort="num">#</div>
-                            <div class="col-5 col-sm" data-sort="text">{{ 'Client'|locale }}</div>
-                            <div class="col-3 col-sm-2"></div>
-                            <div class="col-6 col-sm-2" data-sort="date">{{ 'Added date'|locale }}</div>
-                            <div class="col-6 col-sm-4 text-right"></div>
-                        {% endblock %}
-
-                        {% block tbody %}
-                            {% for item in list.sortByDesc('Date') %}
-                                <div class="row">
-                                    <div class="col-4 col-sm-1">
-                                        <b>{{ item.serial }}</b>
-                                        {% if item.external_id %}
-                                            <br/>{{ item.external_id }}
-                                        {% endif %}
-                                    </div>
-                                    <div class="col-5 col-sm">
-                                        {% if item.user %}
-                                            <a href="/cup/user/{{ item.user_uuid }}/view">
-                                                <span class="d-none d-md-inline">{{ item.delivery.client }}</span>
-                                                <span class="d-inline d-md-none">{{ item.delivery.client|u.truncate(25, '..') }}</span>
-                                            </a>
-                                        {% else %}
-                                            <span class="d-none d-md-inline">{{ item.delivery.client }}</span>
-                                            <span class="d-inline d-md-none">{{ item.delivery.client|u.truncate(25, '..') }}</span>
-                                        {% endif %}
-                                        <span class="d-none">{{ item.delivery.client }}</span>
-                                    </div>
-                                    <div class="col-3 col-sm-2">
-                                        {% if item.payment_uuid %}
-                                            <span class="d-block badge badge-text">{{ item.payment.title }}</span>
-                                        {% endif %}
-                                        {% if item.status_uuid %}
-                                            <span class="d-block badge badge-secondary">{{ item.status.title }}</span>
-                                        {% endif %}
-                                    </div>
-                                    <div class="col-6 col-sm-2">
-                                        {{ item.date|df('d.m.Y H:i') }}
-                                    </div>
-                                    <div class="col-6 col-sm-4 text-right">
-                                        <form action="/cup/catalog/order/{{ item.uuid }}/delete" style="display: inline-block" method="post" onsubmit="return confirm('{{ 'Are you sure you want to delete the order?'|locale }}');">
-                                            <div class="btn-group dropdown">
-                                                <a href="/cup/catalog/order/{{ item.uuid }}/edit" class="btn btn-sm btn-info" title="{{ 'Change'|locale }}">
-                                                    <i class="fas fa-fw fa-edit"></i>
-                                                </a>
-                                                <button type="submit" class="btn btn-sm btn-danger" title="{{ 'Delete'|locale }}">
-                                                    <i class="fas fa-fw fa-trash-alt"></i>
-                                                </button>
-                                            </div>
-                                        </form>
-                                    </div>
-                                </div>
-                            {% endfor %}
-                        {% endblock %}
-                    {% endembed %}
-                </div>
-            </div>
-        </div>
-    </div>
+        {% block tbody %}
+            {% import 'mixin/ui/row.twig' as row %}
+            {% import 'mixin/ui/badge.twig' as badge %}
+            {% for item in list.sortByDesc('Date') %}
+                <tr>
+                    <td class="whitespace-nowrap">
+                        <b>{{ item.serial }}</b>
+                        {% if item.external_id %}<div class="text-xs text-muted-foreground">{{ item.external_id }}</div>{% endif %}
+                    </td>
+                    <td>
+                        {% if item.user %}
+                            <a href="/cup/user/{{ item.user_uuid }}/view" class="hover:underline">{{ item.delivery.client }}</a>
+                        {% else %}
+                            {{ item.delivery.client }}
+                        {% endif %}
+                    </td>
+                    <td x-data="{ busy: false, async save(e) {
+                            this.busy = true;
+                            try {
+                                let res = await (await fetch('/cup/catalog/order/{{ item.uuid }}/status', {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json'}, body: new URLSearchParams({status_uuid: e.target.value})})).json();
+                                if (!res.ok) throw new Error(res.error || '');
+                                $store.toast.add('{{ 'Saved'|locale }}', 'success', 1500);
+                            } catch (err) { $store.toast.add(err.message || '{{ 'The order was not moved'|locale }}', 'error'); }
+                            this.busy = false;
+                        } }">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select @change="save($event)" :disabled="busy" class="h-7 max-w-44 cursor-pointer rounded-md border border-transparent bg-secondary px-2 text-xs font-medium text-secondary-foreground hover:border-input focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none" data-native aria-label="{{ 'Status'|locale }}">
+                                <option value="" {{ not item.status_uuid ? 'selected' : '' }}>—</option>
+                                {% for status in status_list %}<option value="{{ status.uuid }}" {{ status.uuid == item.status_uuid ? 'selected' : '' }}>{{ status.title }}</option>{% endfor %}
+                            </select>
+                            {% if item.payment_uuid %}<span class="text-xs text-muted-foreground">{{ item.payment.title }}</span>{% endif %}
+                        </div>
+                    </td>
+                    <td class="whitespace-nowrap text-muted-foreground">{{ item.date|df('d.m.Y H:i') }}</td>
+                    <td class="text-right">{{ row.actions('/cup/catalog/order/' ~ item.uuid, 'Are you sure you want to delete the order?'|locale) }}</td>
+                </tr>
+            {% endfor %}
+        {% endblock %}
+    {% endembed %}
 {% endblock %}

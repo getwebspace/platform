@@ -1,3 +1,12 @@
+css-install:
+	@bin/css.sh install
+
+css:
+	@bin/css.sh build
+
+css-watch:
+	@bin/css.sh watch
+
 up:
 	@docker-compose -f docker-compose.dev.yml up -d || :
 	@docker-compose -f docker-compose.dev.yml exec platform composer install || :
@@ -6,6 +15,7 @@ up:
 	@chmod -R 0777 theme || :
 	@chmod -R 0777 var || :
 	@docker-compose -f docker-compose.dev.yml exec platform ./vendor/bin/phinx migrate
+	@bin/css.sh build || :
 
 down:
 	@docker-compose -f docker-compose.dev.yml down
@@ -36,3 +46,6 @@ migrate-create:
 
 migrate-status:
 	@docker-compose -f docker-compose.dev.yml exec platform ./vendor/bin/phinx status
+
+run-e2e:
+	cd tests/e2e && npm install --no-audit --no-fund && npx playwright install chromium && npx playwright test

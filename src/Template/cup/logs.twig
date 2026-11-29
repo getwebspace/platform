@@ -1,134 +1,43 @@
 {% extends 'cup/layout.twig' %}
 
-{% block breadcrumb %}
-    <div class="page-inner py-5"></div>
-{% endblock %}
+{% block heading %}{{ 'System log'|locale }}{% endblock %}
 
-{% block panelinner %}
-    <div class="container container-full">
-        <div class="page-inner page-inner-fill">
-            <div class="card mb-0">
-                {% if files is empty %}
-                    <div class="card-body">
-                        <p class="text-muted text-center py-5 mb-0">{{ 'No log files found'|locale }}</p>
-                    </div>
-                {% else %}
-                    <div class="card-header">
-                        <div class="d-flex align-items-center flex-wrap" style="gap: .5rem;">
-                            <div class="btn-group btn-group-sm mr-auto" role="group" aria-label="{{ 'Filter'|locale }}">
-                                <button type="button" class="btn btn-secondary active" data-log-filter="all">
-                                    {{ 'All'|locale }}
-                                </button>
-                                <button type="button" class="btn btn-secondary" data-log-filter="issues">
-                                    {{ 'Errors and warnings'|locale }}
-                                </button>
-                            </div>
-                            <ul class="nav nav-pills nav-secondary nav-pills-no-bd" role="tablist">
-                                {% for file, log in files %}
-                                    <li class="nav-item">
-                                        <a class="nav-link {{ loop.first ? 'active show' : '' }}" data-toggle="pill" href="#file-{{ file|replace({'.': '-'}) }}" role="tab">
-                                            {{ file }}
-                                            {% if log.errors %}<span class="badge badge-danger ml-1">{{ log.errors }}</span>{% endif %}
-                                            {% if log.warnings %}<span class="badge badge-warning ml-1">{{ log.warnings }}</span>{% endif %}
-                                        </a>
-                                    </li>
-                                {% endfor %}
-                            </ul>
-                        </div>
-                    </div>
-                    <div class="card-body p-0">
-                        <div class="tab-content">
-                            {% for file, log in files %}
-                                <div class="tab-pane fade {{ loop.first ? 'active show' : '' }}" id="file-{{ file|replace({'.': '-'}) }}" role="tabpanel">
-                                    {% if log.lines is empty %}
-                                        <p class="text-muted text-center py-5 mb-0">{{ 'Empty'|locale }}</p>
-                                    {% else %}
-                                        <pre class="log-view"><code>{% for line in log.lines %}<span class="log-line log-line--{{ line.severity }}">{{ line.text }}</span>{% endfor %}</code></pre>
-                                    {% endif %}
-                                </div>
-                            {% endfor %}
-                        </div>
-                    </div>
-                {% endif %}
+{% block content %}
+    {% if files is empty %}
+        <div class="flex flex-col items-center gap-2 rounded-xl border bg-card px-4 py-14 text-sm text-muted-foreground">{{ icon('inbox', 'size-8 opacity-40') }}{{ 'No log files found'|locale }}</div>
+    {% else %}
+        <div class="overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm"
+            x-data="{ tab: {{ (files|keys|first)|json_encode }}, issues: false, bottom() { this.$nextTick(() => this.$root.querySelectorAll('[data-log-view]').forEach((v) => v.scrollTop = v.scrollHeight)) } }"
+            x-init="bottom(); $watch('tab', () => bottom()); $watch('issues', () => bottom())">
+
+            <div class="flex flex-wrap items-center gap-3 border-b px-4 py-3">
+                <div class="inline-flex rounded-lg bg-muted p-1 text-sm" role="group" aria-label="{{ 'Filter'|locale }}">
+                    <button type="button" class="cursor-pointer rounded-md px-3 py-1" :class="issues ? 'text-muted-foreground' : 'bg-background font-medium shadow-sm'" @click="issues = false">{{ 'All'|locale }}</button>
+                    <button type="button" class="cursor-pointer rounded-md px-3 py-1" :class="issues ? 'bg-background font-medium shadow-sm' : 'text-muted-foreground'" @click="issues = true">{{ 'Errors and warnings'|locale }}</button>
+                </div>
+
+                <div role="tablist" class="flex flex-wrap gap-1">
+                    {% for file, log in files %}
+                        <button type="button" role="tab" @click="tab = {{ file|json_encode }}" :aria-selected="tab === {{ file|json_encode }}"
+                            class="inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 text-sm transition-colors"
+                            :class="tab === {{ file|json_encode }} ? 'bg-accent font-medium text-accent-foreground' : 'text-muted-foreground hover:bg-accent/50'">
+                            {{ file }}
+                            {% if log.errors %}<span data-severity="error" class="rounded-full bg-destructive px-1.5 text-xs text-white">{{ log.errors }}</span>{% endif %}
+                            {% if log.warnings %}<span data-severity="warning" class="rounded-full bg-warning px-1.5 text-xs text-warning-foreground">{{ log.warnings }}</span>{% endif %}
+                        </button>
+                    {% endfor %}
+                </div>
             </div>
+
+            {% for file, log in files %}
+                <div x-cloak x-show="tab === {{ file|json_encode }}" role="tabpanel">
+                    {% if log.lines is empty %}
+                        <p class="py-10 text-center text-sm text-muted-foreground">{{ 'Empty'|locale }}</p>
+                    {% else %}
+                        <pre data-log-view class="log-view m-0 max-h-[75vh] overflow-auto bg-[#1e1e1e] px-4 py-3 text-xs leading-relaxed text-[#d4d4d4]" :class="issues && 'log-view--issues'"><code class="block font-mono whitespace-pre">{% for line in log.lines %}<span class="log-line log-line--{{ line.severity }}">{{ line.text }}</span>{% endfor %}</code></pre>
+                    {% endif %}
+                </div>
+            {% endfor %}
         </div>
-    </div>
-
-    <style>
-        .log-view {
-            margin: 0;
-            max-height: 86vh;
-            overflow: auto;
-            padding: 1rem 1.25rem;
-            background: #1e1e1e;
-            color: #d4d4d4;
-            font-size: 12px;
-            line-height: 1.55;
-            border-radius: 0;
-        }
-        .log-view code {
-            display: block;
-            white-space: pre;
-            font-family: 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
-        }
-        .log-line {
-            display: block;
-            min-height: 1.55em;
-            padding: 0 .35rem;
-            border-left: 3px solid transparent;
-        }
-        .log-line--info  { color: #d4d4d4; }
-        .log-line--debug,
-        .log-line--plain { color: #8a8a8a; }
-        .log-line--warning {
-            color: #ffd166;
-            background: rgba(255, 209, 102, .10);
-            border-left-color: #ffd166;
-        }
-        .log-line--error {
-            color: #ff6b6b;
-            background: rgba(255, 107, 107, .14);
-            border-left-color: #ff6b6b;
-        }
-        .log-view--issues .log-line:not(.log-line--error):not(.log-line--warning) {
-            display: none;
-        }
-    </style>
-{% endblock %}
-
-{% block script %}
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            var views = document.querySelectorAll('.log-view');
-
-            function scrollToBottom(view) {
-                view.scrollTop = view.scrollHeight;
-            }
-
-            views.forEach(scrollToBottom);
-
-            document.querySelectorAll('[data-log-filter]').forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    var issuesOnly = btn.dataset.logFilter === 'issues';
-
-                    document.querySelectorAll('[data-log-filter]').forEach(function (b) {
-                        b.classList.toggle('active', b === btn);
-                    });
-                    views.forEach(function (view) {
-                        view.classList.toggle('log-view--issues', issuesOnly);
-                        scrollToBottom(view);
-                    });
-                });
-            });
-
-            $('a[data-toggle="pill"]').on('shown.bs.tab', function (e) {
-                var pane = document.querySelector(e.target.getAttribute('href'));
-                var view = pane ? pane.querySelector('.log-view') : null;
-
-                if (view) {
-                    scrollToBottom(view);
-                }
-            });
-        });
-    </script>
+    {% endif %}
 {% endblock %}

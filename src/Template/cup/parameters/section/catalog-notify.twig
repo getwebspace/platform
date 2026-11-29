@@ -1,0 +1,39 @@
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Enabling and disabling sending an email to a client',
+    'type': 'select',
+    'name': 'catalog[mail_client]',
+    'args': {
+        'option': _(['off', 'on']),
+        'selected': 'off'
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Client mail template',
+    'description': 'If there is no value, the email will not be sent',
+    'type': 'text',
+    'name': 'catalog[mail_client_template]',
+    'args': {
+        'placeholder': 'catalog.mail.client.twig'
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Enabling and disabling sending a email to the administrator',
+    'type': 'select',
+    'name': 'catalog[mail_admin]',
+    'args': {
+        'option': _(['off', 'on']),
+        'selected': 'off'
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Administrator mail template',
+    'description': 'If there is no value, the email will not be sent',
+    'type': 'text',
+    'name': 'catalog[mail_admin_template]',
+    'args': {
+        'placeholder': 'catalog.mail.admin.twig'
+    }
+} %}

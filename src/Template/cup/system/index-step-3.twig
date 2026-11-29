@@ -1,14 +1,15 @@
-<form action="/cup/system/3" method="post" onsubmit="return confirm('{{ 'Are you sure?'|locale }}');">
-    <div class="card-body">
-        <div class="row mb-3">
-            <div class="col-12">
-                <h4 class="text-center">{{ 'Administrator'|locale }}</h4>
+{% import 'mixin/ui/button.twig' as ui %}
+<form action="/cup/system/3" method="post" data-confirm="{{ 'Are you sure?'|locale }}">
+    <div class="p-6">
+        <div class="grid gap-4">
+            <div>
+                <h2 class="text-center font-medium">{{ 'Administrator'|locale }}</h2>
 
-                <p class="text-center m-0">
+                <p class="text-center text-sm text-muted-foreground">
                     {{ 'Setting up user with administrator rights'|locale }}
                 </p>
             </div>
-            <div class="col-12">
+            <div>
                 {% include 'cup/form.twig' with {
                     'label': 'Login'|locale,
                     'type': 'text',
@@ -20,7 +21,7 @@
                     }
                 } %}
             </div>
-            <div class="col-12">
+            <div>
                 {% include 'cup/form.twig' with {
                     'label': 'E-Mail',
                     'type': 'email',
@@ -32,7 +33,7 @@
                     }
                 } %}
             </div>
-            <div class="col-12">
+            <div>
                 {% include 'cup/form.twig' with {
                     'label': 'Password'|locale,
                     'type': 'password',
@@ -45,8 +46,8 @@
         </div>
     </div>
 
-    <div class="card-footer d-flex justify-content-center">
-        <a href="/cup/system/2" class="btn btn-secondary mx-1 w-25">{{ 'Back'|locale }}</a>
-        <button type="submit" class="btn btn-primary mx-1 w-75">{{ 'Apply'|locale }}</button>
+    <div class="flex gap-2 border-t px-6 py-4">
+        {{ ui.button('Back'|locale, 'outline', 'md', null, '/cup/system/2') }}
+        {{ ui.button('Apply'|locale, 'default', 'md', null, null, 'submit', class='flex-1') }}
     </div>
 </form>

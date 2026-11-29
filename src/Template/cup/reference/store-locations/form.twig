@@ -1,25 +1,15 @@
 {% extends 'cup/layout.twig' %}
 
-{% block breadcrumb %}
-    <div class="page-inner py-5">
-        <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row">
-            {% include 'cup/form-header.twig' with {
-                'item': item,
-                'create': 'Create a new store location',
-                'update': 'Edit store location'
-            } only %}
-        </div>
-    </div>
-{% endblock %}
+{% block heading %}{% include 'cup/form-header.twig' with { 'item': item, 'create': 'Create a new store location', 'update': 'Edit store location' } only %}{% endblock %}
 
 {% block content %}
     <form method="post" enctype="multipart/form-data">
-        <div class="row">
-            <div class="col-md-12">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-6">
+        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+            <div class="col-span-12">
+                <div class="rounded-xl border bg-card text-card-foreground shadow-sm">
+                    <div class="p-6">
+                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Title'|locale,
                                     'type': 'text',
@@ -31,8 +21,8 @@
                                 } %}
                             </div>
                         </div>
-                        <div class="row">
-                            <div class="col-md-6">
+                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Address'|locale,
                                     'type': 'text',
@@ -43,44 +33,44 @@
                                     }
                                 } %}
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Geocode'|locale,
                                     'type': 'text',
                                     'name': 'value[geocode]',
-                                    'postfix': '<i class="far fa-question-circle" data-toggle="tooltip" data-placement="top" title="' ~ ('Please enter your store location geocode manually.'|locale) ~ '"></i>',
+                                    'help': ('Please enter your store location geocode manually.'|locale),
                                     'args': {
                                         'value': item.value.geocode,
                                         'placeholder': '49.791175, 24.046020'
                                     }
                                 } %}
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Opening Times'|locale,
                                     'type': 'textarea',
                                     'name': 'value[times]',
-                                    'postfix': '<i class="far fa-question-circle" data-toggle="tooltip" data-placement="top" title="' ~ ('Fill in your stores opening times.'|locale) ~ '"></i>',
+                                    'help': ('Fill in your stores opening times.'|locale),
                                     'args': {
                                         'required': true,
                                         'value': item.value.times,
                                     }
                                 } %}
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Comment'|locale,
                                     'type': 'textarea',
                                     'name': 'value[comment]',
-                                    'postfix': '<i class="far fa-question-circle" data-toggle="tooltip" data-placement="top" title="' ~ ('This field is for any special notes you would like to tell the customer i.e. Store does not accept cheques.'|locale) ~ '"></i>',
+                                    'help': ('This field is for any special notes you would like to tell the customer i.e. Store does not accept cheques.'|locale),
                                     'args': {
                                         'value': item.value.comment,
                                     }
                                 } %}
                             </div>
                         </div>
-                        <div class="row">
-                            <div class="col-md-6">
+                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'E-Mail'|locale,
                                     'type': 'text',
@@ -90,7 +80,7 @@
                                     }
                                 } %}
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Phone'|locale,
                                     'type': 'text',
@@ -101,8 +91,8 @@
                                 } %}
                             </div>
                         </div>
-                        <div class="row">
-                            <div class="col-md-6">
+                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Enabled'|locale,
                                     'type': 'select',
@@ -113,7 +103,7 @@
                                     }
                                 } %}
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Sort order'|locale,
                                     'type': 'number',
@@ -127,7 +117,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="card-action">
+                    <div class="flex items-center justify-end gap-2 border-t px-6 py-4">
                         {% include "cup/form-save.twig" %}
                     </div>
                 </div>

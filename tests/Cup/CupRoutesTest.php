@@ -250,10 +250,10 @@ class CupRoutesTest extends CupTestCase
         $products->create(['title' => 'Other', 'address' => 'shirts/other', 'category_uuid' => $category->uuid]);
 
         $form = (string) $this->cup('GET', "/cup/catalog/product/{$base->uuid}/edit")->getBody();
-        $this->assertStringContainsString('id="variants"', $form);
+        $this->assertStringContainsString('data-tab="variants"', $form);
         $this->assertStringContainsString("/cup/catalog/product/{$blue->uuid}/edit", $form, 'the variant is a link');
         $this->assertStringContainsString("/cup/catalog/product/add?variant_of={$base->uuid}", $form);
-        $this->assertStringNotContainsString('Other', substr($form, (int) strpos($form, 'id="variants"')), 'a product of another address is no variant');
+        $this->assertStringNotContainsString('Other', substr($form, (int) strpos($form, 'data-tab="variants"')), 'a product of another address is no variant');
 
         // a new product that starts as a copy: same address and title, nothing that identifies it
         $new = (string) $this->cup('GET', "/cup/catalog/product/add?variant_of={$base->uuid}")->getBody();

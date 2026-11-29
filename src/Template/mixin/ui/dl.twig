@@ -1,0 +1,7 @@
+{# A row of a definition list (macro): label left, value right, an empty value is a dash. {{ dl.row('Login'|locale, user.username) }} #}
+{% macro row(label, value) %}
+    <div class="grid gap-1 border-b py-2.5 text-sm last:border-0 sm:grid-cols-3 sm:gap-4">
+        <dt class="text-muted-foreground">{{ label }}</dt>
+        <dd class="break-words sm:col-span-2">{{ value|default('—') }}</dd>
+    </div>
+{% endmacro %}

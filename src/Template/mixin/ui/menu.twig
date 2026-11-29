@@ -1,0 +1,8 @@
+{# Items of a dropdown / any menu (macros) #}
+{% macro item(label, href, icon = null, attrs = {}) %}
+    <a href="{{ href }}" role="menuitem" class="flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent hover:text-accent-foreground"{% for k, v in attrs %} {{ k }}="{{ v }}"{% endfor %}>
+        {%- if icon %}{{ icon(icon, 'size-4 text-muted-foreground') }}{% endif %}{{ label }}
+    </a>
+{% endmacro %}
+
+{% macro separator() %}<div role="separator" class="-mx-1 my-1 h-px bg-border"></div>{% endmacro %}

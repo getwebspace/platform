@@ -1,62 +1,34 @@
 {#
-    Compact GET filter bar, one row, applied on change.
-    fields - list of {name, type: select|search|date, label, options (select: value => title), value, placeholder, hidden}
-    reset  - url of the "reset" link, shown only while some filter is on (active)
-    active - number of filters that differ from the default
+    Tokenized GET filter of the lists that filter on the server (the chips and the text become the query string, applied at once).
+    fields - list of {name, type: select|search|date, label, options (select: value => title), value, default, placeholder}
+             the `search` field is the free text, its name is the query parameter (q); the rest are criteria of the dropdown
+    reset, active - kept for the callers, not used: the field shows what is on and clears itself
 #}
-<form method="get" class="d-flex flex-wrap align-items-center" style="gap: 8px; flex: 1 1 0; min-width: 0" data-filterbar>
-    {% for f in fields %}
-        {% if f.type == 'select' %}
-            <select name="{{ f.name }}" title="{{ f.label }}" data-wse-select data-width="{{ f.width ?? '170px' }}" data-autosubmit {{ f.hidden ? 'hidden' : '' }}>
-                {% for value, title in f.options %}
-                    <option value="{{ value }}" {{ (f.value ?? '') ~ '' == value ~ '' ? 'selected' : '' }}>{{ title }}</option>
-                {% endfor %}
-            </select>
-        {% elseif f.type == 'date' %}
-            <input type="date" name="{{ f.name }}" value="{{ f.value }}" class="form-control form-control-sm" style="width: auto" title="{{ f.label }}" data-autosubmit {{ f.hidden ? 'hidden' : '' }}>
-        {% else %}
-            <input type="search" name="{{ f.name }}" value="{{ f.value }}" class="form-control form-control-sm" style="width: 190px" placeholder="{{ f.placeholder ?? f.label }}" autocomplete="off">
+{% set cfg_fields = [] %}
+{% set cfg_tokens = [] %}
+{% set cfg_text = '' %}
+{% set cfg_name = 'q' %}
+{% set cfg_placeholder = 'Search'|locale %}
+{% for f in fields %}
+    {% if f.type == 'select' or f.type == 'date' %}
+        {% set opts = [] %}
+        {% for value, title in (f.options ?? {}) %}
+            {% if (value ~ '') != '' %}{% set opts = opts|merge([[value ~ '', title]]) %}{% endif %}
+        {% endfor %}
+        {% set default = ((f.default ?? '') ~ '') %}
+        {% set cfg_fields = cfg_fields|merge([{name: f.name, label: f.label, type: f.type, options: opts, default: default}]) %}
+        {% set current = ((f.value ?? '') ~ '') %}
+        {% if current != '' and current != default %}
+            {% set cfg_tokens = cfg_tokens|merge([{name: f.name, value: current}]) %}
         {% endif %}
-    {% endfor %}
-
-    <button type="submit" class="btn btn-sm btn-primary" title="{{ 'Search'|locale }}"><i class="fas fa-search"></i></button>
-    {% if active %}
-        <a href="{{ reset }}" class="btn btn-sm btn-link text-danger px-1" title="{{ 'Reset'|locale }}">
-            <i class="fas fa-times"></i> {{ 'Reset'|locale }} <span class="badge badge-primary">{{ active }}</span>
-        </a>
+    {% else %}
+        {% set cfg_name = f.name %}
+        {% set cfg_text = f.value ?? '' %}
+        {% set cfg_placeholder = f.placeholder ?? f.label %}
     {% endif %}
+{% endfor %}
+
+<form method="get" class="flex min-w-0 flex-1" data-filterbar
+    x-data="serverFilter({{ {fields: cfg_fields, tokens: cfg_tokens, text: cfg_text, textName: cfg_name, labels: {search: 'Search'|locale, filterBy: 'Filter by'|locale, clear: 'Reset'|locale}}|json_encode }})">
+    {% include 'mixin/ui/token-filter.twig' with {server: true, placeholder: cfg_placeholder} only %}
 </form>
-
-<style>
-    /* the theme makes small form controls 42px tall, buttons and links in the bar follow */
-    [data-filterbar] .btn { height: 42px; display: inline-flex; align-items: center; padding-top: 0; padding-bottom: 0; }
-
-    /* a phone: the search and its button take the first row, the selects and dates share the rows below in pairs */
-    @media (max-width: 575.98px) {
-        [data-filterbar] { width: 100%; flex: 1 1 100% !important; }
-        [data-filterbar] > input[type="search"] { order: 0; flex: 1 1 calc(100% - 52px); width: auto !important; min-width: 0; }
-        [data-filterbar] > button[type="submit"] { order: 1; flex: 0 0 auto; }
-        [data-filterbar] > .select2-container,
-        [data-filterbar] > input[type="date"] { order: 2; flex: 1 1 calc(50% - 4px); width: auto !important; min-width: 0; }
-        [data-filterbar] > a { order: 3; flex: 1 1 100%; justify-content: center; }
-        [data-filterbar] > [hidden] { display: none !important; }
-    }
-</style>
-
-<script type="text/javascript">
-    document.addEventListener('DOMContentLoaded', () => {
-        document.querySelectorAll('[data-filterbar]').forEach((form) => {
-            // jQuery events, because select2 announces its changes that way
-            $(form).find('[data-autosubmit]').on('change', (e) => {
-                // choosing "custom period" only reveals the date fields, the dates themselves submit
-                if (e.currentTarget.name === 'period' && e.currentTarget.value === 'custom') {
-                    form.querySelectorAll('input[type="date"]').forEach((d) => d.hidden = false);
-
-                    return;
-                }
-
-                form.submit();
-            });
-        });
-    });
-</script>

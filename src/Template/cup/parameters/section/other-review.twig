@@ -1,0 +1,32 @@
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Reviews for publications',
+    'description': 'Let signed-in users leave reviews on publications',
+    'type': 'select',
+    'name': 'review[publication_is_enabled]',
+    'args': {
+        'option': _(['yes', 'no']),
+        'selected': 'no'
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Reviews for products',
+    'description': 'Let signed-in users leave reviews on catalog products',
+    'type': 'select',
+    'name': 'review[product_is_enabled]',
+    'args': {
+        'option': _(['yes', 'no']),
+        'selected': 'no'
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Questions for products',
+    'description': 'Let signed-in users ask questions about catalog products',
+    'type': 'select',
+    'name': 'review[question_product_is_enabled]',
+    'args': {
+        'option': _(['yes', 'no']),
+        'selected': 'no'
+    }
+} %}

@@ -1,78 +1,45 @@
 {% extends 'cup/layout.twig' %}
 
-{% block breadcrumb %}
-    <div class="page-inner py-5">
-        <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row">
-            <div>
-                <h2 class="text-white pb-2 fw-bold">{{ 'Data received'|locale }}</h2>
-            </div>
-        </div>
-    </div>
+{% block heading %}{{ 'Data received'|locale }}{% endblock %}
+{% block actions %}
+    {% import 'mixin/ui/button.twig' as ui %}
+    {{ ui.button('', 'outline', 'icon', 'arrow-left', '/cup/form/' ~ item.form_uuid ~ '/view') }}
+    <form action="/cup/form/{{ item.form_uuid }}/view/{{ item.uuid }}/delete" method="post" data-confirm="{{ 'Are you sure you want to delete the entry?'|locale }}" data-confirm-ok="{{ 'Delete'|locale }}">
+        {{ ui.button('Delete'|locale, 'destructive', 'md', 'trash-2', null, 'submit') }}
+    </form>
 {% endblock %}
 
 {% block content %}
-    <div class="row">
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-header">
-                    <div class="d-flex align-items-center">
-                        <a href="/cup/form/{{ item.form_uuid }}/view" class="btn btn-secondary btn-icon mr-1">
-                            <i class="fas fa-long-arrow-alt-left"></i>
-                        </a>
-                    </div>
-                </div>
-                <div class="card-body p-0">
-                    <iframe src="/cup/form/{{ item.form_uuid }}/view/{{ item.uuid }}/preview" frameborder="0" style="width: 100%; min-height: 350px; overflow-y: scroll"></iframe>
-                </div>
+    <div class="grid gap-6">
+        <div class="overflow-hidden rounded-xl border bg-card shadow-sm">
+            <iframe src="/cup/form/{{ item.form_uuid }}/view/{{ item.uuid }}/preview" title="{{ 'Data received'|locale }}" class="block min-h-96 w-full border-0"></iframe>
+        </div>
 
-                {% if item.files %}
-                    <div class="card-body">
-                        <table class="table table-striped">
-                            <thead>
-                            <tr>
-                                <th scope="col" style="width: 80%;">{{ 'File name'|locale }}</th>
-                                <th scope="col" class="text-right">{{ 'Size'|locale }}</th>
-                            </tr>
-                            </thead>
-
-                            <tbody>
-                            {% for file in item.files %}
+        {% if item.files %}
+            {% embed 'mixin/ui/card.twig' with {title: 'Files'|locale, flush: true, files: item.files} %}
+                {% block body %}
+                    <table class="w-full text-sm" data-table>
+                        <thead><tr><th>{{ 'File name'|locale }}</th><th class="text-right">{{ 'Size'|locale }}</th></tr></thead>
+                        <tbody>
+                            {% for file in files %}
                                 <tr>
                                     <td>
-                                        {% if 'image/' in file.type %}
-                                            <i class="far fa-file-image"></i>
-                                        {% elseif 'text/' in file.type %}
-                                            <i class="far fa-file-image"></i>
-                                        {% elseif '/pdf' in file.type %}
-                                            <i class="far fa-file-pdf"></i>
-                                        {% elseif '/msword' in file.type or 'wordprocessingml' in file.type %}
-                                            <i class="far fa-file-word"></i>
-                                        {% elseif '/ms-excel' in file.type or 'spreadsheetml' in file.type %}
-                                            <i class="far fa-file-excel"></i>
-                                        {% else %}
-                                            <i class="far fa-file"></i>
-                                        {% endif %}
-
-                                        <a href="{{ file.public_path() }}" target="_blank">
-                                            {{ file.filename() }}
-                                        </a>
+                                        <span class="mr-1.5 text-muted-foreground">
+                                            {% if 'image/' in file.type %}{{ icon('file-image', 'inline size-4') }}
+                                            {% elseif '/pdf' in file.type or '/msword' in file.type or 'wordprocessingml' in file.type %}{{ icon('file-type', 'inline size-4') }}
+                                            {% elseif '/ms-excel' in file.type or 'spreadsheetml' in file.type %}{{ icon('file-spreadsheet', 'inline size-4') }}
+                                            {% elseif 'text/' in file.type %}{{ icon('file-text', 'inline size-4') }}
+                                            {% else %}{{ icon('file', 'inline size-4') }}{% endif %}
+                                        </span>
+                                        <a class="hover:underline" href="{{ file.public_path() }}" target="_blank">{{ file.filename() }}</a>
                                     </td>
-                                    <td class="text-right">{{ file.size() }}</td>
+                                    <td class="text-right whitespace-nowrap text-muted-foreground">{{ file.size() }}</td>
                                 </tr>
                             {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                {% endif %}
-
-                <div class="card-footer">
-                    <form action="/cup/form/{{ item.form_uuid }}/view/{{ item.uuid }}/delete" method="post" onsubmit="return confirm('{{ 'Are you sure you want to delete the entry?'|locale }}');">
-                        <button type="submit" class="btn btn-danger btn-round">
-                            <i class="fas fa-fw fa-trash-alt"></i> {{ 'Delete'|locale }}
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </div>
+                        </tbody>
+                    </table>
+                {% endblock %}
+            {% endembed %}
+        {% endif %}
     </div>
 {% endblock %}

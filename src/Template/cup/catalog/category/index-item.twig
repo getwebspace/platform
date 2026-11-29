@@ -1,35 +1,15 @@
+{% import 'mixin/ui/row.twig' as row %}
 {% for item in categories.where('parent_uuid', parent_uuid) %}
-    <div class="row">
-        <div class="col-6 col-sm">
+    <tr>
+        <td class="font-medium" style="padding-left: {{ 0.75 + (depth|default(0)) * 1.5 }}rem">{% if depth|default(0) %}<span class="mr-1 text-muted-foreground">{{ icon('corner-down-right', 'inline size-3.5') }}</span>{% endif %}
             {{ item.title|u.truncate(35, '...') }}
+            {% if item.is_hidden %}<span title="{{ 'Hidden category'|locale }}" class="ml-2 text-muted-foreground">{{ icon('eye-off', 'inline size-4') }}</span>{% endif %}
+            {% set count = item.products().count() %}
+            {% if count %}<a href="/cup/catalog/product/{{ item.uuid }}" class="ml-2 rounded-full bg-secondary px-2 py-0.5 text-xs font-normal text-secondary-foreground hover:bg-accent">{{ count }}</a>{% endif %}
+        </td>
+        <td class="text-muted-foreground">{{ parent ? parent.title|u.truncate(25, '...') : '—' }}</td>
+        <td class="text-right">{{ row.actions('/cup/catalog/category/' ~ item.uuid, 'Are you sure you want to delete a category?'|locale) }}</td>
+    </tr>
 
-            <div class="d-none d-md-inline">
-                {% if item.is_hidden %}
-                    <i class="fas fa-eye-slash" data-toggle="tooltip" data-placement="right" title="{{ 'Hidden category'|locale }}"></i>
-                {% endif %}
-            </div>
-
-            <div class="text-black-50 float-right d-none d-lg-inline">
-                {% set count = item.products().count() %}
-                {% if count %}
-                    <a href="/cup/catalog/product/{{ item.uuid }}" class="badge badge-secondary">{{ count }}</a>
-                {% endif %}
-            </div>
-        </div>
-        <div class="col-6 col-sm-3">{{ parent ? parent.title|u.truncate(25, '...') : '<code>&mdash;</code>'|raw }}</div>
-        <div class="col-12 col-sm-3 text-right">
-            <form action="/cup/catalog/category/{{ item.uuid }}/delete" style="display: inline-block" method="post" onsubmit="return confirm('{{ 'Are you sure you want to delete a category?'|locale }}');">
-                <div class="btn-group">
-                    <a href="/cup/catalog/category/{{ item.uuid }}/edit" class="btn btn-sm btn-info" title="{{ 'Change'|locale }}">
-                        <i class="fas fa-fw fa-edit"></i>
-                    </a>
-                    <button type="submit" class="btn btn-sm btn-danger" title="{{ 'Delete'|locale }}">
-                        <i class="fas fa-fw fa-trash-alt"></i>
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    {% include 'cup/catalog/category/index-item.twig' with {'parent': item, 'parent_uuid': item.uuid} %}
+    {% include 'cup/catalog/category/index-item.twig' with {'parent': item, 'parent_uuid': item.uuid, 'depth': (depth|default(0)) + 1} %}
 {% endfor %}

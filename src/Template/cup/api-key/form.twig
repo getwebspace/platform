@@ -1,51 +1,38 @@
 {% extends 'cup/layout.twig' %}
 
-{% block breadcrumb %}
-    <div class="page-inner py-5">
-        <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row">
-            {% include 'cup/form-header.twig' with {
-                'item': item,
-                'create': 'Create an API key',
-                'update': 'Editing an API key'
-            } only %}
-        </div>
-    </div>
-{% endblock %}
+{% block heading %}{% include 'cup/form-header.twig' with { 'item': item, 'create': 'Create an API key', 'update': 'Editing an API key' } only %}{% endblock %}
 
 {% block content %}
-    <div class="row">
-        <div class="col-md-12">
-            <div class="card">
+    <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+        <div class="col-span-12">
+            <div class="rounded-xl border bg-card text-card-foreground shadow-sm">
                 <form method="post">
-                    <div class="card-body">
+                    <div class="p-6">
                         {% if item %}
-                            <div class="row">
-                                <div class="col-md-12">
-                                    <label><b>{{ 'Token'|locale }}</b></label>
-                                    <div class="input-group">
-                                        <input type="text" class="form-control" readonly value="{{ token }}" onclick="this.select();">
-                                        <span class="input-group-append">
-                                            <span class="input-group-text" style="cursor: pointer;">
-                                                <i class="fas fa-copy" data-copy data-value="{{ token }}"></i>
-                                            </span>
-                                        </span>
+                            <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                                <div class="col-span-12">
+                                    <label class="text-sm font-medium">{{ 'Token'|locale }}</label>
+                                    <div class="mt-1.5 flex gap-2" x-data>
+                                        <input type="text" readonly value="{{ token }}" @click="$el.select()" class="h-9 min-w-0 flex-1 rounded-md border border-input bg-muted/40 px-3 font-mono text-xs shadow-xs">
+                                        <button type="button" title="{{ 'Copy'|locale }}" class="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md border border-input hover:bg-accent"
+                                            @click="navigator.clipboard.writeText('{{ token }}'); $store.toast.add('{{ 'Copied'|locale }}', 'success', 2000)">{{ icon('copy', 'size-4') }}</button>
                                     </div>
-                                    <small class="form-text text-muted">
+                                    <p class="mt-1.5 text-xs text-muted-foreground">
                                         {{ 'Paste this into the integration as the `apikey` query parameter or the `key` header. Revoking or deleting this key below invalidates it immediately, everywhere it is used.'|locale }}
-                                    </small>
+                                    </p>
                                 </div>
                             </div>
 
-                            <hr>
+                            <hr class="my-6">
                         {% endif %}
 
-                        <div class="row">
-                            <div class="col-md-8">
+                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                            <div class="col-span-12 md:col-span-8">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Title'|locale,
                                     'type': 'text',
                                     'name': 'title',
-                                    'postfix': '<i class="far fa-question-circle" data-toggle="tooltip" data-placement="top" title="' ~ ('What this key is for, shown only here in the admin'|locale) ~ '"></i>',
+                                    'help': ('What this key is for, shown only here in the admin'|locale),
                                     'args': {
                                         'value': item.title,
                                         'required': true,
@@ -55,7 +42,7 @@
                             </div>
 
                             {% if item %}
-                                <div class="col-md-4">
+                                <div class="col-span-12 md:col-span-4">
                                     {% include 'cup/form.twig' with {
                                         'label': 'Status'|locale,
                                         'type': 'select',
@@ -69,10 +56,10 @@
                             {% endif %}
                         </div>
 
-                        <hr>
+                        <hr class="my-6">
 
-                        <div class="row">
-                            <div class="col-md-12">
+                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                            <div class="col-span-12">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Full access'|locale,
                                     'description': 'Grants read and write on every entity, ignoring the lists below - the equivalent of the old flat API key'|locale,
@@ -86,8 +73,8 @@
                             </div>
                         </div>
 
-                        <div class="row">
-                            <div class="col-md-6">
+                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Read access'|locale,
                                     'message': 'This key may fetch these entities'|locale,
@@ -100,7 +87,7 @@
                                     }
                                 } %}
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Write access'|locale,
                                     'message': 'This key may create, edit and delete these entities'|locale,
@@ -116,7 +103,7 @@
                         </div>
                     </div>
 
-                    <div class="card-action">
+                    <div class="flex items-center justify-end gap-2 border-t px-6 py-4">
                         {% include "cup/form-save.twig" %}
                     </div>
                 </form>

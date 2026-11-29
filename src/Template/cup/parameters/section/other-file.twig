@@ -1,0 +1,70 @@
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Enable File Upload',
+    'description': 'Allows users to upload files to the site',
+    'type': 'select',
+    'name': 'file[is_enabled]',
+    'args': {
+        'option': _(['yes', 'no']),
+        'selected': 'yes'
+    }
+} %}
+
+<hr>
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Allow conversion of uploaded images',
+    'description': 'Uploading images to the server will be allowed',
+    'type': 'select',
+    'name': 'image[enable]',
+    'args': {
+        'option': _(['yes', 'no'])
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Minimum file size',
+    'description': 'Smaller files will not be converted',
+    'postfix': 'b',
+    'type': 'number',
+    'name': 'image[convert_min_size]',
+    'args': {
+        'placeholder': '100000',
+        'value': '100000'
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Size of a small preview of a copy of the uploaded image',
+    'description': 'You can specify 0 if you do not want to create preview copies of uploaded images to the server',
+    'postfix': 'px',
+    'type': 'number',
+    'name': 'image[convert_size_small]',
+    'args': {
+        'placeholder': '200',
+        'value': '200'
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Middle copy size of uploaded image',
+    'description': 'You can specify 0 if you do not want to create preview copies of uploaded images to the server',
+    'postfix': 'px',
+    'type': 'number',
+    'name': 'image[convert_size_middle]',
+    'args': {
+        'placeholder': '450',
+        'value': '450'
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Big copy size of uploaded image',
+    'description': 'You can specify 0 if you do not want to create preview copies of uploaded images to the server',
+    'postfix': 'px',
+    'type': 'number',
+    'name': 'image[convert_size_big]',
+    'args': {
+        'placeholder': '960',
+        'value': '960'
+    }
+} %}

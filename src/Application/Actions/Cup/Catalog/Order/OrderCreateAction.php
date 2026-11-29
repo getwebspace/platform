@@ -31,6 +31,7 @@ class OrderCreateAction extends CatalogAction
                     'products' => $this->getParam('products', []),
                 ]);
 
+                \App\Application\OrderHistory::record($order->refresh(), null, \App\Application\OrderHistory::userUuid($this->request), 'create');
                 $this->container->get(\App\Application\PubSub::class)->publish('cup:catalog:order:create', $order);
 
                 switch (true) {

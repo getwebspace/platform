@@ -1,0 +1,96 @@
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Enable Catalog',
+    'description': 'Ability to manage categories, products and orders',
+    'type': 'select',
+    'name': 'catalog[is_enabled]',
+    'args': {
+        'option': _(['yes', 'no']),
+        'selected': 'yes'
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Section template',
+    'description': 'Default value, this value will also be used for the main page of the catalog',
+    'type': 'text',
+    'name': 'catalog[category_template]',
+    'args': {
+        'placeholder': 'catalog.category.twig',
+        'value': 'catalog.category.twig'
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Category product',
+    'description': 'Default value',
+    'type': 'text',
+    'name': 'catalog[product_template]',
+    'args': {
+        'placeholder': 'catalog.product.twig',
+        'value': 'catalog.product.twig'
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Cart template',
+    'type': 'text',
+    'name': 'catalog[cart_template]',
+    'args': {
+        'placeholder': 'catalog.cart.twig',
+        'value': 'catalog.cart.twig'
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Order template',
+    'type': 'text',
+    'name': 'catalog[cart_complete_template]',
+    'args': {
+        'placeholder': 'catalog.cart.complete.twig',
+        'value': 'catalog.cart.complete.twig'
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Criteria for sorting goods',
+    'description': 'Default value',
+    'type': 'select',
+    'name': 'catalog[sort_by]',
+    'args': {
+        'option': _(constant('/App/Domain/References/Catalog::ORDER_BY')),
+        'selected': 'title'
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Order of sorting goods',
+    'description': 'Default value',
+    'type': 'select',
+    'name': 'catalog[sort_direction]',
+    'args': {
+        'option': _(constant('/App/Domain/References/Catalog::ORDER_DIRECTION')),
+        'selected': 'ASC'
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Number of products per page',
+    'description': 'The default value, this value will also be used to limit the number of products on the main page',
+    'type': 'number',
+    'name': 'catalog[category_pagination]',
+    'args': {
+        'placeholder': '10',
+        'value': '10'
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Number of orders per day',
+    'description': 'Allows set limit the maximum number of orders per delivery date. You can specify 0 if you do not want set limit',
+    'type': 'number',
+    'name': 'catalog[order_limit]',
+    'args': {
+        'placeholder': '0',
+        'value': '0'
+    }
+} %}

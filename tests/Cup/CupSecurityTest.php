@@ -170,7 +170,7 @@ class CupSecurityTest extends CupTestCase
     {
         $script = (string) file_get_contents(PUBLIC_DIR . '/assets/js/cup/csrf.js');
 
-        foreach (['meta[name="csrf-token"]', 'X-CSRF-Token', '_csrf', 'window.fetch', 'ajaxPrefilter', "addEventListener('submit'"] as $part) {
+        foreach (['meta[name="csrf-token"]', 'X-CSRF-Token', '_csrf', 'window.fetch', "addEventListener('submit'"] as $part) {
             $this->assertStringContainsString($part, $script, $part);
         }
         $this->assertSame(200, $this->http('GET', '/assets/js/cup/csrf.js')->getStatusCode());

@@ -1,39 +1,26 @@
 {% extends 'cup/layout.twig' %}
 
-{% block breadcrumb %}
-    <div class="page-inner py-5">
-        <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row">
-            {% include 'cup/form-header.twig' with {
-                'item': item,
-                'create': 'Create a new form',
-                'update': 'Form editing'
-            } only %}
-
-            {% if item %}
-                <div class="ml-md-auto py-2 py-md-0">
-                    <a href="/cup/form/{{ item.uuid }}/view" class="btn btn-secondary">
-                        <i class="fas fa-eye"></i>
-                        {{ 'Applications'|locale }}
-                    </a>
-                </div>
-            {% endif %}
-        </div>
-    </div>
+{% block heading %}{% include 'cup/form-header.twig' with {'item': item, 'create': 'Create a new form', 'update': 'Form editing'} only %}{% endblock %}
+{% block actions %}
+    {% import 'mixin/ui/button.twig' as ui %}
+    {% if item %}
+        {{ ui.button('Applications'|locale, 'secondary', 'md', 'eye', '/cup/form/' ~ item.uuid ~ '/view') }}
+    {% endif %}
 {% endblock %}
 
 {% block content %}
-    <div class="row">
-        <div class="col-md-12">
-            <div class="card">
+    <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+        <div class="col-span-12">
+            <div class="rounded-xl border bg-card text-card-foreground shadow-sm">
                 <form method="post">
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-6">
+                    <div class="p-6">
+                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Title'|locale,
                                     'type': 'text',
                                     'name': 'title',
-                                    'postfix': '<i class="far fa-question-circle" data-toggle="tooltip" data-placement="top" title="' ~ ('Brief description of the form'|locale) ~ '"></i>',
+                                    'help': ('Brief description of the form'|locale),
                                     'args': {
                                         'value': item.title,
                                         'required': true,
@@ -41,13 +28,13 @@
                                     }
                                 } %}
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Form handler address'|locale,
                                     'type': 'text',
                                     'name': 'address',
                                     'prefix': base_url() ~ '/form/',
-                                    'postfix': '<i class="far fa-question-circle" data-toggle="tooltip" data-placement="top" title="' ~ ('Form address. You can leave it blank, then the value will be generated automatically. It is allowed to use only Latin characters and numbers without spaces'|locale) ~ '"></i>',
+                                    'help': ('Form address. You can leave it blank, then the value will be generated automatically. It is allowed to use only Latin characters and numbers without spaces'|locale),
                                     'args': {
                                         'value': item.address,
                                         'placeholder': 'contact-form',
@@ -58,8 +45,8 @@
 
                         <hr>
 
-                        <div class="row">
-                            <div class="col-md-12">
+                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                            <div class="col-span-12">
                                 {% include 'cup/editor.twig' with {
                                     'label': 'Template'|locale,
                                     'name': 'template',
@@ -72,8 +59,8 @@
 
                         <hr>
 
-                        <div class="row">
-                            <div class="col-md-6">
+                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'E-Mail addresses of recipients'|locale,
                                     'message': 'Each new line must be a separate recipients E-Mail address. Use ":" character to separate E-Mail:Recipient name'|locale,
@@ -87,7 +74,7 @@
                                     }
                                 } %}
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-span-12 md:col-span-6">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Enable sending a copy to the applicant'|locale,
                                     'message': 'A copy of the form will be sent to the applicant if a filled <code>email</code> field is found.<br/>Default: disabled'|locale,
@@ -101,19 +88,19 @@
                             </div>
                         </div>
 
-                        <div class="accordion mt-3">
-                            <button class="btn btn-outline-white btn-block text-center" type="button" data-toggle="collapse" data-target="#form-more">
-                                {{ 'More'|locale }} <i class="fas fa-arrow-down"></i>
+                        <div class="mt-2" x-data="{ open: false }" x-init="open = !!$el.querySelector('[data-error]')">
+                            <button class="inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-md font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm gap-2 w-full text-center" type="button" @click="open = !open" :aria-expanded="open">
+                                {{ 'More'|locale }} {{ icon('arrow-down', 'size-4') }}
                             </button>
 
-                            <div id="form-more" class="collapse" data-parent=".accordion">
-                                <div class="row">
-                                    <div class="col-md-12">
+                            <div id="form-more" x-cloak x-show="open" class="mt-4">
+                                <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                                    <div class="col-span-12">
                                         {% include 'cup/form.twig' with {
                                             'label': 'Template'|locale,
                                             'type': 'text',
                                             'name': 'templateFile',
-                                            'postfix': '<i class="far fa-question-circle" data-toggle="tooltip" data-placement="top" data-html="true" title="' ~ ('Specify the name of the template you want to use for this form or leave the field blank')|locale ~ '"></i>',
+                                            'help': (('Specify the name of the template you want to use for this form or leave the field blank')|locale)|striptags,
                                             'args': {
                                                 'value': item.templateFile,
                                                 'placeholder': 'mail.contact-form.twig',
@@ -122,7 +109,7 @@
                                         } %}
                                     </div>
 
-                                    <div class="col-md-6">
+                                    <div class="col-span-12 md:col-span-6">
                                         {% include 'cup/form.twig' with {
                                             'label': 'Enable reCAPTCHA verification'|locale,
                                             'message': 'Ability to disable reCAPTCHA validation individually for the current form.<br/>Default: enabled'|locale,
@@ -134,7 +121,7 @@
                                             }
                                         } %}
                                     </div>
-                                    <div class="col-md-6">
+                                    <div class="col-span-12 md:col-span-6">
                                         {% include 'cup/form.twig' with {
                                             'label': 'Usage page URLs'|locale,
                                             'message': 'Each new line must be a separate address of the page where the form is placed. Use the "*" character to specify any page address.'|locale,
@@ -149,7 +136,7 @@
                                         } %}
                                     </div>
 
-                                    <div class="col-md-6">
+                                    <div class="col-span-12 md:col-span-6">
                                         {% include 'cup/form.twig' with {
                                             'label': 'Duplicate data'|locale,
                                             'message': 'The received data will be duplicated to the specified address in JSON format'|locale,
@@ -166,7 +153,7 @@
                         </div>
                     </div>
 
-                    <div class="card-action">
+                    <div class="flex items-center justify-end gap-2 border-t px-6 py-4">
                         {% include "cup/form-save.twig" %}
                     </div>
                 </form>

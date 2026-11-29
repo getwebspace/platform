@@ -1,0 +1,58 @@
+{#
+    Permissions as a matrix: a row per section of the panel (cup:catalog:product ...), a checkbox per action (list, add, edit ...),
+    a master box per row, presets, search. Posts like a multiple select: name[] = route name.
+    name     - field name, e.g. 'access[]'
+    routes   - list of route names
+    selected - list of route names that are on
+#}
+{% set matrix = {} %}
+{% for route in routes %}
+    {% set parts = route|split(':') %}
+    {% set key = parts|slice(0, parts|length - 1)|join(':') %}
+    {% set matrix = matrix|merge({(key): (matrix[key] ?? [])|merge([{route: route, action: parts|last}])}) %}
+{% endfor %}
+{% set chosen = selected ?? [] %}
+
+<div class="grid gap-3 text-sm" x-data="{
+        q: '', count: 0,
+        boxes() { return [...this.$root.querySelectorAll('input[type=checkbox][name]')]; },
+        recount() { this.count = this.boxes().filter((b) => b.checked).length; },
+        preset(prefix) {
+            let boxes = this.boxes().filter((b) => b.value.startsWith(prefix)), on = boxes.some((b) => !b.checked);
+            boxes.forEach((b) => b.checked = on);
+            this.recount();
+        },
+        none() { this.boxes().forEach((b) => b.checked = false); this.recount(); },
+        row(el, on) { el.closest('[data-row]').querySelectorAll('input[type=checkbox][name]').forEach((b) => b.checked = on); this.recount(); },
+        rowState(el) { let all = [...el.closest('[data-row]').querySelectorAll('input[type=checkbox][name]')]; return all.length && all.every((b) => b.checked); },
+    }" x-init="recount()" @change="recount()">
+
+    <div class="flex flex-wrap items-center gap-2">
+        <div class="relative min-w-48 flex-1">
+            <span class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground">{{ icon('search', 'size-4') }}</span>
+            <input type="search" x-model="q" placeholder="{{ 'Search'|locale }}" autocomplete="off" class="h-9 w-full rounded-md border border-input bg-transparent pr-3 pl-9 text-sm shadow-xs focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none">
+        </div>
+        <button type="button" @click="preset('common')" class="inline-flex h-9 cursor-pointer items-center rounded-md border border-input px-3 text-xs font-medium hover:bg-accent">{{ 'Common'|locale }}</button>
+        <button type="button" @click="preset('cup')" class="inline-flex h-9 cursor-pointer items-center rounded-md border border-input px-3 text-xs font-medium hover:bg-accent">{{ 'Control Panel'|locale }}</button>
+        <button type="button" @click="none()" class="inline-flex h-9 cursor-pointer items-center rounded-md border border-input px-3 text-xs font-medium hover:bg-accent">{{ 'Nothing'|locale }}</button>
+        <span class="text-xs text-muted-foreground">{{ 'Selected'|locale }}: <b class="text-foreground" x-text="count"></b></span>
+    </div>
+
+    <div class="max-h-[28rem] divide-y overflow-y-auto rounded-md border">
+        {% for key, items in matrix %}
+            <div data-row class="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-3 py-2" x-show="!q || {{ (key|lower)|json_encode }}.includes(q.toLowerCase())">
+                <label class="flex w-64 max-w-full shrink-0 cursor-pointer items-center gap-2 font-medium">
+                    <input type="checkbox" class="size-4 accent-primary" :checked="rowState($el)" @change="row($el, $el.checked)">
+                    <span class="truncate" title="{{ key }}">{{ key }}</span>
+                </label>
+                <div class="flex flex-wrap gap-x-4 gap-y-1">
+                    {% for item in items %}
+                        <label class="inline-flex cursor-pointer items-center gap-1.5 text-muted-foreground">
+                            <input type="checkbox" name="{{ name }}" value="{{ item.route }}" {{ item.route in chosen ? 'checked' : '' }} class="size-3.5 accent-primary">{{ item.action }}
+                        </label>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>

@@ -1,0 +1,26 @@
+{#
+    Tabs. The active one is remembered per page; a tab holding an element with `data-error`
+    (ui/field.twig puts it on a field with an error) is counted, marked and opened first.
+    Component "tabs" in public/assets/js/cup/app.js.
+
+    {% embed 'mixin/ui/tabs.twig' with {first: 'main', items: [{id: 'main', label: 'Main'}, {id: 'seo', label: 'SEO', icon: 'search'}]} %}
+        {% block panels %}
+            <div x-cloak x-show="tab === 'main'" data-tab="main">...</div>
+            <div x-cloak x-show="tab === 'seo'" data-tab="seo">...</div>
+        {% endblock %}
+    {% endembed %}
+#}
+<div x-data="tabs({{ first|json_encode }}, {{ key|default(null)|json_encode }})" class="grid gap-4">
+    <div role="tablist" class="inline-flex h-9 w-fit max-w-full items-center gap-1 overflow-x-auto rounded-lg bg-muted p-1 text-muted-foreground">
+        {%- for item in items %}
+            <button type="button" role="tab" :aria-selected="tab === '{{ item.id }}'" @click="tab = '{{ item.id }}'"
+                class="inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 text-sm font-medium whitespace-nowrap transition-colors"
+                :class="tab === '{{ item.id }}' ? 'bg-background text-foreground shadow-sm' : 'hover:text-foreground'">
+                {%- if item.icon is defined %}{{ icon(item.icon, 'size-4') }}{% endif %}
+                {{- item.label -}}
+                <span x-cloak x-show="errors['{{ item.id }}']" x-text="errors['{{ item.id }}']" class="rounded-full bg-destructive px-1.5 text-xs text-white"></span>
+            </button>
+        {%- endfor %}
+    </div>
+    {% block panels %}{% endblock %}
+</div>

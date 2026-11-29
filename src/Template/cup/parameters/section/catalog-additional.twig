@@ -1,0 +1,76 @@
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Price type for registered user',
+    'description': 'Allows change the type of sale price for a registered user',
+    'type': 'select',
+    'name': 'catalog[price_type]',
+    'args': {
+        'option': _(constant('/App/Domain/References/Catalog::PRODUCT_PRICE_TYPE')),
+        'selected': 'price'
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Handling cart fields',
+    'description': 'Additional fields passed with the cart will be added to the end of the comment field',
+    'type': 'select',
+    'name': 'catalog[order_fields]',
+    'args': {
+        'option': _(['off', 'on']),
+        'selected': 'off'
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Customer sets the price',
+    'description': 'Cart lines with the price type "price_self" are charged the price sent by the customer (an order for 1 is possible). Keep it off unless the cart is a quotation tool',
+    'type': 'select',
+    'name': 'catalog[order_price_self]',
+    'args': {
+        'option': _(['off', 'on']),
+        'selected': 'off'
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Address lines in cart',
+    'description': 'Allows you to pass the address as a numbered array of strings',
+    'type': 'select',
+    'name': 'catalog[order_address]',
+    'args': {
+        'option': _(['off', 'on']),
+        'selected': 'no'
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Volumetric weight',
+    'description': [
+        'Divisor',
+        'W(cm) &times; H(cm) &times; L(cm) / X = Vw(kg)'
+    ]|locale|join('<br>'),
+    'type': 'number',
+    'name': 'catalog[dimensional_weight]',
+    'prefix': 'X',
+    'args': {
+        'value': '5000',
+        'list': 'dimensional_weight',
+        'autocomplete': 'off',
+    }
+} %}
+
+<datalist id="dimensional_weight">
+    <option value="4000">4000 cm3/kg</option>
+    <option value="5000">5000 cm3/kg</option>
+    <option value="6000">6000 cm3/kg</option>
+</datalist>
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Payment order status',
+    'description': 'Automatic change status after order payment via plugin',
+    'type': 'select',
+    'name': 'catalog[order_status_payed]',
+    'args': {
+        'option': {'': '---'}|merge(reference.where('type', 'order_status').pluck('title', 'uuid')),
+        'selected': ''
+    }
+} %}

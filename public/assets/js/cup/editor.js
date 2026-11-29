@@ -62,14 +62,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     };
     const lang = (path) => LANGS[(path.split('.').pop() || '').toLowerCase()] || {mode: null, label: 'Plain Text'};
     const ICONS = {
-        twig: ['fa-file-code', '#8dc149'], html: ['fa-file-code', '#e44d26'], htm: ['fa-file-code', '#e44d26'], css: ['fa-hashtag', '#42a5f5'], js: ['fa-file-code', '#f1e05a'],
-        json: ['fa-file-code', '#cbcb41'], md: ['fa-file-alt', '#519aba'], svg: ['fa-file-image', '#ffb13b'], png: ['fa-file-image', '#a074c4'], jpg: ['fa-file-image', '#a074c4'],
-        jpeg: ['fa-file-image', '#a074c4'], gif: ['fa-file-image', '#a074c4'], webp: ['fa-file-image', '#a074c4'], txt: ['fa-file-alt', '#999'], xml: ['fa-file-code', '#e37933'],
+        twig: ['file-code', '#8dc149'], html: ['file-code', '#e44d26'], htm: ['file-code', '#e44d26'], css: ['hash', '#42a5f5'], js: ['file-code', '#f1e05a'],
+        json: ['file-code', '#cbcb41'], md: ['file-text', '#519aba'], svg: ['file-image', '#ffb13b'], png: ['file-image', '#a074c4'], jpg: ['file-image', '#a074c4'],
+        jpeg: ['file-image', '#a074c4'], gif: ['file-image', '#a074c4'], webp: ['file-image', '#a074c4'], txt: ['file-text', '#999'], xml: ['file-code', '#e37933'],
     };
     const icon = (name) => {
-        let [cls, color] = ICONS[(name.split('.').pop() || '').toLowerCase()] || ['fa-file', '#999'];
+        let [cls, color] = ICONS[(name.split('.').pop() || '').toLowerCase()] || ['file', '#999'];
 
-        return `<i class="fas ${cls} ico" style="color:${color}"></i>`;
+        return cupIcon(cls, 'ico', 'color:' + color);
     };
 
     const cm = CodeMirror(el.cm, {
@@ -119,10 +119,10 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (n.type === 'dir') {
                 let open = expanded.has(path);
 
-                html += row('', 8 + depth * 12, `<span class="chev"><i class="fas fa-chevron-${open ? 'down' : 'right'}"></i></span><i class="fas fa-folder${open ? '-open' : ''} ico" style="color:#dcb67a"></i><span class="nm">${esc(n.name)}</span>`, `data-dir="${esc(path)}"`);
+                html += row('', 8 + depth * 12, `<span class="chev">${cupIcon(open ? 'chevron-down' : 'chevron-right', 'size-3.5')}</span>${cupIcon(open ? 'folder-open' : 'folder', 'ico', 'color:#dcb67a')}<span class="nm">${esc(n.name)}</span>`, `data-dir="${esc(path)}"`);
                 if (open) { walk(n.list, path + '/', depth + 1); }
             } else {
-                html += row(path === active ? 'active' : '', 8 + depth * 12 + 16, `${icon(n.name)}<span class="nm">${esc(n.name)}</span>${tabs.some((t) => t.path === path && dirty(t)) ? '<i class="fas fa-circle dot"></i>' : ''}`, `data-file="${esc(path)}"`);
+                html += row(path === active ? 'active' : '', 8 + depth * 12 + 16, `${icon(n.name)}<span class="nm">${esc(n.name)}</span>${tabs.some((t) => t.path === path && dirty(t)) ? cupIcon('circle', 'dot size-2 fill-current') : ''}`, `data-file="${esc(path)}"`);
             }
         });
 
@@ -134,7 +134,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             CFG.tree.forEach((r) => {
                 let open = expanded.has(r.name);
 
-                html += row('root', 4, `<span class="chev"><i class="fas fa-chevron-${open ? 'down' : 'right'}"></i></span><span class="nm">${esc(r.title)}</span>`, `data-dir="${esc(r.name)}"`);
+                html += row('root', 4, `<span class="chev">${cupIcon(open ? 'chevron-down' : 'chevron-right', 'size-3.5')}</span><span class="nm">${esc(r.title)}</span>`, `data-dir="${esc(r.name)}"`);
                 if (open) { walk(r.list, r.name + '/', 0); }
             });
         }
@@ -153,7 +153,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // ---- tabs ---------------------------------------------------------------------------------------------------
     const renderTabs = () => {
-        el.tabs.innerHTML = tabs.map((t) => `<div class="vsc-tab ${t.path === active ? 'active' : ''} ${dirty(t) ? 'dirty' : ''}" data-tab="${esc(t.path)}" title="${esc(t.path)}">${icon(t.path)}<span>${esc(t.path.split('/').pop())}</span><span class="x" data-close="${esc(t.path)}"><i class="fas fa-times"></i></span></div>`).join('');
+        el.tabs.innerHTML = tabs.map((t) => `<div class="vsc-tab ${t.path === active ? 'active' : ''} ${dirty(t) ? 'dirty' : ''}" data-tab="${esc(t.path)}" title="${esc(t.path)}">${icon(t.path)}<span>${esc(t.path.split('/').pop())}</span><span class="x" data-close="${esc(t.path)}">${cupIcon('x', 'size-3.5')}</span></div>`).join('');
         let a = $('.vsc-tab.active', el.tabs), cur = tab();
 
         $('[data-act="save"]', root).disabled = !(cur && cur.writable && dirty(cur));

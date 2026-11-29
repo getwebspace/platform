@@ -34,7 +34,7 @@ class MainPageAction extends AbstractAction
             'attention' => $dashboard->attention($enabled),
             'kpi' => $dashboard->kpi($enabled, $weekAgo),
             'activity' => $this->getActivity($enabled),
-            'revenue' => $enabled['catalog'] ? $dashboard->revenue() : null,
+            'revenue' => $enabled['catalog'] ? $dashboard->revenue(180) : null,
             'stats' => [
                 'pages' => Page::count(),
                 'users' => User::where('status', UserStatus::WORK)->count(),

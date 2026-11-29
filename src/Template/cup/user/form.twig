@@ -1,52 +1,34 @@
 {% extends 'cup/layout.twig' %}
 
-{% block breadcrumb %}
-    <div class="page-inner py-5">
-        <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row">
-            {% include 'cup/form-header.twig' with {
-                'item': item,
-                'create': 'Creating a user',
-                'update': 'User editing'
-            } only %}
-            {% if item %}
-                <div class="ml-md-auto py-2 py-md-0">
-                    <a href="/cup/user/{{ item.uuid }}/view" class="btn btn-secondary">
-                        {{ 'View'|locale }}
-                    </a>
-                </div>
-            {% endif %}
-        </div>
-    </div>
+{% block heading %}{% include 'cup/form-header.twig' with {'item': item, 'create': 'Creating a user', 'update': 'User editing'} only %}{% endblock %}
+{% block actions %}
+    {% import 'mixin/ui/button.twig' as ui %}
+    {% if item %}
+        {{ ui.button('View'|locale, 'secondary', 'md', 'eye', '/cup/user/' ~ item.uuid ~ '/view') }}
+    {% endif %}
 {% endblock %}
 
 {% block content %}
-    <div class="row">
-        <div class="col-md-12">
-            <div class="card">
-                <form method="post" enctype="multipart/form-data">
-                    <div class="card-header">
-                        <div class="d-flex align-items-center">
-                            <ul class="nav nav-pills nav-secondary nav-pills-no-bd ml-auto" role="tablist">
-                                <li class="nav-item">
-                                    <a class="nav-link {{ item ? '' : 'active show' }}" data-toggle="pill" href="#user" role="tab">
-                                        {{ 'Account'|locale }}
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link {{ item ? 'active show' : '' }}" data-toggle="pill" href="#contact" role="tab">
-                                        {{ 'Contact'|locale }}
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                    <div class="card-body">
-                        <div class="tab-content">
+    <form method="post" enctype="multipart/form-data" x-data="tabs({{ (item ? 'contact' : 'user')|json_encode }}, 'user-form')" class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_21rem]">
+        <div class="grid min-w-0 gap-4">
+        <div role="tablist" class="inline-flex h-9 w-fit items-center gap-1 rounded-lg bg-muted p-1 text-muted-foreground">
+            {% for tab_id, tab_label in {'user': 'Account', 'contact': 'Contact'} %}
+                <button type="button" role="tab" @click="tab = '{{ tab_id }}'" :aria-selected="tab === '{{ tab_id }}'"
+                    class="inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 text-sm font-medium whitespace-nowrap transition-colors"
+                    :class="tab === '{{ tab_id }}' ? 'bg-background text-foreground shadow-sm' : 'hover:text-foreground'">
+                    {{ tab_label|locale }}
+                    <span x-cloak x-show="errors['{{ tab_id }}']" x-text="errors['{{ tab_id }}']" class="rounded-full bg-destructive px-1.5 text-xs text-white"></span>
+                </button>
+            {% endfor %}
+        </div>
 
+        <div class="rounded-xl border bg-card text-card-foreground shadow-sm">
+            <div class="p-6">
+                <div>
                             {# Tab: Account #}
-                            <div class="tab-pane fade {{ item ? '' : 'active show' }}" id="user" role="tabpanel">
-                                <div class="row">
-                                    <div class="col-md-6">
+                            <div x-cloak x-show="tab === 'user'" data-tab="user">
+                                <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                                    <div class="col-span-12 md:col-span-6">
                                         {% include 'cup/form.twig' with {
                                             'label': 'Login'|locale,
                                             'type': 'text',
@@ -56,12 +38,12 @@
                                             }
                                         } %}
                                     </div>
-                                    <div class="col-md-6">
+                                    <div class="col-span-12 md:col-span-6">
                                         {% include 'cup/form.twig' with {
                                             'label': 'New password'|locale,
                                             'type': 'text',
                                             'name': 'password',
-                                            'postfix': item ? '<i class="far fa-question-circle" data-toggle="tooltip" data-placement="top" title="' ~ ('Leave blank if you don\'t want to change'|locale) ~ '"></i>' : null,
+                                            'help': item ? 'Leave blank if you don\'t want to change'|locale : null,
                                             'args': {
                                                 'required': user ? false : true,
                                             }
@@ -71,58 +53,19 @@
 
                                 <hr>
 
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        {% include 'cup/form.twig' with {
-                                            'label': 'Group'|locale,
-                                            'type': 'select',
-                                            'name': 'group_uuid',
-                                            'args': {
-                                                'option': _({'': 'WITHOUT_GROUP'}|merge(groups.pluck('title', 'uuid').all())),
-                                                'selected': item.group_uuid ?? parameter('user_group', null)
-                                            }
-                                        } %}
-                                    </div>
-                                    <div class="col-md-6">
-                                        {% if item.uuid %}
-                                            {% include 'cup/form.twig' with {
-                                                'label': 'Status'|locale,
-                                                'type': 'select',
-                                                'name': 'status',
-                                                'args': {
-                                                    'option': _(constant('/App/Domain/Casts/User/Status::LIST')),
-                                                    'selected': item.status
-                                                }
-                                            } %}
-                                        {% endif %}
-                                    </div>
-                                </div>
-
-                                <hr>
-
-                                <div class="row">
-                                    <div class="col-md-6">
+                                <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                                    <div class="col-span-12 md:col-span-6">
                                         {% include 'cup/form.twig' with {
                                             'label': 'External ID'|locale,
                                             'type': 'text',
                                             'name': 'external_id',
-                                            'postfix': '<i class="far fa-question-circle" data-toggle="tooltip" data-placement="top" title="' ~ ('System field. If you don\'t know what this field is for, it\'s best not to touch it.'|locale) ~ '"></i>',
+                                            'help': ('System field. If you don\'t know what this field is for, it\'s best not to touch it.'|locale),
                                             'args': {
                                                 'value': item.external_id,
                                             }
                                         } %}
                                     </div>
-                                    <div class="col-md-6">
-                                        {% include 'cup/form.twig' with {
-                                            'label': 'Site language (code)'|locale,
-                                            'message': 'For example: <code>en-US</code>'|locale,
-                                            'type': 'text',
-                                            'name': 'language',
-                                            'args': {
-                                                'placeholder': _language,
-                                                'value': item.language ? item.language : '',
-                                            }
-                                        } %}
+                                    <div class="col-span-12 md:col-span-6">
                                     </div>
                                 </div>
 
@@ -130,9 +73,9 @@
                             </div>
 
                             {# Tab: Contact #}
-                            <div class="tab-pane fade {{ item ? 'active show' : '' }}" id="contact" role="tabpanel">
-                                <div class="row">
-                                    <div class="col-12 col-md-6">
+                            <div x-cloak x-show="tab === 'contact'" data-tab="contact">
+                                <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                                    <div class="col-span-12 md:col-span-6">
                                         {% include 'cup/form.twig' with {
                                             'label': 'Firstname'|locale,
                                             'type': 'text',
@@ -161,7 +104,7 @@
                                         } %}
                                     </div>
 
-                                    <div class="col-12 col-md-6">
+                                    <div class="col-span-12 md:col-span-6">
                                         {% include 'cup/form.twig' with {
                                             'label': 'Gender'|locale,
                                             'type': 'text',
@@ -203,8 +146,8 @@
 
                                 <hr>
 
-                                <div class="row">
-                                    <div class="col-12 col-md-6">
+                                <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                                    <div class="col-span-12 md:col-span-6">
                                         {% include 'cup/form.twig' with {
                                             'label': 'Telephone'|locale,
                                             'type': 'tel',
@@ -234,7 +177,7 @@
                                         } %}
                                     </div>
 
-                                    <div class="col-12 col-md-6">
+                                    <div class="col-span-12 md:col-span-6">
                                         {% include 'cup/form.twig' with {
                                             'label': 'Country'|locale,
                                             'type': 'text',
@@ -274,14 +217,14 @@
                                     </div>
                                 </div>
 
-                                <a href="#user-additional" data-toggle="collapse" class="d-block mb-3 text-muted">
-                                    <i class="fas fa-fw fa-chevron-down"></i> {{ 'Additionally'|locale }}
-                                </a>
-                                <div id="user-additional" class="collapse {{ (item.company.title or item.company.position or item.legal.code or item.legal.number or item.website or item.source) ? 'show' : '' }}">
-                                    <hr>
+                                <div x-data="{ open: {{ (item.company.title or item.company.position or item.legal.code or item.legal.number or item.website or item.source) ? 'true' : 'false' }} }" x-init="open = open || !!$el.querySelector('[data-error]')">
+                                <button type="button" @click="open = !open" :aria-expanded="open" class="mb-4 inline-flex cursor-pointer items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+                                    <span :class="open && 'rotate-180'" class="transition-transform">{{ icon('chevron-down', 'size-4') }}</span>{{ 'Additionally'|locale }}
+                                </button>
+                                <div id="user-additional" x-cloak x-show="open" class="border-t pt-4">
 
-                                <div class="row">
-                                    <div class="col-12 col-md-6">
+                                <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                                    <div class="col-span-12 md:col-span-6">
                                         {% include 'cup/form.twig' with {
                                             'label': 'Company'|locale,
                                             'type': 'text',
@@ -301,10 +244,10 @@
                                         } %}
                                     </div>
 
-                                    <div class="col-12 col-md-6">
+                                    <div class="col-span-12 md:col-span-6">
                                         {% include 'cup/form.twig' with {
                                             'label': 'Registration No'|locale,
-                                            'postfix': '<i class="far fa-question-circle" data-toggle="tooltip" data-placement="top" title="' ~ ('ID'|locale) ~ '"></i>',
+                                            'help': ('ID'|locale),
                                             'type': 'text',
                                             'name': 'legal[code]',
                                             'args': {
@@ -314,7 +257,7 @@
 
                                         {% include 'cup/form.twig' with {
                                             'label': 'Tax ID'|locale,
-                                            'postfix': '<i class="far fa-question-circle" data-toggle="tooltip" data-placement="top" title="' ~ ('VAT ID'|locale) ~ '"></i>',
+                                            'help': ('VAT ID'|locale),
                                             'type': 'text',
                                             'name': 'legal[number]',
                                             'args': {
@@ -326,8 +269,8 @@
 
                                 <hr>
 
-                                <div class="row">
-                                    <div class="col-md-6">
+                                <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                                    <div class="col-span-12 md:col-span-6">
                                         {% include 'cup/form.twig' with {
                                             'label': 'Web-site'|locale,
                                             'type': 'text',
@@ -337,7 +280,7 @@
                                             }
                                         } %}
                                     </div>
-                                    <div class="col-md-6">
+                                    <div class="col-span-12 md:col-span-6">
                                         {% include 'cup/form.twig' with {
                                             'label': 'Contact source'|locale,
                                             'type': 'textarea',
@@ -351,15 +294,52 @@
                                 </div>
 
                                 </div>
+                                </div>
                             </div>
-                        </div>
-                    </div>
-
-                    <div class="card-action">
-                        {% include "cup/form-save.twig" %}
-                    </div>
-                </form>
+                </div>
             </div>
         </div>
-    </div>
+        </div>
+
+        <aside class="grid gap-6 xl:sticky xl:top-20">
+            <section class="rounded-xl border bg-card p-4 text-card-foreground shadow-sm">
+                {% include "cup/form-save.twig" %}
+            </section>
+            <section class="rounded-xl border bg-card text-card-foreground shadow-sm">
+                <header class="border-b px-4 py-3 text-sm font-semibold">{{ 'Account'|locale }}</header>
+                <div class="grid gap-4 p-4">
+                    {% include 'cup/form.twig' with {
+                                                'label': 'Group'|locale,
+                                                'type': 'select',
+                                                'name': 'group_uuid',
+                                                'args': {
+                                                    'option': _({'': 'WITHOUT_GROUP'}|merge(groups.pluck('title', 'uuid').all())),
+                                                    'selected': item.group_uuid ?? parameter('user_group', null)
+                                                }
+                                            } %}
+
+                    {% include 'cup/form.twig' with {
+                                                    'label': 'Status'|locale,
+                                                    'type': 'select',
+                                                    'name': 'status',
+                                                    'args': {
+                                                        'option': _(constant('/App/Domain/Casts/User/Status::LIST')),
+                                                        'selected': item.status
+                                                    }
+                                                } %}
+
+                    {% include 'cup/form.twig' with {
+                                                'label': 'Site language (code)'|locale,
+                                                'message': 'For example: <code>en-US</code>'|locale,
+                                                'type': 'text',
+                                                'name': 'language',
+                                                'args': {
+                                                    'placeholder': _language,
+                                                    'value': item.language ? item.language : '',
+                                                }
+                                            } %}
+                </div>
+            </section>
+        </aside>
+    </form>
 {% endblock %}

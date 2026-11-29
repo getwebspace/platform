@@ -1,7 +1,8 @@
-<div class="card-body">
-    <h5 class="text-center">{{ 'License agreement'|locale }}</h5>
+{% import 'mixin/ui/button.twig' as ui %}
+<div class="p-6">
+    <h2 class="text-center font-medium">{{ 'License agreement'|locale }}</h2>
 
-    <div class="my-3">
+    <div class="mt-4 max-h-80 overflow-y-auto rounded-md border bg-muted/30 p-4 text-xs leading-relaxed text-muted-foreground">
         The MIT License<br>
         <br>
         Copyright (c) 2011-{{ 'now'|df('Y') }} Aleksey Ilyin (getwebspace.org)<br>
@@ -26,6 +27,6 @@
     </div>
 </div>
 
-<div class="card-footer d-flex justify-content-center">
-    <a href="/cup/system/2" class="btn btn-primary mx-1 w-100">{{ 'Next'|locale }}</a>
+<div class="flex border-t px-6 py-4">
+    {{ ui.button('Next'|locale, 'default', 'md', null, '/cup/system/2', class='w-full') }}
 </div>

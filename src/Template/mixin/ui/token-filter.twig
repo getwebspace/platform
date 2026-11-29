@@ -1,0 +1,62 @@
+{#
+    The tokenized search field: chips "Criterion: value", free text, a dropdown with criteria and values.
+    Needs an Alpine scope made of window.cupTokenFilter() (see components/token-filter.js): serverFilter or dataTable.
+    server: true  - the chips and the text are sent with the form (hidden inputs), the text input carries `textName`
+#}
+<div class="relative min-w-0 flex-1" @click.outside="open = false; pending = null; stage = 'field'">
+    <div class="flex min-h-9 cursor-text flex-wrap items-center gap-1.5 rounded-md border border-input bg-transparent px-2.5 py-1 shadow-xs focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30" @click="$refs.input.focus()">
+        <span class="text-muted-foreground">{{ icon('search', 'size-4') }}</span>
+
+        <template x-for="token in tokens" :key="token.name">
+            <span class="inline-flex items-center gap-1 rounded-md bg-secondary py-0.5 pr-1 pl-2 text-xs text-secondary-foreground">
+                <span class="text-muted-foreground" x-text="chipLabel(token) + ':'"></span>
+                <b class="font-medium" x-text="chipValue(token)"></b>
+                <button type="button" class="inline-flex size-4 cursor-pointer items-center justify-center rounded-sm hover:bg-foreground/10" @click.stop="remove(token)" :aria-label="labels.clear">{{ icon('x', 'size-3') }}</button>
+            </span>
+        </template>
+
+        <span x-cloak x-show="pending" class="inline-flex items-center rounded-md border border-dashed px-2 py-0.5 text-xs text-muted-foreground" x-text="pending && pending.label + ':'"></span>
+
+        <input x-ref="input" type="text" x-model="text" autocomplete="off" {% if server|default(false) %}:name="text ? textName : null"{% endif %}
+            :placeholder="tokens.length || pending ? '' : '{{ placeholder|default('Search'|locale)|e('js') }}'"
+            @focus="open = true" @input="input()" @keydown.arrow-down.prevent="open = true; move(1)" @keydown.arrow-up.prevent="move(-1)"
+            @keydown.enter.prevent="enter()" @keydown.backspace="back()" @keydown.escape="open = false; pending = null; stage = 'field'"
+            class="h-6 min-w-24 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground">
+
+        <button type="button" x-cloak x-show="tokens.length || text" class="inline-flex size-6 cursor-pointer items-center justify-center rounded-sm text-muted-foreground hover:bg-accent" @click.stop="clear()" :aria-label="labels.clear">{{ icon('x', 'size-3.5') }}</button>
+        <button type="button" class="inline-flex size-6 cursor-pointer items-center justify-center rounded-sm text-muted-foreground hover:bg-accent" :class="views.length && 'text-primary'" @click.stop="viewsOpen = !viewsOpen" aria-label="{{ 'Saved filters'|locale }}" title="{{ 'Saved filters'|locale }}">{{ icon('bookmark', 'size-3.5') }}</button>
+    </div>
+
+    <div x-cloak x-show="viewsOpen" @click.outside="viewsOpen = false" class="absolute top-full right-0 z-50 mt-1 w-64 rounded-md border bg-popover p-1 text-popover-foreground shadow-md">
+        <template x-for="view in views" :key="view.name">
+            <div class="flex items-center gap-1 rounded-sm hover:bg-accent">
+                <button type="button" class="min-w-0 flex-1 cursor-pointer truncate px-2 py-1.5 text-left text-sm" @click="applyView(view)" x-text="view.name"></button>
+                <button type="button" class="inline-flex size-6 cursor-pointer items-center justify-center rounded-sm text-muted-foreground hover:text-destructive" @click="dropView(view)" aria-label="{{ 'Delete'|locale }}">{{ icon('x', 'size-3') }}</button>
+            </div>
+        </template>
+        <p x-show="!views.length" class="px-2 py-2 text-xs text-muted-foreground">{{ 'No saved filters'|locale }}</p>
+        <button type="button" class="mt-1 flex w-full cursor-pointer items-center gap-2 border-t px-2 py-1.5 text-sm hover:bg-accent disabled:opacity-40" :disabled="!tokens.length && !text.trim()" @click="saveView(); viewsOpen = false">{{ icon('bookmark-plus', 'size-4') }}{{ 'Save current filter'|locale }}</button>
+    </div>
+
+    {% if server|default(false) %}
+        <template x-for="token in tokens" :key="'h' + token.name"><input type="hidden" :name="token.name" :value="token.value"></template>
+    {% endif %}
+
+    <div x-cloak x-show="open && (items().length || (stage === 'value' && pending && pending.type === 'date'))" x-transition.opacity.duration.100ms
+        class="absolute top-full left-0 z-50 mt-1 w-full min-w-64 overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md">
+        <div class="px-2 py-1 text-xs text-muted-foreground" x-text="stage === 'value' && pending ? pending.label : labels.filterBy"></div>
+
+        <template x-if="stage === 'value' && pending && pending.type === 'date'">
+            <div class="flex gap-2 p-1"><input type="date" x-ref="date" @change="add(pending, $event.target.value)" class="h-8 flex-1 rounded-md border border-input bg-transparent px-2 text-sm"></div>
+        </template>
+
+        <ul class="max-h-64 overflow-y-auto">
+            <template x-for="(item, i) in items()" :key="i + item.kind + (item.value ?? '') + item.label">
+                <li><button type="button" class="flex w-full cursor-pointer items-center justify-between gap-3 rounded-sm px-2 py-1.5 text-left text-sm" :class="i === index ? 'bg-accent text-accent-foreground' : ''" @mousemove="index = i" @click="choose(item)">
+                    <span class="truncate" x-text="item.label"></span>
+                    <span class="shrink-0 text-xs text-muted-foreground" x-text="item.kind === 'field' ? '›' : (item.sub || '')"></span>
+                </button></li>
+            </template>
+        </ul>
+    </div>
+</div>

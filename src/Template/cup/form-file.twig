@@ -1,61 +1,35 @@
 {#
+    Attached documents of an entity: a file input and the list of the files already there.
     multiple - few files (default: true)
 #}
-{% if multiple is null %}
-    {% set multiple = true %}
-{% endif %}
+{% set multiple = multiple ?? true %}
 
 {% block fileimage %}
     {% if parameter('file_is_enabled', 'yes') == 'yes' %}
-        <div data-filedocument class="row">
-            <div class="col-md-12">
-                {% include 'cup/form.twig' with {
-                    'label': multiple ? 'Files'|locale : 'File'|locale,
-                    'type': 'file',
-                    'name': 'files[]',
-                    'postfix': multiple ? '<i class="far fa-question-circle" data-toggle="tooltip" data-placement="top" title="' ~ ('Multiple files can be selected here')|locale ~ '"></i>' : '',
-                    'args': {
-                        'class': ['d-block', 'btn', 'btn-sm', 'bg-grey2'],
-                        'multiple': multiple,
-                        'accept': 'application/*, text/*'
-                    }
-                } %}
+        <div data-filedocument class="grid gap-3">
+            {% include 'cup/form.twig' with {
+                'label': multiple ? 'Files'|locale : 'File'|locale,
+                'type': 'file',
+                'name': 'files[]',
+                'message': multiple ? 'Multiple files can be selected here'|locale : '',
+                'args': {'multiple': multiple, 'accept': 'application/*, text/*'}
+            } %}
 
-                {% if entity.documents %}
-                    <div class="row font-weight-bold">
-                        <div class="col-6">{{ 'File name'|locale }}</div>
-                        <div class="col-4 text-right">{{ 'Size'|locale }}</div>
-                        <div class="col-2 text-right"></div>
-                    </div>
-
+            {% if entity.documents %}
+                <ul class="divide-y rounded-md border text-sm">
                     {% for file in entity.documents %}
-                        <div class="row py-2">
-                            <div class="col-6"><a href="{{ file.public_path() }}">{{ file.filename() }}</a></div>
-                            <div class="col-4 text-right">{{ file.size() }}</div>
-                            <div class="col-2 text-right">
-                                {% include 'cup/form.twig' with {
-                                    'label': '<i class="fa fa-trash"></i>',
-                                    'type': 'checkbox',
-                                    'name': 'files[' ~ file.uuid ~ '][delete]',
-                                    'args': {
-                                        'value': 1
-                                    }
-                                } %}
-
-                                <div class="d-none">
-                                    {% include 'cup/form.twig' with {
-                                        'type': 'hidden',
-                                        'name': 'files[' ~ file.uuid ~ '][order]',
-                                        'args': {
-                                            'value': file.order(),
-                                        }
-                                    } %}
-                                </div>
-                            </div>
-                        </div>
+                        <li class="flex items-center gap-3 px-3 py-2">
+                            {{ icon('file-text', 'size-4 text-muted-foreground') }}
+                            <a href="{{ file.public_path() }}" class="min-w-0 flex-1 truncate hover:underline">{{ file.filename() }}</a>
+                            <span class="text-xs text-muted-foreground">{{ file.size() }}</span>
+                            <label class="inline-flex cursor-pointer items-center gap-1.5 text-xs text-muted-foreground hover:text-destructive" title="{{ 'Delete'|locale }}">
+                                <input type="checkbox" name="files[{{ file.uuid }}][delete]" value="1" class="size-4 accent-destructive">{{ icon('trash-2', 'size-4') }}
+                            </label>
+                            <input type="hidden" name="files[{{ file.uuid }}][order]" value="{{ file.order() }}">
+                        </li>
                     {% endfor %}
-                {% endif %}
-            </div>
+                </ul>
+            {% endif %}
         </div>
     {% endif %}
 {% endblock %}

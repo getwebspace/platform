@@ -1,0 +1,80 @@
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Action',
+    'description': 'Required data action on import',
+    'type': 'select',
+    'name': 'catalog[import_action]',
+    'args': {
+        'selected': 'update',
+        'option': {
+            'insert': 'Insert and update'|locale,
+            'update': 'Update only'|locale,
+        },
+    },
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Indentation in lines',
+    'description': 'Number of lines to indent from top',
+    'type': 'number',
+    'name': 'catalog[import_export_offset_rows]',
+    'args': {
+        'min': 0,
+        'value': 0,
+        'placeholder': 0,
+    },
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Indentation in columns',
+    'description': 'Number of columns to indent from the left',
+    'type': 'number',
+    'name': 'catalog[import_export_offset_cols]',
+    'args': {
+        'min': 0,
+        'value': 0,
+        'placeholder': 0,
+    },
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Key field',
+    'description': ('Field will be used to search for a product'|locale) ~ '<br>' ~
+                   ('<b>Important</b>: field value must be unique!'|locale),
+    'type': 'select',
+    'name': 'catalog[import_key]',
+    'args': {
+        'option': {
+            'uuid': 'uuid',
+            'external_id': 'external_id',
+            'title': 'title',
+            'address': 'address',
+            'vendorcode': 'vendorcode',
+            'barcode': 'barcode',
+        },
+    },
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': '<b>Import</b> column order',
+    'description': ('Possible columns:'|locale) ~ ' <i>' ~ constant('/App/Domain/References/Catalog::IMPORT_FIELDS')|merge(attributes.sortBy('title').pluck('address'))|join(', ') ~ '</i><br>' ~
+                   ('Skip column:'|locale) ~ ' <i>empty</i>',
+    'message': 'Alias each column on a new line',
+    'type': 'textarea',
+    'name': 'catalog[import_columns]',
+    'args': {
+        'style': 'height: 200px!important;',
+        'value': constant('/App/Domain/References/Catalog::IMPORT_EXPORT_FIELDS_DEFAULT')|join("\n"),
+    },
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': '<b>Export</b> column order',
+    'description': ('Possible columns:'|locale) ~ ' <i>' ~ constant('/App/Domain/References/Catalog::EXPORT_FIELDS')|merge(attributes.sortBy('title').pluck('address'))|join(', ') ~ '</i><br>',
+    'message': 'Alias each column on a new line',
+    'type': 'textarea',
+    'name': 'catalog[export_columns]',
+    'args': {
+        'style': 'height: 200px!important;',
+        'value': constant('/App/Domain/References/Catalog::IMPORT_EXPORT_FIELDS_DEFAULT')|join("\n"),
+    },
+} %}

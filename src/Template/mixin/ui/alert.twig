@@ -1,0 +1,19 @@
+{#
+    {% embed 'mixin/ui/alert.twig' with {variant: 'destructive', title: 'Errors found'} %}{% block body %}details{% endblock %}{% endembed %}
+    variant: default | destructive | success | warning;  `icon` overrides the default icon of the variant
+#}
+{% set variant = variant|default('default') %}
+{% set variants = {
+    'default': 'bg-card text-card-foreground',
+    'destructive': 'border-destructive/50 bg-destructive/5 text-destructive',
+    'success': 'border-success/50 bg-success/5 text-success',
+    'warning': 'border-warning/50 bg-warning/10 text-foreground',
+} %}
+{% set icons = {'default': 'info', 'destructive': 'circle-alert', 'success': 'circle-check', 'warning': 'triangle-alert'} %}
+<div role="alert" class="flex gap-3 rounded-lg border px-4 py-3 text-sm {{ variants[variant] }}">
+    {{ icon(icon|default(icons[variant]), 'mt-0.5 size-4') }}
+    <div class="min-w-0">
+        {%- if title|default %}<div class="font-medium">{{ title }}</div>{% endif -%}
+        <div class="{{ title|default ? 'mt-1 opacity-90' : '' }}">{% block body %}{% endblock %}</div>
+    </div>
+</div>

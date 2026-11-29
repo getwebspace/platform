@@ -1,0 +1,10 @@
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Enable Pages',
+    'description': 'Ability to add pages',
+    'type': 'select',
+    'name': 'page[is_enabled]',
+    'args': {
+        'option': _(['yes', 'no']),
+        'selected': 'yes'
+    }
+} %}

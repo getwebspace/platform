@@ -99,6 +99,7 @@ class TwigExtension extends AbstractExtension
     public function getFunctions()
     {
         return [
+            new TwigFunction('icon', [$this, 'icon'], ['is_safe' => ['html']]),
             new TwigFunction('current_url', [$this, 'currentUrl']),
             new TwigFunction('parse_url', [$this, 'parseUrl']),
             new TwigFunction('htmlcompress', [$this, 'compress'], ['is_safe' => ['html'], 'needs_environment' => true]),
@@ -371,6 +372,32 @@ class TwigExtension extends AbstractExtension
         }
 
         return '/' . implode('/', $path);
+    }
+
+    /**
+     * Inline SVG icon from src/Template/icon (Lucide, ISC licence). It takes its colour from the
+     * text, its size from the class. An unknown name renders nothing.
+     */
+    public function icon(string $name, string $class = 'size-4'): string
+    {
+        static $cache = [];
+
+        if (!preg_match('/^[a-z0-9-]+$/', $name)) {
+            return '';
+        }
+
+        $cache[$name] ??= (string) @file_get_contents(SRC_DIR . '/Template/icon/' . $name . '.svg');
+
+        if ($cache[$name] === '') {
+            return '';
+        }
+
+        return (string) preg_replace(
+            '/<svg\b[^>]*>/s',
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 ' . htmlspecialchars($class) . '" aria-hidden="true">',
+            preg_replace('/^<!--.*?-->\s*/s', '', $cache[$name]),
+            1
+        );
     }
 
     public function current_page_number(): int

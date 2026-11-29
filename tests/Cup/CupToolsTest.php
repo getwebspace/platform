@@ -263,8 +263,8 @@ class CupToolsTest extends CupTestCase
 
         $this->assertRenders($response);
         $this->assertLessThan(strpos($body, 'app-2001-01-01.log'), strpos($body, 'app-2001-01-02.log'), 'the newer file is first');
-        $this->assertStringContainsString('badge-danger ml-1">2<', $body, 'two errors (error and critical)');
-        $this->assertStringContainsString('badge-warning ml-1">1<', $body);
+        $this->assertMatchesRegularExpression('/data-severity="error"[^>]*>2</', $body, 'two errors (error and critical)');
+        $this->assertMatchesRegularExpression('/data-severity="warning"[^>]*>1</', $body);
         $this->assertStringContainsString('log-line--error', $body);
         $this->assertStringContainsString('log-line--warning', $body);
         $this->assertStringContainsString('log-line--plain', $body, 'a line that is no record is still shown');
