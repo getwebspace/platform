@@ -1,0 +1,42 @@
+{#
+    A table of a list that is paged, searched and sorted on the server: the list holds thousands of rows,
+    so a page of it is read and the rest waits. The filters, the search, the sort and the pages replace
+    the table without a reload (components/live-list.js); with no script they are plain links and a form.
+
+    {% embed 'mixin/listing.twig' with {pager: pager, bulk: true} %}
+        {% block tbutton %}{% include 'cup/filterbar.twig' with {live: true, fields: [...]} only %}{% endblock %}
+        {% block thead %}{% import 'mixin/ui/list.twig' as l %}{{ l.th('Title'|locale, 'title', pager) }}<th></th>{% endblock %}
+        {% block tbody %}{% for item in list %}<tr>...</tr>{% endfor %}{% endblock %}
+    {% endembed %}
+
+    pager: see PaginatesLists::listPager(), bulk: a column of checkboxes for the rows with a delete form
+    rows: a row with a link ending in /edit opens it on click, like in mixin/datatable.twig
+#}
+{% import 'mixin/ui/list.twig' as list %}
+<div class="rounded-xl border bg-card text-card-foreground shadow-sm {{ class|default('') }}" data-table data-live
+    x-data="liveList({{ {bulk: bulk|default(false), labels: {selected: 'Selected'|locale, delete: 'Delete selected'|locale, all: 'Select all'|locale}}|json_encode }})">
+
+    <div class="flex flex-wrap items-center gap-2 border-b p-3">
+        <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2 empty:hidden">{% block tbutton '' %}</div>
+
+        <div x-cloak x-show="selected.length" class="flex items-center gap-2 text-sm">
+            <span class="whitespace-nowrap text-muted-foreground"><span x-text="labels.selected"></span>: <b class="text-foreground" x-text="selected.length"></b></span>
+            <button type="button" class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md bg-destructive px-3 text-xs font-medium text-white hover:bg-destructive/90 disabled:opacity-50" :disabled="busy" @click="deleteSelected()">
+                {{ icon('trash-2', 'size-3.5') }}<span x-text="labels.delete"></span>
+            </button>
+        </div>
+    </div>
+
+    <div data-swap class="transition-opacity" :class="busy && 'opacity-50'">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead><tr>{% block thead '' %}</tr></thead>
+                <tbody>{% block tbody '' %}</tbody>
+            </table>
+            {% if pager.total == 0 %}
+                <div class="flex flex-col items-center gap-2 px-4 py-12 text-sm text-muted-foreground">{{ icon('inbox', 'size-8 opacity-40') }}<span>{{ 'No data'|locale }}</span></div>
+            {% endif %}
+        </div>
+        {{ list.pager(pager) }}
+    </div>
+</div>

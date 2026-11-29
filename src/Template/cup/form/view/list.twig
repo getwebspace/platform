@@ -1,6 +1,6 @@
 {% extends 'cup/layout.twig' %}
 
-{% block heading %}{{ 'List of applications received'|locale }} ({{ list.count() }}){% endblock %}
+{% block heading %}{{ 'List of applications received'|locale }} ({{ pager.total }}){% endblock %}
 
 {% block actions %}
     {% import 'mixin/ui/button.twig' as ui %}
@@ -12,9 +12,10 @@
 {% endblock %}
 
 {% block content %}
-    {% embed 'mixin/datatable.twig' %}
+    {% embed 'mixin/listing.twig' %}
         {% block thead %}
-            <th data-sort="date">{{ 'Date received'|locale }}</th>
+            {% import 'mixin/ui/list.twig' as l %}
+            {{ l.th('Date received'|locale, 'date', pager) }}
             <th></th>
         {% endblock %}
 

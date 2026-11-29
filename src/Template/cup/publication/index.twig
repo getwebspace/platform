@@ -1,6 +1,6 @@
 {% extends 'cup/layout.twig' %}
 
-{% block heading %}{{ 'List of publications'|locale }} ({{ publications.count() }}){% endblock %}
+{% block heading %}{{ 'List of publications'|locale }} ({{ pager.total }}){% endblock %}
 
 {% block actions %}
     {% import 'mixin/ui/button.twig' as ui %}
@@ -8,11 +8,22 @@
 {% endblock %}
 
 {% block content %}
-    {% embed 'mixin/datatable.twig' with {'filters': [{'name': 'category', 'label': 'Category'|locale}]} %}
+    {% embed 'mixin/listing.twig' %}
+        {% block tbutton %}
+            {% include 'cup/filterbar.twig' with {
+                'live': true,
+                'fields': [
+                    {'type': 'search', 'name': 'q', 'value': pager.q, 'label': 'Search'|locale},
+                    {'type': 'select', 'name': 'category', 'label': 'Category'|locale, 'value': category, 'options': {'': 'Category'|locale}|merge(categories.sortBy('title').pluck('title', 'uuid').all())}
+                ],
+            } only %}
+        {% endblock %}
+
         {% block thead %}
-            <th data-sort="text">{{ 'Title'|locale }}</th>
-            <th data-sort="text">{{ 'Author'|locale }}</th>
-            <th data-sort="date">{{ 'Date of publication'|locale }}</th>
+            {% import 'mixin/ui/list.twig' as l %}
+            {{ l.th('Title'|locale, 'title', pager) }}
+            <th>{{ 'Author'|locale }}</th>
+            {{ l.th('Date of publication'|locale, 'date', pager) }}
             <th></th>
         {% endblock %}
 
@@ -20,7 +31,7 @@
             {% import 'mixin/ui/row.twig' as row %}
             {% import 'mixin/ui/badge.twig' as badge %}
             {% for item in publications %}
-                <tr data-f-category="{{ item.category.title }}">
+                <tr>
                     <td class="font-medium">
                         {{ item.title|u.truncate(50, '...') }}
                         <span class="ml-2 hidden md:inline">{{ badge.badge(item.category.title|u.truncate(20, '...'), 'secondary') }}</span>

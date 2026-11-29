@@ -1,6 +1,6 @@
 {% extends 'cup/layout.twig' %}
 
-{% block heading %}{{ 'List of files'|locale }} ({{ list.count() }}){% endblock %}
+{% block heading %}{{ 'List of files'|locale }} ({{ pager.total }}){% endblock %}
 
 {% block content %}
     <div class="grid grid-cols-[minmax(0,1fr)] gap-6">
@@ -24,18 +24,28 @@
             </div>
         {% endif %}
 
-        {% embed 'mixin/datatable.twig' with {'filters': [{'name': 'type', 'label': 'Type'|locale}]} %}
+        {% embed 'mixin/listing.twig' %}
+            {% block tbutton %}
+                {% include 'cup/filterbar.twig' with {
+                    'live': true,
+                    'fields': [
+                        {'type': 'search', 'name': 'q', 'value': pager.q, 'label': 'Search'|locale}
+                    ],
+                } only %}
+            {% endblock %}
+
             {% block thead %}
-                <th data-sort="text">{{ 'File name'|locale }}</th>
+                {% import 'mixin/ui/list.twig' as l %}
+                {{ l.th('File name'|locale, 'name', pager) }}
                 <th>{{ 'Size'|locale }}</th>
-                <th data-sort="date">{{ 'Creation date'|locale }}</th>
+                {{ l.th('Creation date'|locale, 'date', pager) }}
                 <th></th>
             {% endblock %}
 
             {% block tbody %}
                 {% import 'mixin/ui/row.twig' as row %}
                 {% for item in list %}
-                    <tr data-f-type="{{ item.filename()|split('.')|last|upper }}">
+                    <tr>
                         <td class="font-medium">
                             <a href="{{ item.public_path() }}" target="_blank" class="inline-flex items-center gap-1.5 hover:underline">
                                 {{ item.filename()|u.truncate(60, '...') }}{{ icon('external-link', 'size-3.5 text-muted-foreground') }}

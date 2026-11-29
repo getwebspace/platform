@@ -161,3 +161,13 @@ The Russian and Ukrainian packs got `Locale/cup.ui.php` (183 keys) in the local 
 
 ## Rough schedule
 Phase 0: 1 d, 1: 3 d, 2: 4 d, 3: 6-8 d, 4: 2-3 d, 5: 1 d, 6: 1 d → about 3 weeks of focused work.
+
+## Big lists (2026-11-29)
+
+A list of thousands of rows (3641 products) rendered whole and paged in the browser took ages to open. The lists that can be big
+are now paged, searched and sorted on the server: `PaginatesLists` (`listWindow()` / `listPager()`), `mixin/listing.twig`,
+`mixin/ui/list.twig`, `components/live-list.js`. `?page=&q=&sort=&dir=` plus the filters of `cup/filterbar.twig`; the table is
+replaced in place while typing (350 ms), the address follows, with no script the pager and the headers are plain links.
+Converted: products, orders, users, publications, pages, files, guestbook, subscribers, form submissions, reviews.
+The rest (references, categories, attributes, API keys, groups, forms) stay on `mixin/datatable.twig` (all rows in the page, client-side).
+`AbstractService::buildQuery()` fills `$data['total']` (a `\stdClass`) with the number of rows before limit/offset.

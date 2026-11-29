@@ -2,9 +2,11 @@
    data: [{date, sum, average_check, order_count}], names: {revenue, check, orders}. Chart.js 4 (core/chart.min.js). */
 document.addEventListener('alpine:init', () => {
     Alpine.data('revenueChart', (data, names) => ({
-        chart: null,
-
+        // not in the component's state: Alpine would wrap the chart in a reactive proxy, and Chart.js
+        // then fails to destroy it (the canvas stays "in use" and the chart never comes back)
         init() {
+            let chart = null;
+
             if (!window.Chart || !data.length) {
                 return;
             }
@@ -32,7 +34,10 @@ document.addEventListener('alpine:init', () => {
             };
             const dark = () => document.documentElement.classList.contains('dark');
             const build = () => {
-                this.chart && this.chart.destroy();
+                chart && chart.destroy();
+                // a chart of an earlier build that was not cleaned up
+                let old = Chart.getChart(this.$refs.canvas);
+                old && old.destroy();
 
                 const primary = css('--primary', dark() ? [59, 130, 246] : [37, 99, 235]),
                     warning = css('--warning', [245, 158, 11]),
@@ -41,7 +46,7 @@ document.addEventListener('alpine:init', () => {
                     bars = css('--primary', dark() ? [59, 130, 246] : [37, 99, 235], 0.25);
                 const axis = {ticks: {color: muted}, grid: {color: grid}, border: {display: false}};
 
-                this.chart = new Chart(this.$refs.canvas, {
+                chart = new Chart(this.$refs.canvas, {
                     type: 'line',
                     data: {
                         labels: data.map((i) => i.date),
@@ -56,14 +61,14 @@ document.addEventListener('alpine:init', () => {
                         maintainAspectRatio: false,
                         interaction: {intersect: false, mode: 'index'},
                         plugins: {legend: {position: 'bottom', labels: {usePointStyle: true, color: muted, boxWidth: 8}}},
-                        scales: {x: {...axis, grid: {display: false}}, y: {...axis, position: 'left', beginAtZero: true}, y2: {...axis, position: 'right', beginAtZero: true, grid: {display: false}, ticks: {color: muted, precision: 0}}},
+                        scales: {x: {...axis, grid: {display: false}}, y: {...axis, position: 'left', beginAtZero: true, suggestedMax: 1}, y2: {...axis, position: 'right', beginAtZero: true, suggestedMax: 1, grid: {display: false}, ticks: {color: muted, precision: 0}}},
                     },
                 });
             };
 
             build();
             // the period switch of the dashboard (components/dashboard.js) hands over a new slice
-            window.addEventListener('dash-change', (e) => { data = e.detail; build(); });
+            window.addEventListener('dash-change', (e) => { data = e.detail; try { build(); } catch (err) { console.error(err); } });
             // a theme switch rebuilds it
             // (once, after the new variables are in effect)
             let wait = null;

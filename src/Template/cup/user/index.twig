@@ -1,6 +1,6 @@
 {% extends 'cup/layout.twig' %}
 
-{% block heading %}{{ 'List of users'|locale }} ({{ list.count() }}){% endblock %}
+{% block heading %}{{ 'List of users'|locale }} ({{ pager.total }}){% endblock %}
 
 {% block actions %}
     {% import 'mixin/ui/button.twig' as ui %}
@@ -8,9 +8,10 @@
 {% endblock %}
 
 {% block content %}
-    {% embed 'mixin/datatable.twig' with {'search': false} %}
+    {% embed 'mixin/listing.twig' %}
         {% block tbutton %}
             {% include 'cup/filterbar.twig' with {
+                'live': true,
                 'fields': [
                     {'type': 'search', 'name': 'q', 'value': q, 'label': 'Search'|locale, 'placeholder': ('Login'|locale) ~ ' / E-Mail / ' ~ ('Phone'|locale) ~ ' / ' ~ ('Full name'|locale)},
                     {'type': 'select', 'name': 'group_uuid', 'label': 'Group'|locale, 'value': group, 'options': {'': 'Group'|locale}|merge(groups.pluck('title', 'uuid').all())},
@@ -22,10 +23,11 @@
         {% endblock %}
 
         {% block thead %}
-            <th data-sort="text">{{ 'Login'|locale }}</th>
-            <th data-sort="text">{{ 'Full name'|locale }}</th>
+            {% import 'mixin/ui/list.twig' as l %}
+            {{ l.th('Login'|locale, 'login', pager) }}
+            {{ l.th('Full name'|locale, 'name', pager) }}
             <th>{{ 'Phone & E-Mail'|locale }}</th>
-            <th data-sort="text">{{ 'Group'|locale }}</th>
+            <th>{{ 'Group'|locale }}</th>
             <th></th>
         {% endblock %}
 

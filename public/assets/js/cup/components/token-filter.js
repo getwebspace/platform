@@ -226,8 +226,14 @@ document.addEventListener('alpine:init', () => {
             this.submit = () => form.requestSubmit();
         },
 
-        // the text goes with the form on Enter; an own no-op, so a parent component's typed() is not reached
-        typed() {},
+        // the text goes with the form on Enter, or (a list that is paged on the server) while it is typed;
+        // an own method, so a parent component's typed() is not reached
+        typed() {
+            if (config.live) {
+                clearTimeout(this.timer);
+                this.timer = setTimeout(() => this.submit(), 350);
+            }
+        },
 
         onChange() {
             this.$nextTick(() => this.submit());

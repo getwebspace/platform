@@ -1,0 +1,49 @@
+{#
+    Parts of a list that is paged on the server (see mixin/listing.twig, src/Application/Actions/Cup/PaginatesLists.php).
+    `pager` is what listPager() gives: total, page, pages, per_page, from, to, q, sort, dir, query.
+
+    {% import 'mixin/ui/list.twig' as list %}
+    {{ list.th('Title'|locale, 'title', pager) }}   a sortable header: the click sorts the whole list, not the page
+    {{ list.pager(pager) }}                         the pager under the table
+#}
+{% macro th(label, key, pager, class = '') %}
+    {%- set own = pager.sort == key -%}
+    {%- set next = own and pager.dir == 'asc' ? 'desc' : 'asc' -%}
+    <th class="{{ class }}" aria-sort="{{ own ? (pager.dir == 'asc' ? 'ascending' : 'descending') : 'none' }}">
+        <a href="?{{ pager.query|merge({sort: key, dir: next, page: 1})|url_encode }}" data-live-link class="inline-flex items-center gap-1 whitespace-nowrap hover:text-foreground">
+            {{ label }}<span class="{{ own ? '' : 'opacity-40' }}">{{ icon(own ? (pager.dir == 'asc' ? 'arrow-up' : 'arrow-down') : 'arrow-up-down', 'size-3.5') }}</span>
+        </a>
+    </th>
+{% endmacro %}
+
+{% macro pager(pager) %}
+    {%- if pager.pages > 1 -%}
+        {%- set from = max(1, pager.page - 2) -%}
+        {%- set to = min(pager.pages, pager.page + 2) -%}
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3 text-sm text-muted-foreground" data-pager>
+            <span>{{ pager.from }}&ndash;{{ pager.to }} / {{ pager.total }}</span>
+            <nav class="flex items-center gap-1" aria-label="{{ 'Pages'|locale }}">
+                {% set prev = max(1, pager.page - 1) %}
+                {% set next = min(pager.pages, pager.page + 1) %}
+                <a href="?{{ pager.query|merge({page: prev})|url_encode }}" data-live-link aria-label="{{ 'Back'|locale }}" {{ pager.page <= 1 ? 'aria-disabled="true" tabindex="-1"' : '' }}
+                    class="inline-flex size-8 items-center justify-center rounded-md border hover:bg-accent {{ pager.page <= 1 ? 'pointer-events-none opacity-40' : '' }}">{{ icon('chevron-left', 'size-4') }}</a>
+                {% if from > 1 %}
+                    <a href="?{{ pager.query|merge({page: 1})|url_encode }}" data-live-link class="inline-flex h-8 min-w-8 items-center justify-center rounded-md border px-2 hover:bg-accent">1</a>
+                    {% if from > 2 %}<span class="px-1">&hellip;</span>{% endif %}
+                {% endif %}
+                {% for n in from..to %}
+                    <a href="?{{ pager.query|merge({page: n})|url_encode }}" data-live-link {{ n == pager.page ? 'aria-current="page"' : '' }}
+                        class="inline-flex h-8 min-w-8 items-center justify-center rounded-md border px-2 {{ n == pager.page ? 'bg-primary text-primary-foreground border-primary' : 'hover:bg-accent' }}">{{ n }}</a>
+                {% endfor %}
+                {% if to < pager.pages %}
+                    {% if to < pager.pages - 1 %}<span class="px-1">&hellip;</span>{% endif %}
+                    <a href="?{{ pager.query|merge({page: pager.pages})|url_encode }}" data-live-link class="inline-flex h-8 min-w-8 items-center justify-center rounded-md border px-2 hover:bg-accent">{{ pager.pages }}</a>
+                {% endif %}
+                <a href="?{{ pager.query|merge({page: next})|url_encode }}" data-live-link aria-label="{{ 'Next'|locale }}" {{ pager.page >= pager.pages ? 'aria-disabled="true" tabindex="-1"' : '' }}
+                    class="inline-flex size-8 items-center justify-center rounded-md border hover:bg-accent {{ pager.page >= pager.pages ? 'pointer-events-none opacity-40' : '' }}">{{ icon('chevron-right', 'size-4') }}</a>
+            </nav>
+        </div>
+    {%- elseif pager.total > 0 -%}
+        <div class="border-t px-4 py-2 text-xs text-muted-foreground" data-pager>{{ pager.total }}</div>
+    {%- endif -%}
+{% endmacro %}

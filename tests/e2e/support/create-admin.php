@@ -18,10 +18,20 @@ $password = getenv('E2E_PASSWORD') ?: 'e2e-pass-12345';
 
 $c->get(UserService::class); // boots Eloquent
 $user = User::firstWhere(['username' => $username]);
+preg_match_all("/setName\\('(cup:[^']+)'\\)/", file_get_contents(SRC_DIR . '/routes.php'), $m);
+$access = array_values(array_unique($m[1]));
+
+// the group is made again when the user has none (the demo data script deletes the groups) or misses a route
+$group = $user ? \App\Domain\Models\UserGroup::firstWhere(['uuid' => $user->group_uuid]) : null;
+
+if (!$group) {
+    $group = $c->get(GroupService::class)->create(['title' => 'E2E ' . bin2hex(random_bytes(3)), 'access' => $access]);
+} elseif (array_diff($access, (array) $group->access)) {
+    $group->access = $access;
+    $group->save();
+}
 
 if (!$user) {
-    preg_match_all("/setName\\('(cup:[^']+)'\\)/", file_get_contents(SRC_DIR . '/routes.php'), $m);
-    $group = $c->get(GroupService::class)->create(['title' => 'E2E', 'access' => array_values(array_unique($m[1]))]);
     $c->get(UserService::class)->create([
         'username' => $username,
         'email' => $username . '@example.com',
@@ -29,6 +39,9 @@ if (!$user) {
         'status' => Status::WORK,
         'group_uuid' => $group->uuid,
     ]);
+} elseif ($user->group_uuid !== $group->uuid) {
+    $user->group_uuid = $group->uuid;
+    $user->save();
 }
 
 echo "ok {$username}\n";

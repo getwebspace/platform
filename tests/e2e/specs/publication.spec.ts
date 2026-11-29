@@ -25,14 +25,14 @@ test('a publication is created, found in the list, edited and deleted', async ({
     await expect(page).toHaveURL(/\/cup\/publication(\?|$|\/)/);
 
     // list: the token filter narrows it down
-    await page.goto('/cup/publication');
+    await page.goto('/cup/publication?q=' + encodeURIComponent(title));
     const row = page.locator('tbody tr', { hasText: title });
     await expect(row).toHaveCount(1);
 
     await row.locator('a[href$="/edit"]').first().click();
     await page.locator('input[name=title]').fill(renamed);
     await page.locator('[data-form-save] button[value=exit]').first().click();
-    await page.goto('/cup/publication');
+    await page.goto('/cup/publication?q=' + encodeURIComponent(renamed));
     await expect(page.locator('tbody tr', { hasText: renamed })).toHaveCount(1);
 
     // delete asks first; cancel keeps the row

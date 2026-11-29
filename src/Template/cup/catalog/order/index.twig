@@ -1,6 +1,6 @@
 {% extends 'cup/layout.twig' %}
 
-{% block heading %}{{ 'List of orders'|locale }} ({{ list.count() }}){% endblock %}
+{% block heading %}{{ 'List of orders'|locale }} ({{ pager.total }}){% endblock %}
 
 {% block actions %}
     {% import 'mixin/ui/button.twig' as ui %}
@@ -13,10 +13,11 @@
 {% endblock %}
 
 {% block content %}
-    {% embed 'mixin/datatable.twig' with {'bulk': true, 'search': false} %}
+    {% embed 'mixin/listing.twig' with {'bulk': true} %}
         {% block tbutton %}
             {% set period_names = {'today': 'Today'|locale, 'week': 'Week'|locale, 'month': 'Month'|locale, '30days': '30 days'|locale, 'all': 'All time'|locale, 'custom': 'Custom period'|locale} %}
             {% include 'cup/filterbar.twig' with {
+                'live': true,
                 'fields': [
                     {'type': 'search', 'name': 'q', 'value': q, 'label': 'Search'|locale, 'placeholder': '# / ' ~ ('Client'|locale) ~ ' / ' ~ ('Phone'|locale) ~ ' / E-Mail'},
                     {'type': 'select', 'name': 'period', 'label': 'Period'|locale, 'value': period, 'default': '30days', 'options': period_names},
@@ -31,17 +32,18 @@
         {% endblock %}
 
         {% block thead %}
-            <th data-sort="num">#</th>
-            <th data-sort="text">{{ 'Client'|locale }}</th>
+            {% import 'mixin/ui/list.twig' as l %}
+            {{ l.th('#', 'serial', pager) }}
+            <th>{{ 'Client'|locale }}</th>
             <th>{{ 'Status'|locale }}</th>
-            <th data-sort="date">{{ 'Added date'|locale }}</th>
+            {{ l.th('Added date'|locale, 'date', pager) }}
             <th></th>
         {% endblock %}
 
         {% block tbody %}
             {% import 'mixin/ui/row.twig' as row %}
             {% import 'mixin/ui/badge.twig' as badge %}
-            {% for item in list.sortByDesc('Date') %}
+            {% for item in list %}
                 <tr>
                     <td class="whitespace-nowrap">
                         <b>{{ item.serial }}</b>

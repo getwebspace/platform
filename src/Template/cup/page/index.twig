@@ -1,6 +1,6 @@
 {% extends 'cup/layout.twig' %}
 
-{% block heading %}{{ 'List of pages'|locale }} ({{ list.count() }}){% endblock %}
+{% block heading %}{{ 'List of pages'|locale }} ({{ pager.total }}){% endblock %}
 
 {% block actions %}
     {% import 'mixin/ui/button.twig' as ui %}
@@ -8,10 +8,20 @@
 {% endblock %}
 
 {% block content %}
-    {% embed 'mixin/datatable.twig' %}
+    {% embed 'mixin/listing.twig' %}
+        {% block tbutton %}
+            {% include 'cup/filterbar.twig' with {
+                'live': true,
+                'fields': [
+                    {'type': 'search', 'name': 'q', 'value': pager.q, 'label': 'Search'|locale}
+                ],
+            } only %}
+        {% endblock %}
+
         {% block thead %}
-            <th data-sort="text">{{ 'Title'|locale }}</th>
-            <th data-sort="date">{{ 'Date of publication'|locale }}</th>
+            {% import 'mixin/ui/list.twig' as l %}
+            {{ l.th('Title'|locale, 'title', pager) }}
+            {{ l.th('Date of publication'|locale, 'date', pager) }}
             <th></th>
         {% endblock %}
 

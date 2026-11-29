@@ -36,7 +36,7 @@ test('users: create, find, quick view, rename, delete', async ({ page }) => {
 test('subscribers: add an address in the dialog and delete it', async ({ page }) => {
     const log = watch(page);
     const mail = `e2e-${uid()}@example.com`;
-    await page.goto('/cup/user/subscriber');
+    await page.goto('/cup/user/subscriber?q=' + mail);
     await page.getByRole('button', { name: /^(create|создать|створити)$/i }).click();
     const dialog = page.locator('[role=dialog][aria-label]', { has: page.locator('input[name=email]') });
     await expect(dialog).toBeVisible();
@@ -67,7 +67,7 @@ test('products: a category, a product in it, a variant, then cleaned up', async 
     await page.locator('[name="price"]').first().fill('199');
     await saveAndClose(page);
 
-    await page.goto('/cup/catalog/product');
+    await page.goto('/cup/catalog/product?q=' + encodeURIComponent(title));
     const row = page.locator('tbody tr', { hasText: title });
     await expect(row).toHaveCount(1);
     await expect(row).toContainText('199');
@@ -80,7 +80,7 @@ test('products: a category, a product in it, a variant, then cleaned up', async 
     await expect(page).toHaveURL(/variant_of=/);
     await expect(page.locator('[name="title"]').first()).toHaveValue(title);
 
-    await page.goto('/cup/catalog/product');
+    await page.goto('/cup/catalog/product?q=' + encodeURIComponent(title));
     await page.locator('tbody tr', { hasText: title }).locator('form[data-confirm] button').click();
     await confirmDialog(page);
     await expect(page.locator('tbody tr', { hasText: title })).toHaveCount(0);
@@ -117,9 +117,11 @@ test('files: upload a file, see it, delete it', async ({ page }) => {
     const log = watch(page);
     const file = `e2e-${uid()}.txt`;
     await page.goto('/cup/file');
+    const uploaded = page.waitForResponse((r) => r.url().includes('/file/upload'));
     await page.locator('input[type=file]').first().setInputFiles({ name: file, mimeType: 'text/plain', buffer: Buffer.from('hello e2e') });
-    await page.waitForTimeout(500);
-    await page.reload();
+    await uploaded;
+    await page.waitForLoadState('load');
+    await page.goto('/cup/file?q=' + file.replace(/\.txt$/, ''));
     const row = page.locator('tbody tr', { hasText: file });
     await expect(row).toHaveCount(1);
     await row.locator('form[data-confirm] button').click();
@@ -154,7 +156,7 @@ test('orders: a guest order, the status switch in the list, the history, delete'
     await saveAndClose(page);
     await expect(page, 'the order was not saved').not.toHaveURL(/\/add(\?|$)/);
 
-    await page.goto('/cup/catalog/order');
+    await page.goto('/cup/catalog/order?period=all&q=' + encodeURIComponent(client));
     const row = page.locator('tbody tr', { hasText: client });
     await expect(row).toHaveCount(1);
 
@@ -174,7 +176,7 @@ test('orders: a guest order, the status switch in the list, the history, delete'
     await expect(page.getByRole('heading', { name: /^(History|История|Історія)$/ })).toBeVisible();
     await expect(page.locator('main')).toContainText(s2);
 
-    await page.goto('/cup/catalog/order');
+    await page.goto('/cup/catalog/order?period=all&q=' + encodeURIComponent(client));
     await page.locator('tbody tr', { hasText: client }).locator('form[data-confirm] button').click();
     await confirmDialog(page);
     await expect(page.locator('tbody tr', { hasText: client })).toHaveCount(0);

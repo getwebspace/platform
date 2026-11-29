@@ -69,14 +69,14 @@ for (const e of entities) {
         // saved: the list (or, for an API key, its page with the token), not the empty form again
         await expect(page, 'the form was not saved').not.toHaveURL(/\/add(\?|$)/);
 
-        await page.goto(`/cup/${e.base}`);
+        await page.goto(`/cup/${e.base}?q=${encodeURIComponent(title)}`); // a big list is paged: look for the row by the search
         await expect(row(title)).toHaveCount(1);
 
         await row(title).locator('a[href$="/edit"]').first().click();
         await expect(page.locator(`[name="${field}"]`).first()).toHaveValue(title);
         await setField(page, field, renamed);
         await saveAndClose(page);
-        await page.goto(`/cup/${e.base}`);
+        await page.goto(`/cup/${e.base}?q=${encodeURIComponent(renamed)}`);
         await expect(row(renamed)).toHaveCount(1);
 
         await row(renamed).locator('form[data-confirm] button').click();

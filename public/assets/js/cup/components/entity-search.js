@@ -22,6 +22,11 @@ document.addEventListener('alpine:init', () => {
         async search() {
             let query = this.query.trim();
 
+            // a value put into the box by the page (an order of a known client) is not a search: the list opens only while the box is used
+            if (!this.$root.contains(document.activeElement)) {
+                return;
+            }
+
             if (!query) {
                 this.results = [];
                 return;

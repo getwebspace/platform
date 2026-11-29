@@ -9,6 +9,8 @@ use App\Domain\Service\User\Exception\WrongEmailValueException;
 
 class CreateAction extends UserAction
 {
+    use \App\Application\Actions\Cup\PaginatesLists;
+
     protected function action(): \Slim\Psr7\Response
     {
         if ($this->isPost()) {
@@ -20,8 +22,11 @@ class CreateAction extends UserAction
                 $this->addError('email', $e->getMessage());
 
                 // back to the list with the reason, a redirect would lose it
+                $window = $this->listWindow(['email' => 'email', 'date' => 'date'], ['order' => ['date' => 'desc']]);
+
                 return $this->respondWithTemplate('cup/user/subscriber/index.twig', [
-                    'list' => $this->userSubscriberService->read(['order' => ['date' => 'desc']]),
+                    'list' => $this->userSubscriberService->read($window['read']),
+                    'pager' => $this->listPager($window['state'], $window['total']),
                 ]);
             }
         }

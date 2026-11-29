@@ -16,6 +16,8 @@ class OrderBoardAction extends OrderListAction
 
     protected ?int $limit = 5000;
 
+    protected bool $paged = false;
+
     protected function action(): \Slim\Psr7\Response
     {
         $data = $this->filters();

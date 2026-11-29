@@ -1,13 +1,24 @@
 {% extends 'cup/layout.twig' %}
 
-{% block heading %}{{ 'List of records'|locale }} ({{ list.count() }}){% endblock %}
+{% block heading %}{{ 'List of records'|locale }} ({{ pager.total }}){% endblock %}
 
 {% block content %}
-    {% embed 'mixin/datatable.twig' with {'bulk': true, 'filters': [{'name': 'status', 'label': 'Status'|locale}]} %}
+    {% embed 'mixin/listing.twig' with {'bulk': true} %}
+        {% block tbutton %}
+            {% include 'cup/filterbar.twig' with {
+                'live': true,
+                'fields': [
+                    {'type': 'search', 'name': 'q', 'value': pager.q, 'label': 'Search'|locale},
+                    {'type': 'select', 'name': 'status', 'label': 'Status'|locale, 'value': status, 'options': {'': 'Status'|locale, 'work': 'work'|locale, 'moderate': 'moderate'|locale}}
+                ],
+            } only %}
+        {% endblock %}
+
         {% block thead %}
-            <th data-sort="text">{{ 'Status'|locale }}</th>
-            <th data-sort="text">{{ 'Author'|locale }}</th>
-            <th data-sort="date">{{ 'Added date'|locale }}</th>
+            {% import 'mixin/ui/list.twig' as l %}
+            <th>{{ 'Status'|locale }}</th>
+            {{ l.th('Author'|locale, 'author', pager) }}
+            {{ l.th('Added date'|locale, 'date', pager) }}
             <th></th>
         {% endblock %}
 
@@ -15,7 +26,7 @@
             {% import 'mixin/ui/row.twig' as row %}
             {% import 'mixin/ui/badge.twig' as badge %}
             {% for item in list %}
-                <tr data-f-status="{{ item.status|locale }}">
+                <tr>
                     <td>{{ badge.badge(item.status|locale, 'secondary') }}</td>
                     <td class="font-medium">
                         {{ item.name }}

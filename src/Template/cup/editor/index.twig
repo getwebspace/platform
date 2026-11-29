@@ -1,5 +1,8 @@
 {% extends 'cup/layout.twig' %}
 
+{# the editor fills the window under the header: no footer, so the page does not scroll #}
+{% block footer %}{% endblock %}
+
 {% block panelinner %}
     <div class="container container-full p-0">
         <div class="vsc" id="vsc">

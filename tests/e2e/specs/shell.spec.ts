@@ -88,3 +88,47 @@ test('the dashboard chart keeps its lines and labels after dark -> light', async
     for (const col of colors) expect(col).toMatch(/^rgba\(\d+,\d+,\d+,[\d.]+\)$/);
     await page.evaluate(() => localStorage.removeItem('cup-theme'));
 });
+
+test('the dashboard chart survives a period with no orders and comes back', async ({ page }) => {
+    const log = watch(page);
+    await page.goto('/cup');
+    test.skip(!(await page.locator('canvas').count()), 'no orders, no chart');
+    const state = () => page.evaluate(() => {
+        const c = (window as any).Chart.getChart(document.querySelector('canvas')!);
+        return c ? { labels: c.data.labels.length, w: Math.round(c.width) } : null;
+    });
+    const day = (i: number, n = 0) => ({ date: '2026-01-' + String(i + 1).padStart(2, '0'), sum: n * 100, order_count: n, average_check: n ? 100 : 0 });
+    const send = (rows: unknown[]) => page.evaluate((r) => window.dispatchEvent(new CustomEvent('dash-change', { detail: r })), rows);
+
+    await send(Array.from({ length: 7 }, (_, i) => day(i)));        // a week without orders
+    expect((await state())!.labels).toBe(7);
+    await send(Array.from({ length: 30 }, (_, i) => day(i, 1 + (i % 3))));
+    expect(await state()).toMatchObject({ labels: 30 });
+    expect((await state())!.w).toBeGreaterThan(100);
+    // the real switch buttons too
+    for (const d of ['7', '30', '90', '7', '30']) {
+        await page.getByRole('button', { name: new RegExp('^' + d + '$') }).first().click();
+        await expect.poll(async () => (await state())?.labels).toBe(Number(d));
+    }
+    log.assertClean();
+});
+
+test('the icon buttons of the top bar are squares of one size', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/cup');
+    const sizes = await page.locator('header button:has(svg):not(:has-text("Ctrl")), header a:has(svg)').evaluateAll((els) =>
+        els.filter((e) => (e as HTMLElement).offsetWidth > 0).map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
+    expect(sizes.length).toBeGreaterThan(3);
+    for (const [w, h] of sizes) expect([w, h]).toEqual([36, 36]);
+});
+
+test('the file editor fills the window: the page does not scroll, the status bar is at the bottom', async ({ page }) => {
+    for (const [w, h] of [[1280, 800], [1000, 640]]) {
+        await page.setViewportSize({ width: w, height: h });
+        await page.goto('/cup/editor');
+        await expect(page.locator('[data-file]').first()).toBeVisible();
+        const m = await page.evaluate(() => ({ over: document.documentElement.scrollHeight - innerHeight, bottom: Math.round(document.querySelector('.vsc')!.getBoundingClientRect().bottom), h: innerHeight }));
+        expect(m.over, `${w}x${h}: the page scrolls`).toBeLessThanOrEqual(0);
+        expect(m.bottom).toBe(m.h);
+    }
+});

@@ -29,6 +29,6 @@
 {% endfor %}
 
 <form method="get" class="flex min-w-0 flex-1" data-filterbar
-    x-data="serverFilter({{ {fields: cfg_fields, tokens: cfg_tokens, text: cfg_text, textName: cfg_name, labels: {search: 'Search'|locale, filterBy: 'Filter by'|locale, clear: 'Reset'|locale}}|json_encode }})">
+    x-data="serverFilter({{ {fields: cfg_fields, tokens: cfg_tokens, text: cfg_text, textName: cfg_name, live: live|default(false), labels: {search: 'Search'|locale, filterBy: 'Filter by'|locale, clear: 'Reset'|locale}}|json_encode }})">
     {% include 'mixin/ui/token-filter.twig' with {server: true, placeholder: cfg_placeholder} only %}
 </form>

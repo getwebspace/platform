@@ -16,7 +16,7 @@ class ProductService extends AbstractService
 {
     protected static array $eager = ['category', 'attributes', 'files', 'relations', 'relations.category', 'relations.attributes', 'relations.files'];
 
-    protected static array $search_columns = ['title'];
+    protected static array $search_columns = ['title', 'vendorcode', 'barcode'];
 
     /**
      * A value of an attribute that does not exist would be written to the table as it is: a row nobody can read or delete
@@ -181,6 +181,9 @@ class ProductService extends AbstractService
             'status' => null,
             'external_id' => null,
             'export' => null,
+            // list filters: 'in' | 'out' of stock, 'with' | 'none' a price
+            'in_stock' => null,
+            'priced' => null,
         ];
         $data = array_merge($default, static::$default_read, $data);
         $criteria = $this->buildCriteria($data);
@@ -197,7 +200,20 @@ class ProductService extends AbstractService
                 return $catalogProduct ?: throw new ProductNotFoundException();
 
             default:
-                $products = $this->buildQuery(CatalogProduct::query(), $criteria, $data)->get();
+                $query = CatalogProduct::query();
+
+                match ($data['in_stock']) {
+                    'in' => $query->where('quantity', '>', 0),
+                    'out' => $query->where(fn ($q) => $q->whereNull('quantity')->orWhere('quantity', '<=', 0)),
+                    default => null,
+                };
+                match ($data['priced']) {
+                    'with' => $query->where('price', '>', 0),
+                    'none' => $query->where(fn ($q) => $q->whereNull('price')->orWhere('price', '<=', 0)),
+                    default => null,
+                };
+
+                $products = $this->buildQuery($query, $criteria, $data)->get();
 
                 // the groups of variants of the whole list in one query
                 CatalogProduct::primeVariants($products);

@@ -6,6 +6,7 @@
     grid-template-columns: 48px var(--side-w, 280px) 4px 1fr;
     grid-template-rows: 1fr 22px;
     height: calc(100vh - 56px);
+    height: calc(100dvh - 56px);
     background: var(--bg);
     color: var(--fg);
     font-family: -apple-system, 'Segoe UI', sans-serif;

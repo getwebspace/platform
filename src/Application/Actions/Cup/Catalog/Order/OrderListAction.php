@@ -7,6 +7,11 @@ use App\Domain\Casts\Reference\Type as ReferenceType;
 
 class OrderListAction extends CatalogAction
 {
+    use \App\Application\Actions\Cup\PaginatesLists;
+
+    /** the list shows a page of the orders, the board all of them */
+    protected bool $paged = true;
+
     /** the days the list shows until another period is chosen */
     protected int $defaultDays = 30;
 
@@ -21,7 +26,7 @@ class OrderListAction extends CatalogAction
     /**
      * The filters of the list and of the board: the same period, search, status and payment
      *
-     * @return array{period: string, date: array, q: string, status: string, payment: string, status_list: mixed, payment_list: mixed, list: mixed}
+     * @return array{pager: ?array, period: string, date: array, q: string, status: string, payment: string, status_list: mixed, payment_list: mixed, list: mixed}
      */
     protected function filters(): array
     {
@@ -64,7 +69,16 @@ class OrderListAction extends CatalogAction
             $criteria['date_to'] = $range[1];
         }
 
+        $window = null;
+
+        if ($this->paged) {
+            unset($criteria['limit']);
+            $window = $this->listWindow(['serial' => 'serial', 'date' => 'date'], $criteria);
+            $criteria = $window['read'];
+        }
+
         return [
+            'pager' => $window ? $this->listPager($window['state'], $window['total']) : null,
             'list' => $this->catalogOrderService->read($criteria),
             'period' => $period,
             'date' => ['from' => $range[0], 'to' => $range[1]],

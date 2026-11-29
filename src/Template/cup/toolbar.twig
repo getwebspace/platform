@@ -28,7 +28,7 @@
             {{ icon('globe', 'size-4') }}
         </a>
 
-        {% embed 'mixin/ui/dropdown.twig' with {label: user.name('short'), align: 'end'} %}
+        {% embed 'mixin/ui/dropdown.twig' with {label: user.name('short'), align: 'end', trigger_class: 'size-9 justify-center rounded-full hover:bg-accent'} %}
             {% block trigger %}<img src="{{ user.avatar(40) }}" alt="{{ user.firstname }}" class="size-8 rounded-full">{% endblock %}
             {% block menu %}
                 {% import 'mixin/ui/menu.twig' as menu %}

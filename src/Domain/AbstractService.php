@@ -27,6 +27,8 @@ abstract class AbstractService
         'order' => [],
         'limit' => null,
         'offset' => null,
+        // a \stdClass: the number of rows the criteria and the search find (before limit/offset) is put into ->count
+        'total' => null,
     ];
 
     /**
@@ -198,6 +200,10 @@ abstract class AbstractService
         $this->applyCriteria($query, $criteria);
         $this->applySearch($query, $data['search'] ?? null, static::$search_columns);
         $this->applyDateRange($query, $data);
+
+        if (($data['total'] ?? null) instanceof \stdClass) {
+            $data['total']->count = (int) $query->toBase()->getCountForPagination();
+        }
 
         return $this->applyOptions($query, $data);
     }

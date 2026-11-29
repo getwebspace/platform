@@ -1,6 +1,6 @@
 {% extends 'cup/layout.twig' %}
 
-{% block heading %}{{ category ? category.title : 'Nomenclature'|locale }} ({{ products.count() }}){% endblock %}
+{% block heading %}{{ category ? category.title : 'Nomenclature'|locale }} ({{ pager.total }}){% endblock %}
 
 {% block actions %}
     {% import 'mixin/ui/button.twig' as ui %}
@@ -15,18 +15,31 @@
 {% block content %}
     {% include 'cup/catalog/product/index-modal-import.twig' %}
 
-    {% embed 'mixin/datatable.twig' with {'filters': [{'name': 'category', 'label': 'Category'|locale}, {'name': 'stock', 'label': 'Stock'|locale}, {'name': 'price', 'label': 'Price'|locale}]} %}
+    {% embed 'mixin/listing.twig' %}
+        {% block tbutton %}
+            {% include 'cup/filterbar.twig' with {
+                'live': true,
+                'fields': [
+                    {'type': 'search', 'name': 'q', 'value': pager.q, 'label': 'Search'|locale, 'placeholder': ('Title'|locale) ~ ' / ' ~ ('Vendor code'|locale)},
+                    {'type': 'select', 'name': 'category', 'label': 'Category'|locale, 'value': category ? '' : filter_category, 'options': {'': 'Category'|locale}|merge(categories.sortBy('title').pluck('title', 'uuid').all())},
+                    {'type': 'select', 'name': 'stock', 'label': 'Stock'|locale, 'value': stock, 'options': {'': 'Stock'|locale, 'in': 'In stock'|locale, 'out': 'Out of stock'|locale}},
+                    {'type': 'select', 'name': 'price', 'label': 'Price'|locale, 'value': price, 'options': {'': 'Price'|locale, 'with': 'With price'|locale, 'none': 'No price'|locale}},
+                ],
+            } only %}
+        {% endblock %}
+
         {% block thead %}
-            <th data-sort="text">{{ 'Title'|locale }}</th>
-            <th data-sort="text">{{ 'Vendor code'|locale }}</th>
-            <th data-sort="num" class="text-right">{{ 'Price'|locale }}</th>
+            {% import 'mixin/ui/list.twig' as l %}
+            {{ l.th('Title'|locale, 'title', pager) }}
+            {{ l.th('Vendor code'|locale, 'code', pager) }}
+            {{ l.th('Price'|locale, 'price', pager, 'text-right') }}
             <th></th>
         {% endblock %}
 
         {% block tbody %}
             {% import 'mixin/ui/row.twig' as row %}
             {% for item in products %}
-                <tr data-f-category="{{ item.category.title }}" data-f-stock="{{ item.quantity > 0 ? 'In stock'|locale : 'Out of stock'|locale }}" data-f-price="{{ item.price() > 0 ? 'With price'|locale : 'No price'|locale }}">
+                <tr>
                     <td class="font-medium">
                         {{ item.title|u.truncate(50, '...') }}
                         {% if item.special %}<span title="{{ 'Special'|locale }}" class="ml-1.5 text-warning">{{ icon('tag', 'inline size-4') }}</span>{% endif %}
