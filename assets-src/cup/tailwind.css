@@ -10,6 +10,7 @@
 @import "./components.css";
 
 @source "../../src/Template";
+@source "../../scheme";
 @source "../../public/assets/js/cup";
 @source "../../plugin";
 @source "../../theme/default";

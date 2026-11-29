@@ -164,3 +164,6 @@ main form .grid > :is([data-input], [data-editor-box]) { margin-top: 0 !importan
 /* a rule between the fields of a form: the same gap above and below */
 main form hr { margin: 1rem 0; border-color: var(--border); }
 main form hr + * { margin-top: 0 !important; }
+
+/* documents of the orders: a picture (the QR code) stays in the line, as in a printed page, so text-right moves it */
+#invoice img, #invoice svg { display: inline-block; }
