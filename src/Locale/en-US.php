@@ -123,5 +123,4 @@ return [
     'EXCEPTION_PASSWORDS_NOT_MATCH' => 'Passwords do not match',
     'EXCEPTION_TOO_MANY_ATTEMPTS' => 'Too many attempts, please try again later',
     'EXCEPTION_USER_NOT_CONFIRMED' => 'E-Mail address is not confirmed yet',
-    'EXCEPTION_WRONG_GRECAPTCHA' => 'Error validating Google Recaptcha token',
 ];

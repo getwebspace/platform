@@ -1,7 +1,6 @@
 {# Catalog script #}
 {% htmlcompress %}
     <script>
-        /* global grecaptcha */
         // simple cart catalog functions, no dependencies (jQuery is not needed)
         (() => {
             const defaults = {
@@ -731,11 +730,6 @@
                     let accepted = false;
 
                     try {
-                        // Google reCAPTCHA работает если подключен mixin/recaptcha.twig
-                        if (typeof (grecaptcha) !== 'undefined' && grecaptcha.getToken) {
-                            data.append('recaptcha', await grecaptcha.getToken());
-                        }
-
                         const response = await fetch(options.cart.url || location.pathname, {
                             method: 'POST',
                             body: data,

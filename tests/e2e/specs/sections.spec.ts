@@ -226,7 +226,7 @@ test('guestbook: a public message shows up in the panel, gets an answer and is d
 
     await page.goto('/cup/guestbook');
     const row = page.locator('tbody tr', { hasText: who });
-    if (!(await row.count())) test.skip(true, 'the public guestbook did not store the message (spam guard or reCAPTCHA)');
+    if (!(await row.count())) test.skip(true, 'the public guestbook did not store the message (spam guard)');
     await row.locator('a[href$="/edit"]').first().click();
     await setField(page, 'response', 'answer from e2e');
     await saveAndClose(page);

@@ -20,7 +20,7 @@ use tests\API\Mcp\McpTestCase;
 use tests\Concerns\MakesAuthRequests;
 
 /**
- * The corners of the public site the main scenarios do not reach: the answers to a wrong captcha,
+ * The corners of the public site the main scenarios do not reach: the answers to
  * a missing record, a taken value, and what a form sends along with the data
  *
  * @internal
@@ -69,15 +69,6 @@ class CommonRemainsTest extends McpTestCase
     private function setting(string $name, string $value): void
     {
         $this->getService(ParameterService::class)->create(['name' => $name, 'value' => $value]);
-    }
-
-    /**
-     * With the check on and no way to reach the service in the tests, no answer is a right one
-     */
-    private function captchaOn(): void
-    {
-        $this->setting('recaptcha_is_enabled', 'on');
-        $this->setting('recaptcha_private', 'not-a-real-secret');
     }
 
     private ?\App\Domain\Models\CatalogProduct $product = null;
@@ -132,16 +123,6 @@ class CommonRemainsTest extends McpTestCase
         $this->assertSame('Kyiv, 5', CatalogOrder::first()->delivery['address']);
     }
 
-    public function testACartIsNotAnOrderWithoutThePassedCaptcha(): void
-    {
-        $this->captchaOn();
-
-        $response = $this->http('POST', '/cart?format=json', ['headers' => self::AJAX, 'form_params' => $this->cartFields()]);
-
-        $this->assertArrayHasKey('grecaptcha', $this->json($response)['errors']);
-        $this->assertSame(0, CatalogOrder::count());
-    }
-
     public function testAnOrderMadeFromAPageGoesOnWithAnOrdinaryRedirect(): void
     {
         $response = $this->http('POST', '/cart', ['headers' => ['Referer' => 'http://localhost/cart'], 'form_params' => $this->cartFields()]);
@@ -194,17 +175,6 @@ class CommonRemainsTest extends McpTestCase
         $this->assertFileExists($data->files->first()->internal_path());
     }
 
-    public function testAFormWithACaptchaIsNotAcceptedWithoutIt(): void
-    {
-        $this->captchaOn();
-        $this->contactForm(['recaptcha' => true]);
-
-        $response = $this->http('POST', '/form/contact', ['headers' => self::AJAX, 'form_params' => ['email' => 'v@example.com']]);
-
-        $this->assertSame(500, $response->getStatusCode());
-        $this->assertSame(0, FormData::count());
-    }
-
     // ---------------------------------------------------------------- guestbook
 
     public function testAGuestBookMessageGoesBackToThePageItWasWrittenOn(): void
@@ -217,15 +187,6 @@ class CommonRemainsTest extends McpTestCase
         $this->assertSame(302, $response->getStatusCode());
         $this->assertSame('http://localhost/guestbook', $response->getHeaderLine('Location'));
         $this->assertSame(1, GuestBook::count());
-    }
-
-    public function testAGuestBookMessageIsNotAcceptedWithoutTheCaptcha(): void
-    {
-        $this->captchaOn();
-
-        $this->http('POST', '/guestbook', ['headers' => self::AJAX, 'form_params' => ['name' => 'Ann', 'email' => 'ann@example.com', 'message' => 'Hello']]);
-
-        $this->assertSame(0, GuestBook::count());
     }
 
     // ------------------------------------------------------------------ reviews
@@ -251,18 +212,6 @@ class CommonRemainsTest extends McpTestCase
 
         $this->assertSame(404, $response->getStatusCode());
         $this->assertSame('Entity not found', $this->json($response)['error']);
-    }
-
-    public function testAReviewIsNotTakenWithoutTheCaptcha(): void
-    {
-        $this->setting('review_publication_is_enabled', 'yes');
-        $this->captchaOn();
-        [, $headers] = $this->reviewer();
-
-        $response = $this->review("/publication/{$this->publication()->uuid}/review", $headers, ['message' => 'Hi']);
-
-        $this->assertSame(400, $response->getStatusCode());
-        $this->assertSame(0, Review::count());
     }
 
     public function testAReplyToAnEntryOfAnotherEntityIsNotTaken(): void
@@ -321,28 +270,6 @@ class CommonRemainsTest extends McpTestCase
     }
 
     // -------------------------------------------------------------------- users
-
-    public function testLoginRegistrationAndConfirmationAreNotAnsweredWithoutTheCaptcha(): void
-    {
-        $this->pagesTheme();
-        $this->captchaOn();
-        $user = $this->makeUser();
-
-        $login = $this->http('POST', '/user/login', ['form_params' => ['username' => $user->username, 'password' => self::PASSWORD]]);
-        $this->assertSame(200, $login->getStatusCode(), 'the form again, not a session');
-        $this->assertStringContainsString('ERRORS:grecaptcha', (string) $login->getBody());
-        $this->assertArrayNotHasKey('access_token', $this->cookiesOf($login));
-
-        $register = $this->http('POST', '/user/register', ['form_params' => ['username' => 'newbie', 'email' => 'newbie@example.com', 'password' => self::PASSWORD, 'password_again' => self::PASSWORD]]);
-        $this->assertStringContainsString('ERRORS:grecaptcha', (string) $register->getBody());
-        $this->assertNull(\App\Domain\Models\User::firstWhere('username', 'newbie'));
-
-        $resend = $this->http('POST', '/user/confirm', ['form_params' => ['identifier' => $user->email]]);
-        $this->assertStringContainsString('ERRORS:grecaptcha', (string) $resend->getBody());
-
-        $recovery = $this->http('POST', '/user/recovery', ['form_params' => ['identifier' => $user->email]]);
-        $this->assertStringContainsString('ERRORS:grecaptcha', (string) $recovery->getBody());
-    }
 
     public function testTheLetterIsNotSentAgainWithoutSayingToWhom(): void
     {

@@ -19,7 +19,6 @@ class FormCreateAction extends FormAction
                     'template' => $this->getParam('template'),
                     'templateFile' => $this->getParam('templateFile'),
                     'authorSend' => $this->getParam('authorSend'),
-                    'recaptcha' => $this->getParam('recaptcha'),
                     'origin' => $this->getParam('origin'),
                     'mailto' => $this->getParam('mailto'),
                     'duplicate' => $this->getParam('duplicate'),

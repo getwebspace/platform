@@ -30,133 +30,127 @@ class FormAction extends AbstractAction
                 $this->response = $this->respondWithRedirect($_SERVER['HTTP_REFERER']);
             }
 
-            if (!$form->recaptcha || $this->isRecaptchaChecked()) {
-                $remote = $_SERVER['HTTP_ORIGIN'] ?? $_SERVER['HTTP_REFERER'] ?? false;
-                $data = $this->getParams();
+            $remote = $_SERVER['HTTP_ORIGIN'] ?? $_SERVER['HTTP_REFERER'] ?? false;
+            $data = $this->getParams();
 
-                // spam protection (local, see FormGuard)
-                $verdict = $this->guardVerdict($form, $data);
-                $data = (new FormGuard())->clean($data);
+            // spam protection (local, see FormGuard)
+            $verdict = $this->guardVerdict($form, $data);
+            $data = (new FormGuard())->clean($data);
 
-                // CORS header sets
-                foreach ($form->origin as $origin) {
-                    if ($remote && $this->isSameOrigin($origin, $remote)) {
-                        $this->response = $this->response->withHeader('Access-Control-Allow-Origin', $remote);
+            // CORS header sets
+            foreach ($form->origin as $origin) {
+                if ($remote && $this->isSameOrigin($origin, $remote)) {
+                    $this->response = $this->response->withHeader('Access-Control-Allow-Origin', $remote);
 
-                        break;
-                    }
-                    if ($origin === '*') {
-                        $this->response = $this->response->withHeader('Access-Control-Allow-Origin', '*');
-
-                        break;
-                    }
+                    break;
                 }
+                if ($origin === '*') {
+                    $this->response = $this->response->withHeader('Access-Control-Allow-Origin', '*');
 
-                if ($this->response->hasHeader('Access-Control-Allow-Origin')) {
-                    $this->response = $this->response->withHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+                    break;
                 }
+            }
 
-                // prepare mailto
-                $mailto = [];
-                foreach (array_map('trim', $form->mailto) as $value) {
-                    $buf = array_map('trim', explode(':', $value));
+            if ($this->response->hasHeader('Access-Control-Allow-Origin')) {
+                $this->response = $this->response->withHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+            }
 
-                    if (count($buf) === 2) {
-                        $mailto[$buf[0]] = $buf[1];
-                    } else {
-                        $mailto[] = $buf[0];
-                    }
-                }
+            // prepare mailto
+            $mailto = [];
+            foreach (array_map('trim', $form->mailto) as $value) {
+                $buf = array_map('trim', explode(':', $value));
 
-                // form data
-                $isSpam = $verdict !== null && (new FormGuard())->isSpam($verdict);
-                $formData = $formDataService->create([
-                    'form_uuid' => $form->uuid,
-                    'data' => $data,
-                    'message' => $this->getParam('body', ''),
-                    'is_spam' => $isSpam,
-                    'spam_reason' => $isSpam ? mb_substr(implode(', ', $verdict['reasons']), 0, 255) : '',
-                ]);
-
-                if ($isSpam) {
-                    $this->logger->info('Form spam', ['form' => $form->address, 'score' => $verdict['score'], 'reasons' => $verdict['reasons']]);
-
-                    // the same answer as for a real one: a bot has nothing to adjust to
-                    return $this->respondWithJson(['status' => 'ok']);
-                }
-
-                // prepare attachments
-                $attachments = [];
-                $json = [];
-                if ($this->parameter('file_is_enabled', 'yes') === 'yes') {
-                    /** @var FormData $formData */
-                    $formData = $this->processEntityFiles($formData);
-
-                    foreach ($formData->files as $file) {
-                        /** @var File $file */
-                        $attachments[$file->filename()] = $file->public_path();
-                        $json[] = [
-                            'uuid' => $file->uuid,
-                            'name' => $file->filename(),
-                            'order' => $file->order(),
-                            'comment' => $file->comment(),
-                            'internal' => $file->internal_path(),
-                            'public' => $file->public_path(),
-                        ];
-                    }
-                }
-
-                // check if duplication is enabled
-                if (($duplicate = $form->duplicate) !== '') {
-                    // send json task
-                    $task = new \App\Domain\Tasks\SendJSONTask($this->container);
-                    $task->execute([
-                        'url' => $duplicate,
-                        'data' => $data,
-                        'files' => $json,
-                    ]);
-
-                    // run worker
-                    \App\Domain\AbstractTask::worker($task);
-                }
-
-                // prepare mail params
-                $params = [
-                    'to' => $mailto,
-                    'cc' => $form->authorSend && !empty($data['email']) ? $data['email'] : '',
-                    'subject' => $form->title,
-                    'body' => '',
-                    'template' => '',
-                    'data' => [],
-                    'attachments' => $attachments,
-                ];
-
-                if (($buf = $this->getParam('body', false)) !== false) {
-                    $params['body'] = $buf;
+                if (count($buf) === 2) {
+                    $mailto[$buf[0]] = $buf[1];
                 } else {
-                    $params['template'] = $form->templateFile ?: $form->template;
-                    $params['data'] = $data;
+                    $mailto[] = $buf[0];
                 }
+            }
 
-                // send mail task
-                $task = new \App\Domain\Tasks\SendMailTask($this->container);
-                $task->execute($params);
+            // form data
+            $isSpam = $verdict !== null && (new FormGuard())->isSpam($verdict);
+            $formData = $formDataService->create([
+                'form_uuid' => $form->uuid,
+                'data' => $data,
+                'message' => $this->getParam('body', ''),
+                'is_spam' => $isSpam,
+                'spam_reason' => $isSpam ? mb_substr(implode(', ', $verdict['reasons']), 0, 255) : '',
+            ]);
 
-                // run worker
-                \App\Domain\AbstractTask::worker($task);
+            if ($isSpam) {
+                $this->logger->info('Form spam', ['form' => $form->address, 'score' => $verdict['score'], 'reasons' => $verdict['reasons']]);
 
-                $this->container->get(\App\Application\PubSub::class)->publish('common:form:create', $params);
-
+                // the same answer as for a real one: a bot has nothing to adjust to
                 return $this->respondWithJson(['status' => 'ok']);
             }
 
-            $this->addError('grecaptcha', 'EXCEPTION_WRONG_GRECAPTCHA');
+            // prepare attachments
+            $attachments = [];
+            $json = [];
+            if ($this->parameter('file_is_enabled', 'yes') === 'yes') {
+                /** @var FormData $formData */
+                $formData = $this->processEntityFiles($formData);
+
+                foreach ($formData->files as $file) {
+                    /** @var File $file */
+                    $attachments[$file->filename()] = $file->public_path();
+                    $json[] = [
+                        'uuid' => $file->uuid,
+                        'name' => $file->filename(),
+                        'order' => $file->order(),
+                        'comment' => $file->comment(),
+                        'internal' => $file->internal_path(),
+                        'public' => $file->public_path(),
+                    ];
+                }
+            }
+
+            // check if duplication is enabled
+            if (($duplicate = $form->duplicate) !== '') {
+                // send json task
+                $task = new \App\Domain\Tasks\SendJSONTask($this->container);
+                $task->execute([
+                    'url' => $duplicate,
+                    'data' => $data,
+                    'files' => $json,
+                ]);
+
+                // run worker
+                \App\Domain\AbstractTask::worker($task);
+            }
+
+            // prepare mail params
+            $params = [
+                'to' => $mailto,
+                'cc' => $form->authorSend && !empty($data['email']) ? $data['email'] : '',
+                'subject' => $form->title,
+                'body' => '',
+                'template' => '',
+                'data' => [],
+                'attachments' => $attachments,
+            ];
+
+            if (($buf = $this->getParam('body', false)) !== false) {
+                $params['body'] = $buf;
+            } else {
+                $params['template'] = $form->templateFile ?: $form->template;
+                $params['data'] = $data;
+            }
+
+            // send mail task
+            $task = new \App\Domain\Tasks\SendMailTask($this->container);
+            $task->execute($params);
+
+            // run worker
+            \App\Domain\AbstractTask::worker($task);
+
+            $this->container->get(\App\Application\PubSub::class)->publish('common:form:create', $params);
+
+            return $this->respondWithJson(['status' => 'ok']);
         } catch (FormNotFoundException $e) {
             // 404
             return $this->respond('p404.twig')->withStatus(404);
         }
-
-        return $this->response->withStatus(500);
     }
 
     /**

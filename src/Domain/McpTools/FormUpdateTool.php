@@ -9,7 +9,7 @@ class FormUpdateTool extends FormCreateTool
 {
     public const NAME = 'form_update';
     public const TITLE = 'Update form';
-    public const DESCRIPTION = 'Changes a feedback form (uuid from form_list): title, recipients (replaces the list), origins (replaces the list), recaptcha, send_copy_to_author. Pass only the fields to change. '
+    public const DESCRIPTION = 'Changes a feedback form (uuid from form_list): title, recipients (replaces the list), origins (replaces the list), send_copy_to_author. Pass only the fields to change. '
         . 'The address is kept so the site links keep working. Template, template file and "duplicate" are not handled here. Requires a full access API key.';
 
     public function getInputSchema(): array
@@ -44,9 +44,6 @@ class FormUpdateTool extends FormCreateTool
         }
         if (array_key_exists('origins', $args)) {
             $data['origin'] = $this->lines($args, 'origins', fn (string $value) => preg_match('#^https?://[\w.\-]+(:\d{1,5})?$#i', $value) === 1, 'an origin like https://example.com');
-        }
-        if (array_key_exists('recaptcha', $args)) {
-            $data['recaptcha'] = (bool) $args['recaptcha'];
         }
         if (array_key_exists('send_copy_to_author', $args)) {
             $data['authorSend'] = (bool) $args['send_copy_to_author'];

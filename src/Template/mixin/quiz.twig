@@ -346,15 +346,6 @@ steps - collection
                         }
                     });
 
-                    // Google reCAPTCHA
-                    if (typeof (grecaptcha) !== 'undefined' && grecaptcha.getToken) {
-                        try {
-                            data.append('recaptcha', await grecaptcha.getToken());
-                        } catch (err) {
-                            console.error('Recaptcha error', err);
-                        }
-                    }
-
                     let $btn = $(e.currentTarget);
                     $btn.prop('disabled', true).text('Отправка...');
 

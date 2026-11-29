@@ -19,35 +19,31 @@ class GuestBookAction extends AbstractAction
         $guestBookService = $this->container->get(GuestBookService::class);
 
         if ($this->isPost()) {
-            if ($this->isRecaptchaChecked()) {
-                try {
-                    $entry = $guestBookService->create([
-                        'name' => $this->getParam('name'),
-                        'email' => $this->getParam('email'),
-                        'message' => $this->getParam('message'),
-                    ]);
-                    $entry = $this->processEntityFiles($entry);
+            try {
+                $entry = $guestBookService->create([
+                    'name' => $this->getParam('name'),
+                    'email' => $this->getParam('email'),
+                    'message' => $this->getParam('message'),
+                ]);
+                $entry = $this->processEntityFiles($entry);
 
-                    if (
-                        (
-                            empty($_SERVER['HTTP_X_REQUESTED_WITH']) || $_SERVER['HTTP_X_REQUESTED_WITH'] !== 'XMLHttpRequest'
-                        ) && !empty($_SERVER['HTTP_REFERER'])
-                    ) {
-                        $this->response = $this->response->withHeader('Location', $_SERVER['HTTP_REFERER'])->withStatus(302);
-                    }
-
-                    $this->container->get(\App\Application\PubSub::class)->publish('common:guestbook:create', $entry);
-
-                    return $this->respondWithJson(['description' => 'Message added']);
-                } catch (MissingNameValueException|WrongNameValueException $e) {
-                    $this->addError('name', $e->getMessage());
-                } catch (MissingEmailValueException|WrongEmailValueException $e) {
-                    $this->addError('email', $e->getMessage());
-                } catch (MissingMessageValueException $e) {
-                    $this->addError('message', $e->getMessage());
+                if (
+                    (
+                        empty($_SERVER['HTTP_X_REQUESTED_WITH']) || $_SERVER['HTTP_X_REQUESTED_WITH'] !== 'XMLHttpRequest'
+                    ) && !empty($_SERVER['HTTP_REFERER'])
+                ) {
+                    $this->response = $this->response->withHeader('Location', $_SERVER['HTTP_REFERER'])->withStatus(302);
                 }
-            } else {
-                $this->addError('grecaptcha', 'EXCEPTION_WRONG_GRECAPTCHA');
+
+                $this->container->get(\App\Application\PubSub::class)->publish('common:guestbook:create', $entry);
+
+                return $this->respondWithJson(['description' => 'Message added']);
+            } catch (MissingNameValueException|WrongNameValueException $e) {
+                $this->addError('name', $e->getMessage());
+            } catch (MissingEmailValueException|WrongEmailValueException $e) {
+                $this->addError('email', $e->getMessage());
+            } catch (MissingMessageValueException $e) {
+                $this->addError('message', $e->getMessage());
             }
         }
 

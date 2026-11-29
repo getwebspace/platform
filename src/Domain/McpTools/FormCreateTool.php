@@ -31,7 +31,6 @@ class FormCreateTool extends AbstractMcpTool
                 'address' => $string + ['description' => 'Latin letters, digits and dashes, made of the title by default'],
                 'recipients' => ['type' => 'array', 'items' => $string, 'description' => 'E-mail addresses that get the submissions'],
                 'origins' => ['type' => 'array', 'items' => $string, 'description' => 'Sites allowed to send the form, e.g. https://example.com (empty - any)'],
-                'recaptcha' => ['type' => 'boolean', 'default' => true],
                 'send_copy_to_author' => ['type' => 'boolean', 'default' => false],
             ],
             'required' => ['title'],
@@ -47,7 +46,6 @@ class FormCreateTool extends AbstractMcpTool
         $form = $this->container->get(FormService::class)->create([
             'title' => $title,
             'address' => $this->buildAddress('', $title, $args['address'] ?? null),
-            'recaptcha' => (bool) ($args['recaptcha'] ?? true),
             'authorSend' => (bool) ($args['send_copy_to_author'] ?? false),
             'mailto' => $this->lines($args, 'recipients', fn (string $value) => filter_var($value, FILTER_VALIDATE_EMAIL) !== false, 'an e-mail address'),
             'origin' => $this->lines($args, 'origins', fn (string $value) => preg_match('#^https?://[\w.\-]+(:\d{1,5})?$#i', $value) === 1, 'an origin like https://example.com'),
@@ -89,7 +87,6 @@ class FormCreateTool extends AbstractMcpTool
             'address' => $form->address,
             'recipients' => array_values(array_filter((array) $form->mailto)),
             'origins' => array_values(array_filter((array) $form->origin)),
-            'recaptcha' => (bool) $form->recaptcha,
             'send_copy_to_author' => (bool) $form->authorSend,
         ];
     }

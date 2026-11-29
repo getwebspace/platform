@@ -22,7 +22,6 @@ class FormListTool extends AbstractMcpTool
                 'title' => $form->title,
                 'address' => $form->address,
                 'recipients' => array_values((array) $form->mailto),
-                'recaptcha' => (bool) $form->recaptcha,
                 'send_copy_to_author' => (bool) $form->authorSend,
                 'submissions' => $form->entries()->count(),
                 'last_submission' => ($last = $form->entries()->max('date')) ? datetime($last)->format('Y-m-d H:i') : null,

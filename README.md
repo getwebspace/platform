@@ -56,7 +56,6 @@ Built on open source technology, it provides both flexibility and accessibility.
     * Search API
     * Each public controller as API
     * Telemetry
-  - Included reCAPTCHA
   - Latest PHP version
   - Latest dependencies
   - Docker compatible

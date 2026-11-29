@@ -16,7 +16,6 @@ use Illuminate\Support\Collection;
  * @property string $address
  * @property string $template
  * @property string $templateFile
- * @property bool $recaptcha
  * @property bool $authorSend
  * @property array $origin
  * @property array $mailto
@@ -39,7 +38,6 @@ class Form extends Model
         'address',
         'template',
         'templateFile',
-        'recaptcha',
         'authorSend',
         'origin',
         'mailto',
@@ -53,7 +51,6 @@ class Form extends Model
         'address' => AddressUrl::class,
         'template' => 'string',
         'templateFile' => 'string',
-        'recaptcha' => Boolean::class,
         'authorSend' => Boolean::class,
         'origin' => 'string',
         'mailto' => 'string',
@@ -65,7 +62,6 @@ class Form extends Model
         'address' => '',
         'template' => '',
         'templateFile' => '',
-        'recaptcha' => true,
         'authorSend' => false,
         'origin' => '',
         'mailto' => '',

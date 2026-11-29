@@ -344,33 +344,12 @@ abstract class AbstractAction
     }
 
     /**
-     * Return recaptcha status if is enabled
+     * reCAPTCHA was removed (spam is stopped by FormGuard); kept so plugins that still call it do not break
+     *
+     * @deprecated always true
      */
     protected function isRecaptchaChecked(): bool
     {
-        if ($this->isPost() && $this->parameter('recaptcha_is_enabled', 'off') === 'on') {
-            $query = http_build_query([
-                'secret' => $this->parameter('recaptcha_private'),
-                'response' => $this->getParam('recaptcha', ''),
-                'remoteip' => $this->getRequestRemoteIP(),
-            ]);
-            $response = @file_get_contents('https://www.google.com/recaptcha/api/siteverify', false, stream_context_create([
-                'http' => [
-                    'method' => 'POST',
-                    'header' => "Content-Type: application/x-www-form-urlencoded\r\n" .
-                        'Content-Length: ' . mb_strlen($query) . "\r\n",
-                    'content' => $query,
-                    'timeout' => 10,
-                ],
-            ]));
-            $verify = $response !== false ? json_decode($response) : null;
-            $status = (bool) ($verify->success ?? false);
-
-            $this->logger->info('Check reCAPTCHA', ['status' => $status]);
-
-            return $status;
-        }
-
         return true;
     }
 

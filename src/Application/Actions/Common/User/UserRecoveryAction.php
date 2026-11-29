@@ -44,35 +44,31 @@ class UserRecoveryAction extends UserAction
         $sent = false;
 
         if ($this->isPost()) {
-            if ($this->isRecaptchaChecked()) {
-                $identifier = trim((string) $this->getParam('identifier', ''));
+            $identifier = trim((string) $this->getParam('identifier', ''));
 
-                if ($identifier === '') {
-                    $this->addError('identifier', 'EXCEPTION_UNIQUE_MISSING');
-                } else {
-                    try {
-                        /** @var User $user */
-                        $user = $this->userService->read([
-                            'identifier' => $identifier,
-                            'status' => \App\Domain\Casts\User\Status::WORK,
-                        ]);
-
-                        if ($user->email) {
-                            $this->container->get(\App\Application\PubSub::class)->publish(
-                                'common:user:recovery',
-                                ['user' => $user, 'token' => $this->issueToken($user)]
-                            );
-                        }
-                    } catch (UserNotFoundException $e) {
-                        // deliberately ignored, see below
-                    }
-
-                    // the answer is the same whether or not the account exists,
-                    // otherwise this page turns into a user directory
-                    $sent = true;
-                }
+            if ($identifier === '') {
+                $this->addError('identifier', 'EXCEPTION_UNIQUE_MISSING');
             } else {
-                $this->addError('grecaptcha', 'EXCEPTION_WRONG_GRECAPTCHA');
+                try {
+                    /** @var User $user */
+                    $user = $this->userService->read([
+                        'identifier' => $identifier,
+                        'status' => \App\Domain\Casts\User\Status::WORK,
+                    ]);
+
+                    if ($user->email) {
+                        $this->container->get(\App\Application\PubSub::class)->publish(
+                            'common:user:recovery',
+                            ['user' => $user, 'token' => $this->issueToken($user)]
+                        );
+                    }
+                } catch (UserNotFoundException $e) {
+                    // deliberately ignored, see below
+                }
+
+                // the answer is the same whether or not the account exists,
+                // otherwise this page turns into a user directory
+                $sent = true;
             }
         }
 

@@ -111,18 +111,6 @@
 
                                     <div class="col-span-12 md:col-span-6">
                                         {% include 'cup/form.twig' with {
-                                            'label': 'Enable reCAPTCHA verification'|locale,
-                                            'message': 'Ability to disable reCAPTCHA validation individually for the current form.<br/>Default: enabled'|locale,
-                                            'type': 'select',
-                                            'name': 'recaptcha',
-                                            'args': {
-                                                'option': _(['yes', 'no']),
-                                                'selected': item ? (item.recaptcha ? 'yes' : 'no') : 'yes'
-                                            }
-                                        } %}
-                                    </div>
-                                    <div class="col-span-12 md:col-span-6">
-                                        {% include 'cup/form.twig' with {
                                             'label': 'Usage page URLs'|locale,
                                             'message': 'Each new line must be a separate address of the page where the form is placed. Use the "*" character to specify any page address.'|locale,
                                             'type': 'textarea',

@@ -14,7 +14,11 @@ class Password implements CastsAttributes
     public function set($model, string $key, mixed $value, array $attributes): string
     {
         if ($value) {
-            return password_hash($value, PASSWORD_ARGON2ID);
+            // the tests make and check hundreds of passwords: at the cost of a real one that is ~130 ms each way
+            // (a hash carries its own cost, so a check of a cheap one is cheap too; real hashes are never touched)
+            $options = !empty($_ENV['TEST']) ? ['memory_cost' => 8, 'time_cost' => 1, 'threads' => 1] : [];
+
+            return password_hash($value, PASSWORD_ARGON2ID, $options);
         }
 
         return $model->password;

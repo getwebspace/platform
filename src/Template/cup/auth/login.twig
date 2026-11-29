@@ -20,7 +20,7 @@
 
                     <h1 class="text-2xl font-semibold tracking-tight">{{ 'Admin panel login'|locale }}</h1>
 
-                    <form method="post" data-grecaptcha class="mt-6 grid gap-4">
+                    <form method="post" class="mt-6 grid gap-4">
                         {% include 'cup/form.twig' with {
                             'label': 'Login/E-Mail/Phone'|locale,
                             'type': 'text',
@@ -40,7 +40,6 @@
             </div>
         </div>
 
-        {% include 'mixin/recaptcha.twig' %}
         {% include 'cup/_partials/overlays.twig' %}
     </body>
 {% endblock %}

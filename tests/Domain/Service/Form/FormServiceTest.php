@@ -44,7 +44,6 @@ class FormServiceTest extends TestCase
             'address' => implode('-', $this->getFaker()->words(4)),
             'template' => $this->getFaker()->word,
             'templateFile' => $this->getFaker()->word,
-            'recaptcha' => $this->getFaker()->boolean,
             'authorSend' => $this->getFaker()->boolean,
             'origin' => $this->getFaker()->domainName,
             'mailto' => $this->getFaker()->email,
@@ -57,7 +56,6 @@ class FormServiceTest extends TestCase
         $this->assertEquals($data['address'], $form->address);
         $this->assertEquals($data['template'], $form->template);
         $this->assertEquals($data['templateFile'], $form->templateFile);
-        $this->assertEquals($data['recaptcha'], $form->recaptcha);
         $this->assertEquals($data['authorSend'], $form->authorSend);
         $this->assertEquals([$data['origin']], $form->origin);
         $this->assertEquals([$data['mailto']], $form->mailto);
@@ -147,7 +145,6 @@ class FormServiceTest extends TestCase
             'address' => implode('-', $this->getFaker()->words(4)),
             'template' => $this->getFaker()->word,
             'templateFile' => $this->getFaker()->word,
-            'recaptcha' => $this->getFaker()->boolean,
             'authorSend' => $this->getFaker()->boolean,
             'origin' => $this->getFaker()->domainName,
             'mailto' => $this->getFaker()->email,
@@ -159,7 +156,6 @@ class FormServiceTest extends TestCase
             'address' => implode('-', $this->getFaker()->words(4)),
             'template' => $this->getFaker()->word,
             'templateFile' => $this->getFaker()->word,
-            'recaptcha' => $this->getFaker()->boolean,
             'authorSend' => $this->getFaker()->boolean,
             'origin' => $this->getFaker()->domainName,
             'mailto' => $this->getFaker()->email,
@@ -172,7 +168,6 @@ class FormServiceTest extends TestCase
         $this->assertEquals($data['address'], $form->address);
         $this->assertEquals($data['template'], $form->template);
         $this->assertEquals($data['templateFile'], $form->templateFile);
-        $this->assertEquals($data['recaptcha'], $form->recaptcha);
         $this->assertEquals($data['authorSend'], $form->authorSend);
         $this->assertEquals([$data['origin']], $form->origin);
         $this->assertEquals([$data['mailto']], $form->mailto);

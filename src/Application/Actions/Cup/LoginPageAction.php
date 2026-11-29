@@ -39,10 +39,6 @@ class LoginPageAction extends UserAction
         if ($this->isPost()) {
             if ($this->isThrottled(self::THROTTLE_SCOPE, $login, $ip)) {
                 $this->addError('identifier', 'EXCEPTION_TOO_MANY_ATTEMPTS');
-            } elseif (!$this->isRecaptchaChecked()) {
-                // used to be reported on plain GET as well, so the login page
-                // greeted every visitor with a captcha error
-                $this->addError('grecaptcha', 'EXCEPTION_WRONG_GRECAPTCHA');
             } else {
                 try {
                     $result = $this->auth->login(

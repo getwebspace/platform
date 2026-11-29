@@ -41,7 +41,7 @@ class UserLoginAction extends UserAction
 
             if ($this->isPost() && $this->isThrottled(self::THROTTLE_SCOPE, $login, $ip)) {
                 $this->addError($field, 'EXCEPTION_TOO_MANY_ATTEMPTS');
-            } elseif ($this->isPost() && $this->isRecaptchaChecked() || $this->isGet()) {
+            } else {
                 try {
                     $result = $this->auth->login(
                         $provider,
@@ -73,8 +73,6 @@ class UserLoginAction extends UserAction
                     $this->throttleHit(self::THROTTLE_SCOPE, $login, $ip);
                     $this->addError('password', $e->getMessage());
                 }
-            } else {
-                $this->addError('grecaptcha', 'EXCEPTION_WRONG_GRECAPTCHA');
             }
         }
 

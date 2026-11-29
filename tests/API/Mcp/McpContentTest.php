@@ -358,7 +358,7 @@ class McpContentTest extends McpTestCase
         $stored = $this->getService(FormService::class)->read(['uuid' => $form['uuid']]);
         $this->assertSame('', (string) $stored->getAttributes()['template']);
         $this->assertSame('', (string) $stored->getAttributes()['duplicate']);
-        [$error, $result] = $this->tool($full, 'form_update', ['uuid' => $form['uuid'], 'recipients' => ['a@example.com', 'b@example.com'], 'recaptcha' => false, 'duplicate' => 'https://evil.example']);
+        [$error, $result] = $this->tool($full, 'form_update', ['uuid' => $form['uuid'], 'recipients' => ['a@example.com', 'b@example.com'], 'duplicate' => 'https://evil.example']);
         $this->assertFalse($error, json_encode($result));
         $this->assertEquals('feedback', $result['address']);
         $this->assertEquals(['a@example.com', 'b@example.com'], $result['recipients']);

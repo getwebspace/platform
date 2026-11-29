@@ -63,10 +63,6 @@ class ReviewAction extends AbstractAction
             return $this->respondWithJson(['error' => 'Authorization required'])->withStatus(403);
         }
 
-        if (!$this->isRecaptchaChecked()) {
-            return $this->respondWithJson(['error' => 'EXCEPTION_WRONG_GRECAPTCHA'])->withStatus(400);
-        }
-
         $entityUuid = $this->resolveArg('uuid');
 
         if (!\Ramsey\Uuid\Uuid::isValid($entityUuid)) {

@@ -54,12 +54,6 @@ class UserConfirmationAction extends UserAction
             return $this->respondWithConfirmationTemplate('resend');
         }
 
-        if (!$this->isRecaptchaChecked()) {
-            $this->addError('grecaptcha', 'EXCEPTION_WRONG_GRECAPTCHA');
-
-            return $this->respondWithConfirmationTemplate('resend');
-        }
-
         $identifier = trim((string) $this->getParam('identifier', ''));
 
         if ($identifier === '') {

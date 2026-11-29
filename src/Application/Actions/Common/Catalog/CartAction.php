@@ -41,7 +41,7 @@ class CartAction extends CatalogAction
                 $data['comment'] = [$data['comment']];
 
                 foreach ($this->getParams() as $key => $value) {
-                    if (!in_array($key, array_merge(array_keys($data), ['recaptcha', 'payment']), true) && $value) {
+                    if (!in_array($key, array_merge(array_keys($data), ['payment']), true) && $value) {
                         $data['comment'][] = $key . ' ' . $value;
                     }
                 }
@@ -57,56 +57,52 @@ class CartAction extends CatalogAction
                 $data['delivery']['address'] = implode(', ', $data['delivery']['address']);
             }
 
-            if ($this->isRecaptchaChecked()) {
-                try {
-                    // check order limit for shipping day
-                    if (($limit = $this->parameter('catalog_order_limit', 0)) > 0) {
-                        $date = datetime($data['shipping'])->format(\App\Domain\References\Date::DATE);
+            try {
+                // check order limit for shipping day
+                if (($limit = $this->parameter('catalog_order_limit', 0)) > 0) {
+                    $date = datetime($data['shipping'])->format(\App\Domain\References\Date::DATE);
 
-                        if ($this->catalogOrderService->countShippingOn($date) >= $limit) {
-                            throw new OrderShippingLimitException();
-                        }
+                    if ($this->catalogOrderService->countShippingOn($date) >= $limit) {
+                        throw new OrderShippingLimitException();
                     }
-
-                    $order = $this->catalogOrderService->create($data);
-
-                    $this->container->get(\App\Application\PubSub::class)->publish('common:catalog:order:create', $order);
-
-                    // default redirect path
-                    $url = '/cart/done/' . $order->uuid;
-
-                    // if order has payment with plugin
-                    if (
-                        ($payment = $order->payment)
-                        && ($plugin = $payment->value('plugin', false)) !== false
-                    ) {
-                        $plugin = $this->container
-                            ->get('plugin')->get()
-                            ->firstWhere(fn ($_, $name) => str_ends_with($name, $plugin));
-
-                        if ($plugin instanceof AbstractPaymentPlugin) {
-                            if (($buf = $plugin->getRedirectURL($order))) {
-                                $url = $buf;
-                            }
-                        }
-                    }
-
-                    if (
-                        (empty($_SERVER['HTTP_X_REQUESTED_WITH']) || $_SERVER['HTTP_X_REQUESTED_WITH'] !== 'XMLHttpRequest') && !empty($_SERVER['HTTP_REFERER'])
-                    ) {
-                        $this->response = $this->response->withHeader('Location', $url)->withStatus(302);
-                    }
-
-                    return $this->respondWithJson(['redirect' => $url]);
-                } catch (WrongEmailValueException $e) {
-                    $this->addError('email', $e->getMessage());
-                } catch (WrongPhoneValueException $e) {
-                    $this->addError('phone', $e->getMessage());
-                } catch (OrderShippingLimitException $e) {
-                    $this->addError('shipping', $e->getMessage());
                 }
-            } else {
-                $this->addError('grecaptcha', 'EXCEPTION_WRONG_GRECAPTCHA');
+
+                $order = $this->catalogOrderService->create($data);
+
+                $this->container->get(\App\Application\PubSub::class)->publish('common:catalog:order:create', $order);
+
+                // default redirect path
+                $url = '/cart/done/' . $order->uuid;
+
+                // if order has payment with plugin
+                if (
+                    ($payment = $order->payment)
+                    && ($plugin = $payment->value('plugin', false)) !== false
+                ) {
+                    $plugin = $this->container
+                        ->get('plugin')->get()
+                        ->firstWhere(fn ($_, $name) => str_ends_with($name, $plugin));
+
+                    if ($plugin instanceof AbstractPaymentPlugin) {
+                        if (($buf = $plugin->getRedirectURL($order))) {
+                            $url = $buf;
+                        }
+                    }
+                }
+
+                if (
+                    (empty($_SERVER['HTTP_X_REQUESTED_WITH']) || $_SERVER['HTTP_X_REQUESTED_WITH'] !== 'XMLHttpRequest') && !empty($_SERVER['HTTP_REFERER'])
+                ) {
+                    $this->response = $this->response->withHeader('Location', $url)->withStatus(302);
+                }
+
+                return $this->respondWithJson(['redirect' => $url]);
+            } catch (WrongEmailValueException $e) {
+                $this->addError('email', $e->getMessage());
+            } catch (WrongPhoneValueException $e) {
+                $this->addError('phone', $e->getMessage());
+            } catch (OrderShippingLimitException $e) {
+                $this->addError('shipping', $e->getMessage());
             }
         }
 
