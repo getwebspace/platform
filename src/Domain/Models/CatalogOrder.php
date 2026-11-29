@@ -19,7 +19,7 @@ use Illuminate\Support\Collection;
  * @property string $status_uuid
  * @property string $payment_uuid
  * @property array $delivery
- * @property string $shipping
+ * @property null|\DateTime $shipping
  * @property string $comment
  * @property string $phone
  * @property string $email
