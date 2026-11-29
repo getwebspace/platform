@@ -1,7 +1,7 @@
 {% extends 'cup/layout.twig' %}
 
 {% block heading %}{{ 'Control Panel'|locale }}{% endblock %}
-{% block subheading %}{{ 'Welcome'|locale }}, {{ user.name('full') ?: user.username }} &middot; {{ 'now'|df('l, d F Y') }}{% endblock %}
+{% block subheading %}{{ 'Welcome'|locale }}, {{ user.name('full') ?: user.username }} &middot; {{ ('now'|df('l'))|locale }}, {{ 'now'|df('j') }} {{ ('now'|df('F'))|locale }} {{ 'now'|df('Y') }}{% endblock %}
 {% block actions %}
     {% import 'mixin/ui/button.twig' as ui %}
     {% if enabled.publication %}{{ ui.button('Publication'|locale, 'outline', 'md', 'plus', '/cup/publication/add') }}{% endif %}

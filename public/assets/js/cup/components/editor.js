@@ -81,7 +81,8 @@
         };
 
         let editor = Jodit.make(el, {
-            language: el.dataset.language || 'en',
+            // Jodit knows 'ru' and 'ua', not 'ru-RU' / 'uk-UA'
+            language: ({uk: 'ua'})[(el.dataset.language || 'en').slice(0, 2).toLowerCase()] || (el.dataset.language || 'en').slice(0, 2).toLowerCase(),
             theme: document.documentElement.classList.contains('dark') ? 'dark' : 'default',
             // data-fill (the only field of a page): as tall as the window; otherwise a fixed height
             height: el.dataset.fill !== undefined ? Math.max(300, window.innerHeight - 380) : 300,

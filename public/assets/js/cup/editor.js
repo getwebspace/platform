@@ -305,7 +305,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     };
 
     const removeFile = async (path) => {
-        if (!(await Alpine.store('confirm').ask(T.confirmDelete + ' ' + path, T.del))) { return; }
+        if (!(await Alpine.store('confirm').ask(path + ': ' + T.confirmDelete, T.del))) { return; }
 
         let data = await post(path, {save: 'delete'});
 
