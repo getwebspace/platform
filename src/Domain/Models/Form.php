@@ -76,14 +76,30 @@ class Form extends Model
     protected function origin(): Attribute
     {
         return Attribute::make(
-            get: fn ($value) => explode(PHP_EOL, (string) $value),
+            get: fn ($value) => static::lines($value),
         );
     }
 
     protected function mailto(): Attribute
     {
         return Attribute::make(
-            get: fn ($value) => explode(PHP_EOL, (string) $value),
+            get: fn ($value) => static::lines($value),
         );
+    }
+
+    /**
+     * A list kept as a text: a line each; an older record may hold a JSON array of the lines (`["a@b.c"]`)
+     *
+     * @return array<int, string>
+     */
+    protected static function lines(mixed $value): array
+    {
+        $value = trim((string) $value);
+
+        if (str_starts_with($value, '[') && is_array($decoded = json_decode($value, true))) {
+            return array_values(array_map('strval', $decoded));
+        }
+
+        return explode(PHP_EOL, $value);
     }
 }

@@ -1,7 +1,7 @@
-{# Save buttons of a form (in the card footer). Component "formSave": Ctrl+S saves and stays (the floppy), Ctrl+Shift+S saves and closes, unsaved changes are warned about. #}
-<div class="inline-flex" data-form-save x-data="formSave" x-init="init()">
+{# Save buttons of a form (in the card footer; `full: true` in a side card: the whole width). Component "formSave": Ctrl+S saves and stays (the floppy), Ctrl+Shift+S saves and closes, unsaved changes are warned about. #}
+<div class="{{ full|default(false) ? 'flex w-full' : 'inline-flex' }}" data-form-save x-data="formSave" x-init="init()">
     <button type="submit" name="save" value="exit" title="{{ 'Save and close'|locale }} (Ctrl+Shift+S)"
-        class="inline-flex h-9 cursor-pointer items-center justify-center rounded-l-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">
+        class="inline-flex h-9 {{ full|default(false) ? 'flex-1' : '' }} cursor-pointer items-center justify-center rounded-l-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">
         {{ 'Save'|locale }}
     </button>
     <button type="submit" name="save" data-form-save-stay title="{{ 'Save and stay'|locale }} (Ctrl+S)" aria-label="{{ 'Save and stay'|locale }}"

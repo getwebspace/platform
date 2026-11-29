@@ -303,7 +303,7 @@
 
         <aside class="grid gap-6 xl:sticky xl:top-20">
             <section class="rounded-xl border bg-card p-4 text-card-foreground shadow-sm">
-                {% include "cup/form-save.twig" %}
+                {% include "cup/form-save.twig" with {full: true} %}
             </section>
             <section class="rounded-xl border bg-card text-card-foreground shadow-sm">
                 <header class="border-b px-4 py-3 text-sm font-semibold">{{ 'Account'|locale }}</header>

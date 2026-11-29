@@ -132,3 +132,51 @@ test('the file editor fills the window: the page does not scroll, the status bar
         expect(m.bottom).toBe(m.h);
     }
 });
+
+test('the file editor: a hidden explorer gives its place to the editor, the buttons are one line, the code follows the width', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/cup/editor');
+    await expect(page.locator('[data-file]').first()).toBeVisible();
+    await page.locator('[data-file]').first().click();
+    await expect(page.locator('.vsc-tab')).toBeVisible();
+
+    const widths = () => page.evaluate(() => {
+        const vsc = document.querySelector('.vsc')!.getBoundingClientRect().width;
+        const main = document.querySelector('.vsc-main')!.getBoundingClientRect().width;
+        const cm = document.querySelector('.CodeMirror')!.getBoundingClientRect().width;
+        return { vsc, main, cm };
+    });
+    const before = await widths();
+    await page.locator('[data-act="sidebar"]').first().click();
+    await page.waitForTimeout(300);
+    const after = await widths();
+    expect(after.main, 'the editor takes the room of the hidden explorer').toBeGreaterThan(before.main + 200);
+    expect(after.main).toBeGreaterThan(after.vsc - 60);
+    expect(after.cm, 'the code fills the editor').toBeGreaterThan(after.main - 4);
+
+    // Save / Save all: an icon and a text in one line
+    const heights = await page.locator('.vsc-actions button').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
+    for (const h of heights) expect(h).toBeLessThanOrEqual(30);
+
+    await page.setViewportSize({ width: 1500, height: 800 });
+    await page.waitForTimeout(300);
+    const wide = await widths();
+    expect(wide.cm).toBeGreaterThan(after.cm + 100);
+});
+
+test('the counter of a client-side list does not move the search field', async ({ page }) => {
+    for (const url of ['/cup/reference/manufacturer', '/cup/reference/currencies', '/cup/catalog/attribute', '/cup/reference/countries', '/cup/catalog/category', '/cup/user/group']) {
+        await page.goto(url);
+        const input = page.locator('[data-table] [x-ref=input]').first();
+        if (!(await input.isVisible().catch(() => false))) continue;
+        const box = async () => (await input.locator('xpath=ancestor::div[contains(@class,"min-w-0")][1]').boundingBox())!;
+        const before = await box();
+        await input.fill('zzz-no-such-row');
+        await page.waitForTimeout(300);
+        const after = await box();
+        expect(after.x, url).toBeCloseTo(before.x, 0);
+        expect(after.width, url).toBeCloseTo(before.width, 0);
+        return;
+    }
+    test.skip(true, 'no list with a search bar here');
+});

@@ -450,6 +450,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // ---- start ---------------------------------------------------------------------------------------------------
     renderTree();
+    // the size of the pane changes with the explorer, the window and the width of the labels: the editor follows
+    new ResizeObserver(() => cm.refresh()).observe(el.cm);
+
     refresh();
 
     let saved = store.get(), first = CFG.open || saved.active;

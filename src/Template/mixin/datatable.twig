@@ -32,10 +32,14 @@
             </button>
         </div>
 
-        <span class="text-xs text-muted-foreground" x-text="counter"></span>
-
         {% if search is not defined or search or filters|default([]) %}
-            {% include 'mixin/ui/token-filter.twig' with {server: false} only %}
+            {# the counter sits inside the field, at its right: it does not push the field when it appears #}
+            <div class="relative flex min-w-0 flex-1">
+                {% include 'mixin/ui/token-filter.twig' with {server: false} only %}
+                <span x-cloak x-show="counter" class="pointer-events-none absolute top-1/2 right-16 -translate-y-1/2 rounded bg-background px-1 text-xs whitespace-nowrap text-muted-foreground" x-text="counter"></span>
+            </div>
+        {% else %}
+            <span class="text-xs text-muted-foreground" x-text="counter"></span>
         {% endif %}
     </div>
 

@@ -62,6 +62,19 @@ class FormServiceTest extends TestCase
         $this->assertEquals($data['duplicate'], $form->duplicate);
     }
 
+    public function testRecipientsKeptAsAJsonArrayAreReadAsLines(): void
+    {
+        // an older record: the addresses as a JSON array in the text column
+        $form = $this->service->create(['title' => 'Json ' . uniqid(), 'address' => 'json-' . uniqid(), 'mailto' => '["info@example.com","sales@example.com"]', 'origin' => '["example.com"]']);
+
+        $this->assertSame(['info@example.com', 'sales@example.com'], $form->mailto);
+        $this->assertSame(['example.com'], $form->origin);
+
+        // and the plain text, a line each, stays as it was
+        $plain = $this->service->create(['title' => 'Plain ' . uniqid(), 'address' => 'plain-' . uniqid(), 'mailto' => "a@example.com\nb@example.com"]);
+        $this->assertSame(['a@example.com', 'b@example.com'], $plain->mailto);
+    }
+
     public function testCreateWithMissingTitleValue(): void
     {
         $this->expectException(MissingTitleValueException::class);

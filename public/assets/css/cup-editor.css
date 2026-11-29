@@ -17,6 +17,13 @@
 .vsc button { background: none; border: 0; color: inherit; cursor: pointer; padding: 0; font: inherit; }
 .vsc kbd { background: #3a3a3a; color: #ddd; border-radius: 3px; padding: 1px 6px; font-size: 11px; box-shadow: none; }
 
+/* the four columns are named: a hidden explorer must not let the editor slide into its column */
+.vsc-activity { grid-column: 1; }
+.vsc-side { grid-column: 2; }
+.vsc-resize { grid-column: 3; }
+.vsc-main { grid-column: 4; }
+.vsc:has(.vsc-side.is-hidden) { grid-template-columns: 48px 0 0 1fr; }
+
 /* activity bar */
 .vsc-activity { grid-row: 1; background: var(--bg-act); display: flex; flex-direction: column; align-items: center; padding-top: 6px; }
 .vsc-activity button { width: 48px; height: 48px; color: #858585; font-size: 20px; border-left: 2px solid transparent; }
@@ -51,7 +58,8 @@
 .vsc-tabbar { display: flex; background: var(--bg-side); flex: none; min-height: 35px; }
 .vsc-tabs { display: flex; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: thin; }
 .vsc-actions { display: flex; align-items: center; gap: 4px; padding: 0 8px; flex: none; }
-.vsc-actions button { height: 26px; padding: 0 10px; border-radius: 3px; color: var(--fg); font-size: 12px; white-space: nowrap; }
+.vsc-actions button { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 3px; color: var(--fg); font-size: 12px; white-space: nowrap; }
+.vsc-actions button svg { flex: none; }
 .vsc-actions button:not(:disabled):hover { background: #3a3a3a; color: #fff; }
 .vsc-actions button:not(:disabled) i { color: #75beff; }
 .vsc-actions button:disabled { opacity: .4; cursor: default; }
@@ -129,6 +137,7 @@
 
 @media (max-width: 856px) {
     .vsc { grid-template-columns: 40px 200px 4px 1fr; }
+    .vsc:has(.vsc-side.is-hidden) { grid-template-columns: 40px 0 0 1fr; }
 }
 
 /* inline svg icons instead of font glyphs */

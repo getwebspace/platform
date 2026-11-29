@@ -153,3 +153,6 @@ main form .CodeMirror {
 }
 main form .CodeMirror-gutters { background: var(--muted); border-right: 1px solid var(--border); border-radius: var(--radius-md) 0 0 var(--radius-md); }
 main form .CodeMirror-focused { border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 30%, transparent); }
+
+/* fields that follow one another in a column (name, surname, patronymic) keep a gap */
+main form [data-input] + [data-input] { margin-top: 1rem; }
