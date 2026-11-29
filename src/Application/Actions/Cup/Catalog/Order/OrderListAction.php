@@ -77,9 +77,12 @@ class OrderListAction extends CatalogAction
             $criteria = $window['read'];
         }
 
+        // the total is filled by the read, so the list goes first
+        $list = $this->catalogOrderService->read($criteria);
+
         return [
             'pager' => $window ? $this->listPager($window['state'], $window['total']) : null,
-            'list' => $this->catalogOrderService->read($criteria),
+            'list' => $list,
             'period' => $period,
             'date' => ['from' => $range[0], 'to' => $range[1]],
             'q' => $q,

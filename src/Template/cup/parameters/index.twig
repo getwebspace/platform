@@ -2,6 +2,15 @@
 
 {% block heading %}{{ 'Settings'|locale }}{% endblock %}
 
+{% block actions %}
+    {# the search is in the header, the page of the settings takes its words by events #}
+    <div class="relative w-72 max-w-full" x-data>
+        <span class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground">{{ icon('search', 'size-4') }}</span>
+        <input type="search" @input.debounce.200ms="$dispatch('settings-search', $event.target.value)" @keydown.enter.prevent="$dispatch('settings-next')" autocomplete="off" placeholder="{{ 'Search settings'|locale }}"
+            class="h-9 w-full rounded-md border border-input bg-transparent pr-3 pl-9 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none">
+    </div>
+{% endblock %}
+
 {% block content %}
     {# the sections of the settings: id => label; each one is a partial in cup/parameters/section/ #}
     {% set nav_groups = [
@@ -31,15 +40,9 @@
         ]},
     ] %}
 
-    <form method="post" x-data="settingsPage({{ {changed: 'Changed'|locale}|json_encode }})" x-init="init()" class="grid items-start gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
+    <form method="post" x-data="settingsPage({{ {changed: 'Changed'|locale}|json_encode }})" x-init="init()" @settings-search.window="query = $event.detail" @settings-next.window="next()" class="grid items-start gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
         {# --- navigation: search and the list of sections ------------------------------- #}
         <aside class="grid gap-4 lg:sticky lg:top-20">
-            <div class="relative">
-                <span class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground">{{ icon('search', 'size-4') }}</span>
-                <input type="search" x-model.debounce.200ms="query" @keydown.enter.prevent="next()" autocomplete="off" placeholder="{{ 'Search settings'|locale }}"
-                    class="h-9 w-full rounded-md border border-input bg-transparent pr-3 pl-9 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none">
-            </div>
-
             {# a phone: one select instead of the list of sections #}
             <select data-native class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs lg:hidden" aria-label="{{ 'Settings'|locale }}" :value="section" @change="open($event.target.value)">
                 {% for group in nav_groups %}

@@ -192,3 +192,30 @@ test('the icons of the file editor sit in the middle of their buttons', async ({
     expect(offsets.length).toBeGreaterThan(3);
     for (const o of offsets) expect(o).toBeLessThanOrEqual(2);
 });
+
+test('the order list counts the rows it shows', async ({ page }) => {
+    await page.goto('/cup/catalog/order?period=all');
+    const rows = await page.locator('main table tbody tr').count();
+    const title = await page.locator('h1').first().innerText();
+    expect(Number(title.match(/\((\d+)\)/)?.[1])).toBeGreaterThanOrEqual(rows);
+    if (rows) await expect(page.getByText(/Нет данных|No data/)).toBeHidden();
+});
+
+test('the address of a publication stands level with its title', async ({ page, isMobile }) => {
+    test.skip(!!isMobile);
+    await page.goto('/cup/publication/add');
+    const a = await page.locator('[name=title]').boundingBox();
+    const b = await page.locator('[name=address]').boundingBox();
+    expect(Math.abs(a!.y - b!.y)).toBeLessThanOrEqual(1);
+});
+
+test('the search of the settings is in the header and finds a field', async ({ page, isMobile }) => {
+    test.skip(!!isMobile);
+    await page.goto('/cup/parameters');
+    const search = page.locator('header ~ * input[type=search], main input[type=search]').first();
+    const head = await page.locator('h1').first().boundingBox();
+    const box = await search.boundingBox();
+    expect(Math.abs(box!.y + box!.height / 2 - (head!.y + head!.height / 2))).toBeLessThan(30);
+    await search.fill('mail');
+    await expect(page.locator('.settings-found').first()).toBeVisible();
+});
