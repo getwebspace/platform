@@ -30,3 +30,4 @@
 # admin panel CSS: built by bin/css.sh and the Dockerfile, never committed
 /.tools
 /public/assets/cup
+/var/phpunit-*
