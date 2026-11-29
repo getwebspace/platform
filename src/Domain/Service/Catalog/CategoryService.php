@@ -220,10 +220,12 @@ class CategoryService extends AbstractService
      * The tree of shown categories with the number of products in each and a picture.
      *
      * A node is `['category' => CatalogCategory, 'uuid', 'title', 'address', 'image' => ?File,
-     * 'own_count', 'count', 'children' => [nodes]]`. `count` is what the category page lists:
+     * 'own_count', 'count', 'children' => [nodes]]`. `image` is the category's own first picture, else the
+     * first photo of its products, else the picture of its first subcategory that has one.
+     * `count` is what the category page lists:
      * the products of the category and, when it allows nested ones, of everything below it.
      * A hidden or removed category takes its whole branch with it, as it does on the site.
-     * Two queries for the whole tree, whatever its size.
+     * Three or four queries for the whole tree, whatever its size.
      *
      * @param null|string $root uuid or address of the category to start under, the top level by default
      */
@@ -245,12 +247,44 @@ class CategoryService extends AbstractService
             ->groupBy('category_uuid')
             ->pluck('total', 'category_uuid');
 
+        $isImage = fn ($file) => str_starts_with((string) $file->type, 'image/');
+
+        // a category without a picture of its own shows the first photo of its products
+        $bare = $shown->reject(fn (CatalogCategory $category) => $category->files->contains($isImage))->pluck('uuid')->all();
+        $photos = [];
+
+        if ($bare) {
+            $first = [];
+            $rows = \App\Domain\Models\File::query()
+                ->toBase()
+                ->join('file_related as fr', 'fr.file_uuid', '=', 'file.uuid')
+                ->join('catalog_product as cp', 'cp.uuid', '=', 'fr.entity_uuid')
+                ->where('fr.object_type', \App\Domain\Models\CatalogProduct::class)
+                ->where('cp.status', \App\Domain\Casts\Catalog\Status::WORK)
+                ->whereIn('cp.category_uuid', $bare)
+                ->where('file.type', 'like', 'image/%')
+                ->orderBy('fr.order')
+                ->get(['file.uuid as file_uuid', 'cp.category_uuid']);
+
+            foreach ($rows as $row) {
+                $first[$row->category_uuid] ??= $row->file_uuid;
+            }
+
+            if ($first) {
+                $files = \App\Domain\Models\File::query()->whereIn('uuid', array_unique($first))->get()->keyBy('uuid');
+
+                foreach ($first as $category => $file) {
+                    $photos[$category] = $files[$file] ?? null;
+                }
+            }
+        }
+
         $byParent = [];
         foreach ($shown as $category) {
             $byParent[(string) ($category->getAttributes()['parent_uuid'] ?? '')][] = $category;
         }
 
-        $build = function (CatalogCategory $category) use (&$build, $byParent, $own): array {
+        $build = function (CatalogCategory $category) use (&$build, $byParent, $own, $isImage, $photos): array {
             $children = array_map($build, $byParent[$category->uuid] ?? []);
             $count = (int) ($own[$category->uuid] ?? 0);
 
@@ -263,7 +297,7 @@ class CategoryService extends AbstractService
                 'uuid' => $category->uuid,
                 'title' => $category->title,
                 'address' => $category->address,
-                'image' => $category->files->first(fn ($file) => str_starts_with((string) $file->type, 'image/')),
+                'image' => $category->files->first($isImage) ?? ($photos[$category->uuid] ?? null) ?? (array_values(array_filter(array_column($children, 'image')))[0] ?? null),
                 'own_count' => (int) ($own[$category->uuid] ?? 0),
                 'count' => $count,
                 'children' => $children,

@@ -281,4 +281,33 @@ class CategoryServiceTest extends TestCase
         $this->assertSame('pic', $tree[0]['image']->name, 'a document is not a picture');
         $this->assertSame('/uploads/salt/pic.png', $tree[0]['image']->public_path());
     }
+
+    public function testTreeGivesAPhotoOfProductsToACategoryWithoutOne(): void
+    {
+        $service = $this->getService(CategoryService::class);
+        $products = $this->getService(\App\Domain\Service\Catalog\ProductService::class);
+        $parent = $service->create(['title' => 'Parent', 'address' => 'parent', 'order' => 1]);
+        $child = $service->create(['title' => 'Child', 'address' => 'child', 'parent_uuid' => $parent->uuid, 'order' => 1]);
+        $own = $service->create(['title' => 'Own', 'address' => 'own', 'order' => 2]);
+        $empty = $service->create(['title' => 'Empty', 'address' => 'empty', 'order' => 3]);
+
+        $picture = function (string $name, $owner) {
+            $file = new \App\Domain\Models\File();
+            $file->fill(['name' => $name, 'ext' => 'png', 'type' => 'image/png; charset=binary', 'size' => 1, 'salt' => 'salt', 'hash' => $name]);
+            $file->save();
+            $owner->files()->attach($file->uuid, ['comment' => '', 'order' => 0]);
+        };
+
+        $picture('mine', $own);
+        $picture('own-product', $products->create(['title' => 'P1', 'category_uuid' => $own->uuid]));
+        $picture('child-product', $products->create(['title' => 'P2', 'category_uuid' => $child->uuid]));
+
+        $tree = $service->tree();
+        $nodes = array_column($tree, null, 'address');
+
+        $this->assertSame('mine', $nodes['own']['image']->name, 'a picture of its own wins over a photo of a product');
+        $this->assertSame('child-product', $nodes['parent']['children'][0]['image']->name, 'the photo of a product');
+        $this->assertSame('child-product', $nodes['parent']['image']->name, 'a category without products takes the picture of its subcategory');
+        $this->assertNull($nodes['empty']['image']);
+    }
 }
