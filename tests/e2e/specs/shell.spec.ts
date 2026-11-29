@@ -180,3 +180,15 @@ test('the counter of a client-side list does not move the search field', async (
     }
     test.skip(true, 'no list with a search bar here');
 });
+
+test('the icons of the file editor sit in the middle of their buttons', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/cup/editor');
+    await expect(page.locator('[data-file]').first()).toBeVisible();
+    const offsets = await page.evaluate(() => [...document.querySelectorAll('.vsc-activity button, .vsc-side-head button')].map((b) => {
+        const bb = b.getBoundingClientRect(), s = b.querySelector('svg')!.getBoundingClientRect();
+        return Math.max(Math.abs(s.x + s.width / 2 - (bb.x + bb.width / 2)), Math.abs(s.y + s.height / 2 - (bb.y + bb.height / 2)));
+    }));
+    expect(offsets.length).toBeGreaterThan(3);
+    for (const o of offsets) expect(o).toBeLessThanOrEqual(2);
+});

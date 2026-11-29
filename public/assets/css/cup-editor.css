@@ -26,7 +26,7 @@
 
 /* activity bar */
 .vsc-activity { grid-row: 1; background: var(--bg-act); display: flex; flex-direction: column; align-items: center; padding-top: 6px; }
-.vsc-activity button { width: 48px; height: 48px; color: #858585; font-size: 20px; border-left: 2px solid transparent; }
+.vsc-activity button { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; color: #858585; font-size: 20px; border-left: 2px solid transparent; }
 .vsc-activity button:hover, .vsc-activity button.active { color: #fff; }
 .vsc-activity button.active { border-left-color: #fff; }
 
@@ -34,7 +34,7 @@
 .vsc-side { grid-row: 1; background: var(--bg-side); display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
 .vsc-side.is-hidden, .vsc-side.is-hidden + .vsc-resize { display: none; }
 .vsc-side-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px 4px 20px; font-size: 11px; letter-spacing: .5px; text-transform: uppercase; color: var(--fg); }
-.vsc-side-head button { width: 22px; height: 22px; color: var(--fg-dim); border-radius: 3px; }
+.vsc-side-head button { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; color: var(--fg-dim); border-radius: 3px; }
 .vsc-side-head button:hover { background: #3a3a3a; color: #fff; }
 .vsc-filter { padding: 4px 10px 6px; }
 .vsc-filter input { width: 100%; background: #3c3c3c; border: 1px solid transparent; color: var(--fg); padding: 3px 8px; border-radius: 2px; outline: 0; font-size: 12px; }
