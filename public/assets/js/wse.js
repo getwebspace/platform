@@ -5,14 +5,14 @@ if (window.loader === undefined) {
             await window.loader.load(url);
         }
     }
-    window.loader.loaded = new Set();
+    // url => the promise of its loading: a second request for a file that is still loading waits for the same load
+    window.loader.loaded = new Map();
     window.loader.load = url => {
-        return new Promise(resolve => {
-            if (window.loader.loaded.has(url)) {
-                return resolve();
-            }
-            window.loader.loaded.add(url);
+        if (window.loader.loaded.has(url)) {
+            return window.loader.loaded.get(url);
+        }
 
+        let promise = new Promise(resolve => {
             let el;
             switch (true) {
                 case url.endsWith('.css') || url.includes('.css'): {
@@ -30,8 +30,13 @@ if (window.loader === undefined) {
                 }
             }
 
+            el.onerror = () => resolve();
             document.body.appendChild(el);
         });
+
+        window.loader.loaded.set(url, promise);
+
+        return promise;
     };
 }
 

@@ -40,3 +40,13 @@ for (const url of ['/cup/page/add']) {
         expect(over, 'px below the window').toBeLessThanOrEqual(0);
     });
 }
+
+test('"go to another page" hints use the in-app dialog, not the browser one', async ({ page }) => {
+    let native = 0;
+    page.on('dialog', (d) => { native++; d.dismiss(); });
+    await page.goto('/cup/publication/add');
+    await page.locator('a[href="/cup/publication/category/add"]').first().click();
+    await expect(page.getByText(/another page|другую страницу|іншу сторінку/i).first()).toBeVisible();
+    expect(native, 'a native confirm() opened').toBe(0);
+    await page.getByRole('button', { name: /^(cancel|отмена|скасувати)$/i }).click();
+});

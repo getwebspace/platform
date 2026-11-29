@@ -105,7 +105,7 @@
                                     'type': 'select',
                                     'name': 'attributes[]',
                                     'message': 'Specify individual attributes for the category'|locale ~
-                                    '<a href="/cup/catalog/attribute/add" class="inline-flex items-center gap-1 text-xs text-primary hover:underline mr-1 float-right" onclick="return confirm(\'' ~ ('Are you sure you want to go to another page?'|locale) ~ '\');">' ~ icon('plus', 'size-4') ~ ' ' ~ ('Create attribute'|locale) ~ '</a>',
+                                    '<a href="/cup/catalog/attribute/add" class="inline-flex items-center gap-1 text-xs text-primary hover:underline mr-1 float-right" data-confirm="' ~ ('Are you sure you want to go to another page?'|locale|e('html_attr')) ~ '">' ~ icon('plus', 'size-4') ~ ' ' ~ ('Create attribute'|locale) ~ '</a>',
                                     'args': {
                                         'multiple': true,
                                         'option': attributes.sortBy('title').pluck('title', 'uuid').all(),

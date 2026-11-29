@@ -225,11 +225,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         activate(path);
     };
 
-    const closeTab = (path) => {
+    const closeTab = async (path) => {
         let i = tabs.findIndex((t) => t.path === path);
 
         if (i < 0) { return; }
-        if (dirty(tabs[i]) && !confirm(T.confirmClose)) { return; }
+        if (dirty(tabs[i]) && !(await Alpine.store('confirm').ask(T.confirmClose))) { return; }
         tabs.splice(i, 1);
         if (active === path) {
             active = null;
@@ -305,7 +305,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     };
 
     const removeFile = async (path) => {
-        if (!confirm(T.confirmDelete + '\n' + path)) { return; }
+        if (!(await Alpine.store('confirm').ask(T.confirmDelete + ' ' + path, T.del))) { return; }
 
         let data = await post(path, {save: 'delete'});
 
