@@ -40,7 +40,7 @@
 
                         <div class="grid grid-cols-12 gap-4 not-last:mb-4">
                             {% for key, field in fields %}
-                                <div class="col-md-{{ field[2] }}">
+                                <div class="col-span-12 md:col-span-{{ field[2] }}">
                                     {% include 'cup/form.twig' with {
                                         'label': field[0]|locale,
                                         'type': 'text',

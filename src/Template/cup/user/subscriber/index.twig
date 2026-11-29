@@ -4,7 +4,7 @@
 
 {% block actions %}
     {% import 'mixin/ui/button.twig' as ui %}
-    {{ ui.button('Add address'|locale, 'default', 'md', 'plus', attrs={'x-data': '', '@click': "$dispatch('modal-open', 'subscriber')"}) }}
+    {{ ui.button('Create'|locale, 'default', 'md', 'plus', attrs={'x-data': '', '@click': "$dispatch('modal-open', 'subscriber')"}) }}
 {% endblock %}
 
 {% block content %}

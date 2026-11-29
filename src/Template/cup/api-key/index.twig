@@ -9,9 +9,8 @@
 
 {% block content %}
     {% if not list.count() %}
-        {% embed 'mixin/ui/alert.twig' with {variant: 'default'} %}
-            {% block body %}{{ 'No API keys yet, requests need one only when "API access" is set to "key" or the entity requires write access'|locale }}{% endblock %}
-        {% endembed %}
+        {% import 'mixin/ui/empty.twig' as empty %}
+        {{ empty.card('No data'|locale, 'No API keys yet, requests need one only when "API access" is set to "key" or the entity requires write access'|locale) }}
     {% else %}
         {% embed 'mixin/datatable.twig' %}
             {% block thead %}

@@ -24,3 +24,25 @@ for (const form of forms) {
         log.assertClean();
     });
 }
+
+// the "nothing here" state and the create button are the same everywhere
+test('empty states share one look', async ({ page }) => {
+    for (const url of ['/cup/schedule', '/cup/api-key', '/cup/user/subscriber']) {
+        await page.goto(url);
+        await expect(page.locator('main svg[class*="opacity-40"]:visible').first(), url).toBeVisible();
+    }
+});
+
+test('the create buttons of the references are all plain "Create"', async ({ page }) => {
+    for (const ref of ['documents', 'payments', 'order-status', 'stock-status', 'countries', 'requisites']) {
+        await page.goto(`/cup/reference/${ref}`);
+        await expect(page.locator(`main a[href="/cup/reference/${ref}/add"]`).first(), ref).toHaveText(/^\s*(create|создать|створити)\s*$/i);
+    }
+});
+
+test('the requisites form lays its fields out in a grid', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/cup/reference/requisites/add');
+    const widths = await page.locator('main input[name^="value["]').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
+    expect(Math.min(...widths), 'a field is squeezed').toBeGreaterThan(120);
+});

@@ -62,9 +62,7 @@
             {% endif %}
         </div>
     {% else %}
-        <div class="rounded-xl border bg-card p-10 text-center">
-            <p class="font-medium">{{ 'Nothing to show at the moment'|locale }}</p>
-            <p class="mt-2 text-sm text-muted-foreground">{{ 'Try visiting this section later..'|locale }}</p>
-        </div>
+        {% import 'mixin/ui/empty.twig' as empty %}
+        {{ empty.card('Nothing to show at the moment'|locale, 'Try visiting this section later..'|locale) }}
     {% endif %}
 {% endblock %}

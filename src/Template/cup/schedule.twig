@@ -1,10 +1,11 @@
 {% extends 'cup/layout.twig' %}
 
-{% block heading %}{{ 'Scheduled jobs'|locale }}{% endblock %}
+{% block heading %}{{ 'Scheduled jobs'|locale }} ({{ jobs|length }}){% endblock %}
 
 {% block content %}
     {% if jobs is empty %}
-        <div class="flex flex-col items-center gap-2 rounded-xl border bg-card px-4 py-14 text-sm text-muted-foreground">{{ icon('inbox', 'size-8 opacity-40') }}{{ 'No scheduled jobs'|locale }}</div>
+        {% import 'mixin/ui/empty.twig' as empty %}
+        {{ empty.card('No scheduled jobs'|locale) }}
     {% else %}
         {% import 'mixin/ui/badge.twig' as badge %}
         {% import 'mixin/ui/button.twig' as ui %}
