@@ -10,90 +10,98 @@
     {{ ui.button('Create order'|locale, 'default', 'md', 'plus', '/cup/catalog/order/add') }}
 {% endblock %}
 
-{% block content %}
+{# the heading and the filter sit in the centred column, the board takes the whole width #}
+{% block panelinner %}
+    <div class="page-inner w-full py-4 lg:py-6">
+        <div class="mx-auto w-full max-w-7xl px-4 lg:px-6">
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+                <h1 class="min-w-0 text-2xl font-semibold tracking-tight">{{ block('heading') }}</h1>
+                <div class="flex flex-wrap items-center gap-2">{{ block('actions') }}</div>
+            </div>
+
     {% set board_data = board|merge({
         'url': '/cup/catalog/order',
         'noStatus': 'No status'|locale,
         'error': 'The order was not moved'|locale,
     }) %}
 
-    <div class="grid grid-cols-12 gap-4 not-last:mb-4">
-        <div class="col-span-12">
-            <div class="rounded-xl border bg-card text-card-foreground shadow-sm">
-                <div class="flex flex-wrap items-center justify-between gap-4 border-b px-6 py-4">
-                    <div class="flex w-full flex-wrap items-center gap-2">
-                        {% set period_names = {'today': 'Today'|locale, 'week': 'Week'|locale, '14days': '14 days'|locale, 'month': 'Month'|locale, '30days': '30 days'|locale, 'all': 'All time'|locale, 'custom': 'Custom period'|locale} %}
-                        {% include 'cup/filterbar.twig' with {
-                            'fields': [
-                                {'type': 'search', 'name': 'q', 'value': q, 'label': 'Search'|locale, 'placeholder': '# / ' ~ ('Client'|locale) ~ ' / ' ~ ('Phone'|locale) ~ ' / E-Mail'},
-                                {'type': 'select', 'name': 'period', 'label': 'Period'|locale, 'value': period, 'default': '14days', 'options': period_names},
-                                {'type': 'date', 'name': 'date[from]', 'value': period == 'custom' ? date.from : '', 'label': 'Date From'|locale},
-                                {'type': 'date', 'name': 'date[to]', 'value': period == 'custom' ? date.to : '', 'label': 'Date To'|locale, },
-                                {'type': 'select', 'name': 'payment', 'label': 'Payment method'|locale, 'value': payment, 'options': {'': 'Payment method'|locale}|merge(payment_list.pluck('title', 'uuid').all())},
-                            ],
-                            'reset': '/cup/catalog/order/board',
-                            'active': (q ? 1 : 0) + (period != '14days' ? 1 : 0) + (payment ? 1 : 0),
-                        } %}
-                    </div>
-                </div>
-
-                {% if cut %}
-                    <div class="mx-4 mt-4 rounded-md border border-warning/50 bg-warning/10 px-4 py-2 text-sm">
-                        {{ 'The board shows the newest %d orders, narrow the period or the search'|locale|format(limit) }}
-                    </div>
-                {% endif %}
-
-                <div class="p-4" x-data='orderBoard({{ board_data|json_encode|e('html_attr') }})' x-cloak>
-                    {# phones show a column at a time: the tabs pick it #}
-                    <div class="kb-tabs md:hidden mb-3">
-                        <template x-for="col in columns" :key="col.uuid">
-                            <button type="button" class="kb-tab" :data-drop="col.uuid"
-                                    :class="{'is-active': tab === col.uuid, 'is-over': over === col.uuid || hover === col.uuid, 'is-droppable': dragging || held}"
-                                    @click="tab = col.uuid"
-                                    @dragover.prevent="over = col.uuid" @dragleave="over === col.uuid && (over = null)" @drop.prevent="drop(col)">
-                                <span x-text="col.title"></span>
-                                <span class="inline-flex items-center rounded-md bg-secondary px-2 py-0.5 text-xs font-medium whitespace-nowrap text-secondary-foreground" x-text="items(col).length"></span>
-                            </button>
-                        </template>
-                    </div>
-
-                    <div class="kb-board">
-                        <template x-for="col in columns" :key="col.uuid">
-                            <section class="kb-col" :class="{'is-active': tab === col.uuid, 'is-over': over === col.uuid}"
-                                     @dragover.prevent="over = col.uuid" @dragleave="over === col.uuid && (over = null)" @drop.prevent="drop(col)">
-                                <header class="kb-col-head" :style="col.color ? 'border-top-color:' + col.color : ''">
-                                    <b class="kb-col-title" x-text="col.title"></b>
-                                    <span class="inline-flex items-center rounded-md bg-secondary px-2 py-0.5 text-xs font-medium whitespace-nowrap text-secondary-foreground" x-text="items(col).length"></span>
-                                    <div class="kb-col-sum" x-text="money(sum(col))"></div>
-                                </header>
-
-                                <div class="kb-cards">
-                                    <template x-for="order in items(col)" :key="order.uuid">
-                                        <article class="kb-card" :class="{'is-dragged': dragging === order.uuid || held === order.uuid, 'is-busy': busy[order.uuid]}"
-                                                 draggable="true" @dragstart="start($event, order)" @dragend="end()"
-                                                 @touchstart.passive="touchStart($event, order)" @touchmove="touchMove($event)" @touchend="touchEnd()" @touchcancel="touchReset()"
-                                                 @contextmenu="held && $event.preventDefault()">
-                                            <div class="flex items-start justify-between">
-                                                <a :href="url + '/' + order.uuid + '/edit'" class="kb-serial">#<span x-text="order.serial"></span></a>
-                                                <b x-text="money(order.total)"></b>
-                                            </div>
-                                            <div class="kb-client" x-text="order.client || order.phone"></div>
-                                            <div class="kb-meta">
-                                                <span x-text="order.date"></span>
-                                                <span x-show="order.count">{{ icon('package', 'size-4') }} <span x-text="order.count"></span></span>
-                                                <span x-show="order.payment" x-text="order.payment"></span>
-                                            </div>
-                                        </article>
-                                    </template>
-                                    <div class="kb-empty" x-show="!items(col).length">—</div>
-                                </div>
-                            </section>
-                        </template>
-                    </div>
-
-                    <div class="kb-ghost md:hidden" x-show="held" :style="'left:' + ghost.x + 'px;top:' + ghost.y + 'px'">#<span x-text="heldOrder() && heldOrder().serial"></span></div>
+            <div class="mb-4 rounded-xl border bg-card text-card-foreground shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-4 px-6 py-4">
+                <div class="flex w-full flex-wrap items-center gap-2">
+                    {% set period_names = {'today': 'Today'|locale, 'week': 'Week'|locale, '14days': '14 days'|locale, 'month': 'Month'|locale, '30days': '30 days'|locale, 'all': 'All time'|locale, 'custom': 'Custom period'|locale} %}
+                    {% include 'cup/filterbar.twig' with {
+                        'fields': [
+                            {'type': 'search', 'name': 'q', 'value': q, 'label': 'Search'|locale, 'placeholder': '# / ' ~ ('Client'|locale) ~ ' / ' ~ ('Phone'|locale) ~ ' / E-Mail'},
+                            {'type': 'select', 'name': 'period', 'label': 'Period'|locale, 'value': period, 'default': '14days', 'options': period_names},
+                            {'type': 'date', 'name': 'date[from]', 'value': period == 'custom' ? date.from : '', 'label': 'Date From'|locale},
+                            {'type': 'date', 'name': 'date[to]', 'value': period == 'custom' ? date.to : '', 'label': 'Date To'|locale, },
+                            {'type': 'select', 'name': 'payment', 'label': 'Payment method'|locale, 'value': payment, 'options': {'': 'Payment method'|locale}|merge(payment_list.pluck('title', 'uuid').all())},
+                        ],
+                        'reset': '/cup/catalog/order/board',
+                        'active': (q ? 1 : 0) + (period != '14days' ? 1 : 0) + (payment ? 1 : 0),
+                    } %}
                 </div>
             </div>
+
+            </div>
+
+        {% if cut %}
+            <div class="mb-4 rounded-md border border-warning/50 bg-warning/10 px-4 py-2 text-sm">
+                {{ 'The board shows the newest %d orders, narrow the period or the search'|locale|format(limit) }}
+            </div>
+        {% endif %}
+
+        </div>
+
+        <div class="kb-wrap" x-data='orderBoard({{ board_data|json_encode|e('html_attr') }})' x-cloak>
+            {# phones show a column at a time: the tabs pick it #}
+            <div class="kb-tabs md:hidden mb-3">
+                <template x-for="col in columns" :key="col.uuid">
+                    <button type="button" class="kb-tab" :data-drop="col.uuid"
+                            :class="{'is-active': tab === col.uuid, 'is-over': over === col.uuid || hover === col.uuid, 'is-droppable': dragging || held}"
+                            @click="tab = col.uuid"
+                            @dragover.prevent="over = col.uuid" @dragleave="over === col.uuid && (over = null)" @drop.prevent="drop(col)">
+                        <span x-text="col.title"></span>
+                        <span class="inline-flex items-center rounded-md bg-secondary px-2 py-0.5 text-xs font-medium whitespace-nowrap text-secondary-foreground" x-text="items(col).length"></span>
+                    </button>
+                </template>
+            </div>
+
+            <div class="kb-board">
+                <template x-for="col in columns" :key="col.uuid">
+                    <section class="kb-col" :class="{'is-active': tab === col.uuid, 'is-over': over === col.uuid}"
+                             @dragover.prevent="over = col.uuid" @dragleave="over === col.uuid && (over = null)" @drop.prevent="drop(col)">
+                        <header class="kb-col-head" :style="col.color ? 'border-top-color:' + col.color : ''">
+                            <b class="kb-col-title" x-text="col.title"></b>
+                            <span class="inline-flex items-center rounded-md bg-secondary px-2 py-0.5 text-xs font-medium whitespace-nowrap text-secondary-foreground" x-text="items(col).length"></span>
+                            <div class="kb-col-sum" x-text="money(sum(col))"></div>
+                        </header>
+
+                        <div class="kb-cards">
+                            <template x-for="order in items(col)" :key="order.uuid">
+                                <article class="kb-card" :class="{'is-dragged': dragging === order.uuid || held === order.uuid, 'is-busy': busy[order.uuid]}"
+                                         draggable="true" @dragstart="start($event, order)" @dragend="end()"
+                                         @touchstart.passive="touchStart($event, order)" @touchmove="touchMove($event)" @touchend="touchEnd()" @touchcancel="touchReset()"
+                                         @contextmenu="held && $event.preventDefault()">
+                                    <div class="flex items-start justify-between">
+                                        <a :href="url + '/' + order.uuid + '/edit'" class="kb-serial">#<span x-text="order.serial"></span></a>
+                                        <b x-text="money(order.total)"></b>
+                                    </div>
+                                    <div class="kb-client" x-text="order.client || order.phone"></div>
+                                    <div class="kb-meta">
+                                        <span x-text="order.date"></span>
+                                        <span x-show="order.count">{{ icon('package', 'size-4') }} <span x-text="order.count"></span></span>
+                                        <span x-show="order.payment" x-text="order.payment"></span>
+                                    </div>
+                                </article>
+                            </template>
+                            <div class="kb-empty" x-show="!items(col).length">—</div>
+                        </div>
+                    </section>
+                </template>
+            </div>
+
+            <div class="kb-ghost md:hidden" x-show="held" :style="'left:' + ghost.x + 'px;top:' + ghost.y + 'px'">#<span x-text="heldOrder() && heldOrder().serial"></span></div>
         </div>
     </div>
 {% endblock %}
