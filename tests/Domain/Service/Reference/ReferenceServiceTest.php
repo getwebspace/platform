@@ -189,10 +189,13 @@ class ReferenceServiceTest extends TestCase
         $this->assertSame('Visa, Mastercard', $payment->description);
     }
 
-    public function testOrderStatusMayBeOfTheCanceledKindOnly(): void
+    public function testOrderStatusKnowsTheStagesOfTheFunnel(): void
     {
-        $status = $this->service->create(['type' => \App\Domain\Casts\Reference\Type::ORDER_STATUS, 'title' => 'Returned', 'kind' => 'canceled']);
-        $this->assertSame('canceled', $status->kind);
+        foreach (['new', 'active', 'done', 'canceled'] as $kind) {
+            $status = $this->service->create(['type' => \App\Domain\Casts\Reference\Type::ORDER_STATUS, 'title' => 'S ' . $kind, 'kind' => $kind]);
+            $this->assertSame($kind, $status->kind);
+        }
+        $this->assertSame('', $this->service->update($status, ['kind' => 'unknown'])->kind);
         $this->assertSame('', $this->service->update($status, ['kind' => 'pickup'])->kind, 'a delivery kind is no kind of a status');
     }
 }

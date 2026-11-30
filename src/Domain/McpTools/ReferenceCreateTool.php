@@ -36,7 +36,7 @@ class ReferenceCreateTool extends AbstractMcpTool
                 'title' => ['type' => 'string'],
                 'value' => ['type' => 'object', 'description' => 'Type specific values, copy the shape of an existing record from reference_list'],
                 'description' => ['type' => 'string', 'description' => 'Free text shown to the customer, for a payment or a delivery method, say'],
-                'kind' => ['type' => 'string', 'description' => 'Subtype: for a delivery pickup, courier or carrier; for an order status canceled. Anything else is saved empty'],
+                'kind' => ['type' => 'string', 'description' => 'Subtype: for a delivery pickup, courier or carrier; for an order status new, active, done or canceled (the stage of the sales funnel). Anything else is saved empty'],
                 'order' => ['type' => 'integer', 'description' => 'Sort order, 1 by default'],
                 'status' => ['type' => 'boolean', 'description' => 'Enabled, true by default'],
             ],
