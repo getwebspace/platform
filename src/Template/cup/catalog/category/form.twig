@@ -3,225 +3,201 @@
 {% block heading %}{% include 'cup/form-header.twig' with { 'item': item, 'create': 'Create a new category', 'update': 'Category editing' } only %}{% endblock %}
 
 {% block content %}
-    <div class="grid grid-cols-12 gap-4 not-last:mb-4">
-        <div class="col-span-12">
-            <div class="rounded-xl border bg-card text-card-foreground shadow-sm">
-                <form method="post" enctype="multipart/form-data">
-                    <div class="p-6">
-                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
-                            <div class="col-span-12 md:col-span-6">
-                                {% include 'cup/form.twig' with {
-                                    'label': 'Title'|locale,
-                                    'type': 'text',
-                                    'name': 'title',
-                                    'help': ('Brief description of the category'|locale),
-                                    'args': {
-                                        'value': item.title,
-                                        'required': true,
-                                        'placeholder': 'Food',
-                                    }
-                                } %}
-                            </div>
-
-                            <div class="col-span-6">
-                                {% include 'cup/form.twig' with {
-                                    'label': 'Address'|locale,
-                                    'type': 'text',
-                                    'name': 'address',
-                                    'prefix': base_url() ~ '/catalog/',
-                                    'help': ('Name of item. You can leave it blank, then the value will be generated automatically. It is allowed to use only Latin characters and numbers without spaces'|locale),
-                                    'args': {
-                                        'value': item.address,
-                                        'placeholder': 'food',
-                                    }
-                                } %}
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
-                            <div class="col-span-12">
-                                {% include 'cup/editor.twig' with {
-                                    'label': 'Category description'|locale,
-                                    'name': 'description',
-                                    'args': {
-                                        'value': item.description
-                                    }
-                                } %}
-                            </div>
-                        </div>
-
-                        <hr>
-
-                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
-                            <div class="col-span-12 md:col-span-3">
-                                {% include 'cup/form.twig' with {
-                                    'label': 'Number of products per page'|locale,
-                                    'type': 'text',
-                                    'name': 'pagination',
-                                    'args': {
-                                        'value': item.pagination is not empty ? item.pagination : (params.catalog_category_pagination ?? '10'),
-                                    }
-                                } %}
-                            </div>
-                            <div class="col-span-12 md:col-span-3">
-                                {% include 'cup/form.twig' with {
-                                    'label': 'Show nested categories'|locale,
-                                    'type': 'select',
-                                    'name': 'is_allow_nested',
-                                    'args': {
-                                        'option': _(['yes', 'no']),
-                                        'selected': item.is_allow_nested ? 'yes' : 'no'
-                                    }
-                                } %}
-                            </div>
-                            <div class="col-span-12 md:col-span-3">
-                                {% include 'cup/form.twig' with {
-                                    'label': 'Primary category'|locale,
-                                    'type': 'select',
-                                    'name': 'parent',
-                                    'args': {
-                                        'option': {'': '---'}|merge(categories.whereNotIn('uuid', item.nested(true).pluck('uuid')).sortBy('parent_uuid').pluck('title', 'uuid')),
-                                        'selected': item.parent_uuid
-                                    }
-                                } %}
-                            </div>
-                            <div class="col-span-12 md:col-span-3">
-                                {% include 'cup/form.twig' with {
-                                    'label': 'Hidden category'|locale,
-                                    'type': 'select',
-                                    'name': 'is_hidden',
-                                    'args': {
-                                        'option': _(['yes', 'no']),
-                                        'selected': item.is_hidden ? 'yes' : 'no'
-                                    }
-                                } %}
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
-                            <div class="col-span-12">
-                                {% include 'cup/form.twig' with {
-                                    'label': 'Attributes'|locale,
-                                    'type': 'select',
-                                    'name': 'attributes[]',
-                                    'message': 'Specify individual attributes for the category'|locale ~
-                                    '<a href="/cup/catalog/attribute/add" class="inline-flex items-center gap-1 text-xs text-primary hover:underline mr-1 float-right" data-confirm="' ~ ('Are you sure you want to go to another page?'|locale|e('html_attr')) ~ '">' ~ icon('plus', 'size-4') ~ ' ' ~ ('Create attribute'|locale) ~ '</a>',
-                                    'args': {
-                                        'multiple': true,
-                                        'option': attributes.sortBy('title').pluck('title', 'uuid').all(),
-                                        'selected': item.attributes.pluck('uuid').all()
-                                    }
-                                } %}
-                            </div>
-                        </div>
-
-                        <div class="mt-2" x-data="{ open: false }" x-init="open = !!$el.querySelector('[data-error]')">
-                            <button class="inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-md font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm gap-2 w-full text-center" type="button" @click="open = !open" :aria-expanded="open">
-                                {{ 'More'|locale }} {{ icon('arrow-down', 'size-4') }}
-                            </button>
-
-                            <div id="catalog-category-more" x-cloak x-show="open" class="mt-4">
-                                <div class="grid grid-cols-12 gap-4 not-last:mb-4">
-                                    <div class="col-span-12 md:col-span-6">
-                                        {% include 'cup/form.twig' with {
-                                            'label': 'Sorting criteria'|locale,
-                                            'type': 'select',
-                                            'name': 'sort[by]',
-                                            'args': {
-                                                'option': _(constant('/App/Domain/References/Catalog::ORDER_BY')),
-                                                'selected': item.sort['by'] ?? parameter('catalog_sort_by', 'title')
-                                            }
-                                        } %}
-                                    </div>
-                                    <div class="col-span-12 md:col-span-6">
-                                        {% include 'cup/form.twig' with {
-                                            'label': 'Sorting order'|locale,
-                                            'type': 'select',
-                                            'name': 'sort[direction]',
-                                            'args': {
-                                                'option': _(constant('/App/Domain/References/Catalog::ORDER_DIRECTION')),
-                                                'selected': item.sort['direction'] ?? parameter('catalog_sort_direction', 'ASC')
-                                            }
-                                        } %}
-                                    </div>
-                                </div>
-
-                                <div class="grid grid-cols-12 gap-4 not-last:mb-4">
-                                    <div class="col-span-12 md:col-span-6">
-                                        {% include 'cup/form.twig' with {
-                                            'label': 'Category template'|locale,
-                                            'type': 'text',
-                                            'name': 'template[category]',
-                                            'help': (('Specify the name of the template you want to use for this category or leave <b>catalog.category.twig</b>'|locale))|striptags,
-                                            'args': {
-                                                'value': item.template.category is not empty ? item.template.category : (params.catalog_category_template ?? 'catalog.category.twig'),
-                                                'required': true,
-                                            }
-                                        } %}
-                                    </div>
-                                    <div class="col-span-12 md:col-span-6">
-                                        {% include 'cup/form.twig' with {
-                                            'label': 'Category product'|locale,
-                                            'type': 'text',
-                                            'name': 'template[product]',
-                                            'help': (('Specify the name of the template you want to use for products in this category or leave <b>catalog.product.twig</b>'|locale))|striptags,
-                                            'args': {
-                                                'value': item.template.product is not empty ? item.template.product : (params.catalog_product_template ?? 'catalog.product.twig'),
-                                                'required': true,
-                                            }
-                                        } %}
-                                    </div>
-                                </div>
-
-                                <div class="grid grid-cols-12 gap-4 not-last:mb-4">
-                                    <div class="col-span-12 md:col-span-6">
-                                        {% include 'cup/form.twig' with {
-                                            'label': 'Sort order'|locale,
-                                            'type': 'number',
-                                            'name': 'order',
-                                            'args': {
-                                                'value': item.order ? item.order : '1',
-                                                'placeholder': '1',
-                                                'min': '0'
-                                            }
-                                        } %}
-
-                                        {% include 'cup/form.twig' with {
-                                            'label': 'External ID'|locale,
-                                            'type': 'text',
-                                            'name': 'external_id',
-                                            'help': ('System field. If you don\'t know what this field is for, it\'s best not to touch it.'|locale),
-                                            'args': {
-                                                'value': item.external_id,
-                                            }
-                                        } %}
-                                    </div>
-                                    <div class="col-span-12 md:col-span-6">
-                                        {% include 'cup/form.twig' with {
-                                            'label': 'Technical information'|locale,
-                                            'type': 'textarea',
-                                            'name': 'system',
-                                            'help': ('System field. If you don\'t know what this field is for, it\'s best not to touch it.'|locale),
-                                            'args': {
-                                                'value': item.system,
-                                                'style': 'min-height: 133px;'
-                                            }
-                                        } %}
-                                    </div>
-                                </div>
-
-                                {% include 'cup/form-image.twig' with { 'entity': item } %}
-
-                                {% include "cup/form-meta.twig" with { 'entity': item } %}
-                            </div>
-                        </div>
+    <form method="post" enctype="multipart/form-data" class="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_21rem]">
+        <div class="grid min-w-0 gap-4">
+            <section class="rounded-xl border bg-card text-card-foreground shadow-sm">
+                <div class="grid gap-4 p-6">
+                    <div class="grid gap-4 md:grid-cols-2">
+                        {% include 'cup/form.twig' with {
+                                'label': 'Title'|locale,
+                                'type': 'text',
+                                'name': 'title',
+                                'help': ('Brief description of the category'|locale),
+                                'args': {
+                                    'value': item.title,
+                                    'required': true,
+                                    'placeholder': 'Food',
+                                }
+                            } %}
+                        {% include 'cup/form.twig' with {
+                                'label': 'Address'|locale,
+                                'type': 'text',
+                                'name': 'address',
+                                'prefix': base_url() ~ '/catalog/',
+                                'help': ('Name of item. You can leave it blank, then the value will be generated automatically. It is allowed to use only Latin characters and numbers without spaces'|locale),
+                                'args': {
+                                    'value': item.address,
+                                    'placeholder': 'food',
+                                }
+                            } %}
                     </div>
 
-                    <div class="flex items-center justify-end gap-2 border-t px-6 py-4">
-                        {% include "cup/form-save.twig" %}
+                    {% include 'cup/editor.twig' with {
+                            'label': 'Category description'|locale,
+                            'name': 'description',
+                            'args': {
+                                'value': item.description
+                            }
+                        } %}
+
+                    <div class="mt-2" x-data="{ open: false }" x-init="open = !!$el.querySelector('[data-error]')">
+                        <button class="inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-md font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm gap-2 w-full text-center" type="button" @click="open = !open" :aria-expanded="open">
+                            {{ 'More'|locale }} {{ icon('arrow-down', 'size-4') }}
+                        </button>
+
+                        <div id="catalog-category-more" x-cloak x-show="open" class="mt-4 grid gap-4 md:grid-cols-2">
+                            {% include 'cup/form.twig' with {
+                                'label': 'Sorting criteria'|locale,
+                                'type': 'select',
+                                'name': 'sort[by]',
+                                'args': {
+                                    'option': _(constant('/App/Domain/References/Catalog::ORDER_BY')),
+                                    'selected': item.sort['by'] ?? parameter('catalog_sort_by', 'title')
+                                }
+                            } %}
+                            {% include 'cup/form.twig' with {
+                                'label': 'Sorting order'|locale,
+                                'type': 'select',
+                                'name': 'sort[direction]',
+                                'args': {
+                                    'option': _(constant('/App/Domain/References/Catalog::ORDER_DIRECTION')),
+                                    'selected': item.sort['direction'] ?? parameter('catalog_sort_direction', 'ASC')
+                                }
+                            } %}
+                            {% include 'cup/form.twig' with {
+                                'label': 'Category template'|locale,
+                                'type': 'text',
+                                'name': 'template[category]',
+                                'help': (('Specify the name of the template you want to use for this category or leave <b>catalog.category.twig</b>'|locale))|striptags,
+                                'args': {
+                                    'value': item.template.category is not empty ? item.template.category : (params.catalog_category_template ?? 'catalog.category.twig'),
+                                    'required': true,
+                                }
+                            } %}
+                            {% include 'cup/form.twig' with {
+                                'label': 'Category product'|locale,
+                                'type': 'text',
+                                'name': 'template[product]',
+                                'help': (('Specify the name of the template you want to use for products in this category or leave <b>catalog.product.twig</b>'|locale))|striptags,
+                                'args': {
+                                    'value': item.template.product is not empty ? item.template.product : (params.catalog_product_template ?? 'catalog.product.twig'),
+                                    'required': true,
+                                }
+                            } %}
+                            {% include 'cup/form.twig' with {
+                                'label': 'Sort order'|locale,
+                                'type': 'number',
+                                'name': 'order',
+                                'args': {
+                                    'value': item.order ? item.order : '1',
+                                    'placeholder': '1',
+                                    'min': '0'
+                                }
+                            } %}
+                        </div>
                     </div>
-                </form>
-            </div>
+                </div>
+            </section>
         </div>
-    </div>
+
+        <aside class="grid gap-3 xl:sticky xl:top-20">
+            <section class="rounded-xl border bg-card p-4 text-card-foreground shadow-sm">
+                {% include "cup/form-save.twig" with {full: true} %}
+            </section>
+
+            <section class="rounded-xl border bg-card text-card-foreground shadow-sm">
+                <header class="border-b px-4 py-3 text-sm font-semibold">{{ 'Settings'|locale }}</header>
+                <div class="grid gap-4 p-4">
+                    {% include 'cup/form.twig' with {
+                            'label': 'Number of products per page'|locale,
+                            'type': 'text',
+                            'name': 'pagination',
+                            'args': {
+                                'value': item.pagination is not empty ? item.pagination : (params.catalog_category_pagination ?? '10'),
+                            }
+                        } %}
+                    {% include 'cup/form.twig' with {
+                            'label': 'Show nested categories'|locale,
+                            'type': 'select',
+                            'name': 'is_allow_nested',
+                            'args': {
+                                'option': _(['yes', 'no']),
+                                'selected': item.is_allow_nested ? 'yes' : 'no'
+                            }
+                        } %}
+                    {% include 'cup/form.twig' with {
+                            'label': 'Primary category'|locale,
+                            'type': 'select',
+                            'name': 'parent',
+                            'args': {
+                                'option': {'': '---'}|merge(categories.whereNotIn('uuid', item.nested(true).pluck('uuid')).sortBy('parent_uuid').pluck('title', 'uuid')),
+                                'selected': item.parent_uuid
+                            }
+                        } %}
+                    {% include 'cup/form.twig' with {
+                            'label': 'Hidden category'|locale,
+                            'type': 'select',
+                            'name': 'is_hidden',
+                            'args': {
+                                'option': _(['yes', 'no']),
+                                'selected': item.is_hidden ? 'yes' : 'no'
+                            }
+                        } %}
+                    {% include 'cup/form.twig' with {
+                            'label': 'Attributes'|locale,
+                            'type': 'select',
+                            'name': 'attributes[]',
+                            'message': 'Specify individual attributes for the category'|locale ~
+                            '<a href="/cup/catalog/attribute/add" class="inline-flex items-center gap-1 text-xs text-primary hover:underline mr-1 float-right" data-confirm="' ~ ('Are you sure you want to go to another page?'|locale|e('html_attr')) ~ '">' ~ icon('plus', 'size-4') ~ ' ' ~ ('Create attribute'|locale) ~ '</a>',
+                            'args': {
+                                'multiple': true,
+                                'option': attributes.sortBy('title').pluck('title', 'uuid').all(),
+                                'selected': item.attributes.pluck('uuid').all()
+                            }
+                        } %}
+                </div>
+            </section>
+
+            <section class="rounded-xl border bg-card text-card-foreground shadow-sm">
+                <div class="grid gap-4 p-4">
+                    {% include 'cup/form.twig' with {
+                        'label': 'Technical information'|locale,
+                        'type': 'textarea',
+                        'name': 'system',
+                        'help': ('System field. If you don\'t know what this field is for, it\'s best not to touch it.'|locale),
+                        'args': {
+                            'value': item.system,
+                            'style': 'min-height: 133px;'
+                        }
+                    } %}
+                    {% include 'cup/form.twig' with {
+                        'label': 'External ID'|locale,
+                        'type': 'text',
+                        'name': 'external_id',
+                        'help': ('System field. If you don\'t know what this field is for, it\'s best not to touch it.'|locale),
+                        'args': {
+                            'value': item.external_id,
+                        }
+                    } %}
+                    {% include 'cup/form.twig' with {
+                        'label': 'Export'|locale,
+                        'type': 'text',
+                        'name': 'export',
+                        'args': {
+                            'value': item.export ?: 'manual',
+                            'readonly': true
+                        }
+                    } %}
+                </div>
+            </section>
+
+            {% embed 'mixin/ui/fold.twig' with {title: 'Images'|locale, entity: item} %}
+                {% block body %}{% include 'cup/form-image.twig' with { 'entity': entity } %}{% endblock %}
+            {% endembed %}
+
+            {% embed 'mixin/ui/fold.twig' with {title: 'SEO', entity: item} %}
+                {% block body %}{% include "cup/form-meta.twig" with { 'entity': entity, 'stacked': true } %}{% endblock %}
+            {% endembed %}
+        </aside>
+    </form>
 {% endblock %}

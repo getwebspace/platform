@@ -13,9 +13,9 @@
 {% block content %}
     {% import 'mixin/ui/button.twig' as ui %}
     <div x-data="orderCustomer({{ (order.user ? {uuid: order.user.uuid, firstname: order.user.firstname, lastname: order.user.lastname, phone: order.user.phone, email: order.user.email, country: order.user.country, city: order.user.city, postcode: order.user.postcode, address: order.user.address, company: order.user.company.title, group_uuid: order.user.group_uuid} : {})|json_encode }})">
-    <form method="post" enctype="multipart/form-data">
-        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
-            <div class="col-span-12">
+    <form method="post" enctype="multipart/form-data" class="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_21rem]">
+        <div class="grid min-w-0 gap-4">
+            <div>
                 <div class="rounded-xl border bg-card text-card-foreground shadow-sm">
                     <div class="p-6">
                         <div class="grid grid-cols-12 gap-4 not-last:mb-4">
@@ -102,33 +102,6 @@
                         </div>
 
                         <div class="grid grid-cols-12 gap-4 not-last:mb-4">
-                            <div class="col-span-12 md:col-span-6">
-                                {% include 'cup/form.twig' with {
-                                    'label': 'Payment method'|locale,
-                                    'type': 'select',
-                                    'name': 'payment_uuid',
-                                    'message': '<a href="/cup/reference/payments/add" class="inline-flex items-center gap-1 text-xs text-primary hover:underline float-right" data-confirm="' ~ ('Are you sure you want to go to another page?'|locale|e('html_attr')) ~ '">' ~ icon('plus', 'size-4') ~ ' ' ~ ('Create method'|locale) ~ '</a>',
-                                    'args': {
-                                        'option': ({'':'---'})|merge(payment_list.pluck('title', 'uuid').all()),
-                                        'selected': order.payment_uuid ? order.payment_uuid : null
-                                    }
-                                } %}
-                            </div>
-                            <div class="col-span-12 md:col-span-6">
-                                {% include 'cup/form.twig' with {
-                                    'label': 'Status'|locale,
-                                    'type': 'select',
-                                    'name': 'status_uuid',
-                                    'message': '<a href="/cup/reference/order-status/add" class="inline-flex items-center gap-1 text-xs text-primary hover:underline float-right" data-confirm="' ~ ('Are you sure you want to go to another page?'|locale|e('html_attr')) ~ '">' ~ icon('plus', 'size-4') ~ ' ' ~ ('Create status'|locale) ~ '</a>',
-                                    'args': {
-                                        'option': ({'':'---'})|merge(status_list.pluck('title', 'uuid').all()),
-                                        'selected': order.status_uuid ? order.status_uuid : null
-                                    }
-                                } %}
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
                             <div class="col-span-12">
                                 {% include 'cup/form.twig' with {
                                     'label': 'Comment'|locale,
@@ -142,57 +115,22 @@
                             </div>
                         </div>
 
-                        <div class="mt-2" x-data="{ open: false }" x-init="open = !!$el.querySelector('[data-error]')">
-                            <button class="inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-md font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm gap-2 w-full text-center" type="button" @click="open = !open" :aria-expanded="open">
-                                {{ 'More'|locale }} {{ icon('arrow-down', 'size-4') }}
-                            </button>
-
-                            <div id="order-more" x-cloak x-show="open" class="mt-4">
-                                <div class="grid grid-cols-12 gap-4 not-last:mb-4">
-                                    <div class="col-span-12 md:col-span-6">
-                                        {% include 'cup/form.twig' with {
-                                            'label': 'Order date'|locale,
-                                            'type': 'datetime',
-                                            'args': {
-                                                'value': order.date|df('Y-m-d\\TH:i'),
-                                                'placeholder': '20-01-2019',
-                                                'readonly': true
-                                            }
-                                        } %}
-
-                                        {% include 'cup/form.twig' with {
-                                            'label': 'External ID'|locale,
-                                            'type': 'text',
-                                            'name': 'external_id',
-                                            'help': ('System field. If you don\'t know what this field is for, it\'s best not to touch it.'|locale),
-                                            'args': {
-                                                'value': order.external_id,
-                                            }
-                                        } %}
-                                    </div>
-                                    <div class="col-span-12 md:col-span-6">
-                                        {% include 'cup/form.twig' with {
-                                            'label': 'Technical information'|locale,
-                                            'type': 'textarea',
-                                            'name': 'system',
-                                            'help': ('System field. If you don\'t know what this field is for, it\'s best not to touch it.'|locale),
-                                            'args': {
-                                                'value': order.system,
-                                                'style': 'min-height: 133px;'
-                                            }
-                                        } %}
-                                    </div>
-                                </div>
+                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                            <div class="col-span-12 md:col-span-6">
+                                {% include 'cup/form.twig' with {
+                                    'label': 'Order date'|locale,
+                                    'type': 'datetime',
+                                    'args': {
+                                        'value': order.date|df('Y-m-d\\TH:i'),
+                                        'placeholder': '20-01-2019',
+                                        'readonly': true
+                                    }
+                                } %}
                             </div>
                         </div>
                     </div>
-
-                    <div class="flex items-center justify-end gap-2 border-t px-6 py-4">
-                        {% include "cup/form-save.twig" %}
-                    </div>
                 </div>
             </div>
-        </div>
 
         {% set price_types = _(constant('/App/Domain/References/Catalog::PRODUCT_PRICE_TYPE')) %}
         {% set product_rows = [] %}
@@ -204,7 +142,7 @@
             }]) %}
         {% endfor %}
 
-        <div class="mt-6 rounded-xl border bg-card text-card-foreground shadow-sm" x-data="orderProducts({{ (product_rows)|json_encode }}, {{ (price_types)|json_encode }})" @entity-picked="add($event.detail)">
+        <div class="rounded-xl border bg-card text-card-foreground shadow-sm" x-data="orderProducts({{ (product_rows)|json_encode }}, {{ (price_types)|json_encode }})" @entity-picked="add($event.detail)">
             <div class="flex flex-wrap items-center justify-between gap-4 border-b px-6 py-4">
                 <h3 class="font-semibold leading-none">{{ 'Order list'|locale }}</h3>
                 <div class="w-full max-w-sm" x-data="entitySearch('/cup/api/v1/catalog/product', {label: 'title', sub: ['vendorcode', 'barcode']})">
@@ -246,6 +184,71 @@
                 <b data-order-total x-text="total.toFixed(2)">{{ order.totalSum()|number_format(2, '.', '') }}</b>
             </div>
         </div>
+        </div>
+
+        <aside class="grid gap-3 xl:sticky xl:top-20">
+            <section class="rounded-xl border bg-card p-4 text-card-foreground shadow-sm">
+                {% include "cup/form-save.twig" with {full: true} %}
+            </section>
+
+            <section class="rounded-xl border bg-card text-card-foreground shadow-sm">
+                <div class="grid gap-4 p-4">
+                    {% include 'cup/form.twig' with {
+                                                        'label': 'Payment method'|locale,
+                                                        'type': 'select',
+                                                        'name': 'payment_uuid',
+                                                        'message': '<a href="/cup/reference/payments/add" class="inline-flex items-center gap-1 text-xs text-primary hover:underline float-right" data-confirm="' ~ ('Are you sure you want to go to another page?'|locale|e('html_attr')) ~ '">' ~ icon('plus', 'size-4') ~ ' ' ~ ('Create method'|locale) ~ '</a>',
+                                                        'args': {
+                                                            'option': ({'':'---'})|merge(payment_list.pluck('title', 'uuid').all()),
+                                                            'selected': order.payment_uuid ? order.payment_uuid : null
+                                                        }
+                                                    } %}
+                    {% include 'cup/form.twig' with {
+                                                        'label': 'Status'|locale,
+                                                        'type': 'select',
+                                                        'name': 'status_uuid',
+                                                        'message': '<a href="/cup/reference/order-status/add" class="inline-flex items-center gap-1 text-xs text-primary hover:underline float-right" data-confirm="' ~ ('Are you sure you want to go to another page?'|locale|e('html_attr')) ~ '">' ~ icon('plus', 'size-4') ~ ' ' ~ ('Create status'|locale) ~ '</a>',
+                                                        'args': {
+                                                            'option': ({'':'---'})|merge(status_list.pluck('title', 'uuid').all()),
+                                                            'selected': order.status_uuid ? order.status_uuid : null
+                                                        }
+                                                    } %}
+                </div>
+            </section>
+
+            <section class="rounded-xl border bg-card text-card-foreground shadow-sm">
+                <div class="grid gap-4 p-4">
+                    {% include 'cup/form.twig' with {
+                                                                'label': 'Technical information'|locale,
+                                                                'type': 'textarea',
+                                                                'name': 'system',
+                                                                'help': ('System field. If you don\'t know what this field is for, it\'s best not to touch it.'|locale),
+                                                                'args': {
+                                                                    'value': order.system,
+                                                                    'style': 'min-height: 133px;'
+                                                                }
+                                                            } %}
+                    {% include 'cup/form.twig' with {
+                                                                'label': 'External ID'|locale,
+                                                                'type': 'text',
+                                                                'name': 'external_id',
+                                                                'help': ('System field. If you don\'t know what this field is for, it\'s best not to touch it.'|locale),
+                                                                'args': {
+                                                                    'value': order.external_id,
+                                                                }
+                                                            } %}
+                    {% include 'cup/form.twig' with {
+                        'label': 'Export'|locale,
+                        'type': 'text',
+                        'name': 'export',
+                        'args': {
+                            'value': order.export ?: 'manual',
+                            'readonly': true
+                        }
+                    } %}
+                </div>
+            </section>
+        </aside>
     </form>
 
     {% if history is defined and history|length %}

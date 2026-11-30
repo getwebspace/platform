@@ -227,7 +227,7 @@
                                             }
                                         } %}
 
-                                        <div class="grid grid-cols-12 gap-4 not-last:mb-4">
+                                        <div class="mt-4 grid grid-cols-12 gap-4 not-last:mb-4">
                                             <div class="col-span-12">
                                                 {% include 'cup/editor.twig' with {
                                                     'label': 'Additional description'|locale,
@@ -238,12 +238,6 @@
                                                 } %}
                                             </div>
                                         </div>
-
-                                        {% include 'cup/form-file.twig' with { 'entity': item } %}
-
-                                        {% include 'cup/form-image.twig' with { 'entity': item } %}
-
-                                        {% include "cup/form-meta.twig" with { 'entity': item } %}
                                     </div>
                                 </div>
                             </div>
@@ -608,8 +602,31 @@
                                                     'value': item.external_id,
                                                 }
                                             } %}
+
+                    {% include 'cup/form.twig' with {
+                                                'label': 'Export'|locale,
+                                                'type': 'text',
+                                                'name': 'export',
+                                                'args': {
+                                                    'value': item.export ?: 'manual',
+                                                    'readonly': true
+                                                }
+                                            } %}
                 </div>
             </section>
+
+            {% embed 'mixin/ui/fold.twig' with {title: 'Images'|locale ~ ' / ' ~ 'Files'|locale, entity: item} %}
+                {% block body %}
+                    <div class="grid gap-4">
+                        {% include 'cup/form-image.twig' with { 'entity': entity } %}
+                        {% include 'cup/form-file.twig' with { 'entity': entity } %}
+                    </div>
+                {% endblock %}
+            {% endembed %}
+
+            {% embed 'mixin/ui/fold.twig' with {title: 'SEO', entity: item} %}
+                {% block body %}{% include "cup/form-meta.twig" with { 'entity': entity, 'stacked': true } %}{% endblock %}
+            {% endembed %}
         </aside>
     </form>
 {% endblock %}
