@@ -8,3 +8,27 @@
         'selected': 'yes'
     }
 } %}
+
+<hr>
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Spam protection',
+    'description': 'Works without external services: a signed token, a hidden trap field and content checks. It covers forms, the cart and the guest book. Suspicious applications of forms are kept in the Spam tab of the form and are not sent by e-mail; a suspicious order or guest book entry is not saved',
+    'type': 'select',
+    'name': 'form_guard[mode]',
+    'args': {
+        'option': _(['on', 'off']),
+        'selected': 'on'
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
+    'label': 'Applications per hour from one address',
+    'description': 'More than this from one IP to one form, the cart or the guest book counts as a sign of spam. 0 turns the limit off',
+    'type': 'number',
+    'name': 'form_guard[limit]',
+    'args': {
+        'placeholder': '10',
+        'value': '10'
+    }
+} %}
