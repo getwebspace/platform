@@ -102,6 +102,22 @@ class CommonRemainsTest extends McpTestCase
         ];
     }
 
+    public function testAnOrderWithAFilledHoneypotIsNotCreated(): void
+    {
+        $this->http('POST', '/cart', ['headers' => self::AJAX, 'form_params' => $this->cartFields(['_fgt' => 'x'])]);
+
+        $this->assertSame(0, CatalogOrder::count());
+    }
+
+    public function testTheGuardFieldsDoNotReachTheOrderComment(): void
+    {
+        $this->setting('catalog_order_fields', 'on');
+
+        $this->http('POST', '/cart', ['headers' => self::AJAX, 'form_params' => $this->cartFields(['comment' => 'hi', '_fg' => 'whatever', '_fgt' => ''])]);
+
+        $this->assertSame('hi', CatalogOrder::first()->comment);
+    }
+
     public function testTheOtherFieldsOfTheFormGoToTheCommentWhenThatIsSwitchedOn(): void
     {
         $this->setting('catalog_order_fields', 'on');

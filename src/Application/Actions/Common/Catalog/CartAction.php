@@ -15,6 +15,18 @@ class CartAction extends CatalogAction
     protected function action(): \Slim\Psr7\Response
     {
         if ($this->isPost()) {
+            // spam protection (local, see FormGuard): a suspicious order is not created
+            $verdict = $this->guardVerdict('cart', $this->getParams());
+            $guard = new \App\Application\FormGuard();
+
+            if ($verdict !== null && $guard->isSpam($verdict)) {
+                $this->logger->info('Cart spam', ['score' => $verdict['score'], 'reasons' => $verdict['reasons']]);
+                $this->addError('spam', 'EXCEPTION_SPAM_DETECTED');
+
+                return $this->respond($this->parameter('catalog_cart_template', 'catalog.cart.twig'))
+                    ->withAddedHeader('X-Robots-Tag', 'noindex, nofollow');
+            }
+
             $data = [
                 'delivery' => $this->getParam('delivery'),
                 'phone' => $this->getParam('phone'),
@@ -40,7 +52,7 @@ class CartAction extends CatalogAction
             if ($this->parameter('catalog_order_fields', 'off') === 'on') {
                 $data['comment'] = [$data['comment']];
 
-                foreach ($this->getParams() as $key => $value) {
+                foreach ($guard->clean($this->getParams()) as $key => $value) {
                     if (!in_array($key, array_merge(array_keys($data), ['payment']), true) && $value) {
                         $data['comment'][] = $key . ' ' . $value;
                     }

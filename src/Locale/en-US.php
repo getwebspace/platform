@@ -115,6 +115,7 @@ return [
     'EXCEPTION_WRONG_NAME' => 'Wrong name',
     'EXCEPTION_WRONG_TITLE' => 'Wrong title',
     'EXCEPTION_WRONG_EMAIL' => 'Wrong format E-Mail',
+    'EXCEPTION_SPAM_DETECTED' => 'The request looks like spam, please try again later',
     'EXCEPTION_WRONG_PHONE' => 'Wrong format phone',
     'EXCEPTION_WRONG_IP' => 'Wrong format IP address',
     'EXCEPTION_WRONG_CODE' => 'Incorrect code',

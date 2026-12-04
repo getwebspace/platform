@@ -344,6 +344,27 @@ abstract class AbstractAction
     }
 
     /**
+     * Spam score of a public submission (see FormGuard), null when the protection is turned off
+     *
+     * @param string $scope what is posted to (form uuid, `cart`, `guestbook`): the rate limit is counted per scope and client
+     *
+     * @return null|array{score: int, reasons: string[]}
+     */
+    protected function guardVerdict(string $scope, array $data): ?array
+    {
+        if ($this->parameter('form_guard_mode', 'on') === 'off') {
+            return null;
+        }
+
+        // every attempt counts, not only the rejected ones: a flood is a flood
+        $key = 'form-guard-' . sha1($scope . '|' . $this->getRequestRemoteIP());
+        $recent = (int) $this->fileCache->get($key);
+        $this->fileCache->put($key, $recent + 1, \App\Domain\References\Date::HOUR);
+
+        return (new \App\Application\FormGuard())->inspect($data, $recent, (int) $this->parameter('form_guard_limit', 10));
+    }
+
+    /**
      * reCAPTCHA was removed (spam is stopped by FormGuard); kept so plugins that still call it do not break
      *
      * @deprecated always true

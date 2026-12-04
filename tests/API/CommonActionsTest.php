@@ -353,6 +353,17 @@ class CommonActionsTest extends TestCase
 
     // ----------------------------------------------------------------- guestbook
 
+    public function testGuestbookDropsAFilledHoneypot(): void
+    {
+        $response = $this->http('POST', '/guestbook', [
+            'headers' => self::AJAX,
+            'form_params' => ['name' => 'Bot', 'email' => 'bot@example.com', 'message' => 'Hello', '_fgt' => 'http://spam.example'],
+        ]);
+
+        $this->assertEquals(200, $response->getStatusCode());
+        $this->assertSame(0, GuestBook::count());
+    }
+
     public function testAGuestbookEntryWaitsForModeration(): void
     {
         $response = $this->http('POST', '/guestbook', [

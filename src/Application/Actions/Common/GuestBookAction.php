@@ -19,6 +19,16 @@ class GuestBookAction extends AbstractAction
         $guestBookService = $this->container->get(GuestBookService::class);
 
         if ($this->isPost()) {
+            // spam protection (local, see FormGuard): a suspicious entry is not saved
+            $verdict = $this->guardVerdict('guestbook', $this->getParams());
+
+            if ($verdict !== null && (new \App\Application\FormGuard())->isSpam($verdict)) {
+                $this->logger->info('Guestbook spam', ['score' => $verdict['score'], 'reasons' => $verdict['reasons']]);
+
+                // the same answer as for a real one: a bot has nothing to adjust to
+                return $this->respondWithJson(['description' => 'Message added']);
+            }
+
             try {
                 $entry = $guestBookService->create([
                     'name' => $this->getParam('name'),

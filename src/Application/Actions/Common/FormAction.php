@@ -34,7 +34,7 @@ class FormAction extends AbstractAction
             $data = $this->getParams();
 
             // spam protection (local, see FormGuard)
-            $verdict = $this->guardVerdict($form, $data);
+            $verdict = $this->guardVerdict($form->uuid, $data);
             $data = (new FormGuard())->clean($data);
 
             // CORS header sets
@@ -151,25 +151,6 @@ class FormAction extends AbstractAction
             // 404
             return $this->respond('p404.twig')->withStatus(404);
         }
-    }
-
-    /**
-     * Score of the submission, null when the protection is turned off
-     *
-     * @return null|array{score: int, reasons: string[]}
-     */
-    private function guardVerdict(Form $form, array $data): ?array
-    {
-        if ($this->parameter('form_guard_mode', 'on') === 'off') {
-            return null;
-        }
-
-        // every attempt counts, not only the rejected ones: a flood is a flood
-        $key = 'form-guard-' . sha1($form->uuid . '|' . $this->getRequestRemoteIP());
-        $recent = (int) $this->fileCache->get($key);
-        $this->fileCache->put($key, $recent + 1, \App\Domain\References\Date::HOUR);
-
-        return (new FormGuard())->inspect($data, $recent, (int) $this->parameter('form_guard_limit', 10));
     }
 
     /**

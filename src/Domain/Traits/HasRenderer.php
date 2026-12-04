@@ -112,7 +112,7 @@ trait HasRenderer
     /**
      * Adds the spam protection script (mixin/form-guard.twig) to a public page that has forms
      *
-     * Themes are not changed by hand: the script finds the forms posting to /form/{address} itself
+     * Themes are not changed by hand: the script finds the forms posting to /form/{address}, /cart or /guestbook itself
      */
     private function injectFormGuard(string $html): string
     {
