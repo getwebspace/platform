@@ -7,7 +7,7 @@
         </a>
     {% endif %}
 
-    <div class="ml-auto flex items-center gap-1">
+    <div class="ml-auto flex flex-wrap items-center justify-end gap-1 max-sm:py-1">
         {% for plugin in plugins.where('toolbar', true) %}
             {% for item in plugin.getToolbarItems() %}
                 <!-- {{ plugin.getCredentials('name') }} -->

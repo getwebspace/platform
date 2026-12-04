@@ -6,9 +6,9 @@
     Items: mixin/ui/menu.twig. align: start | end, trigger_class: the shape of the button (rounded-md by default)
     Twig: macros imported outside an embedded block are not visible inside it, import them inside the block.
 #}
-<div class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
+<div class="relative max-sm:static" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
     <button type="button" class="flex cursor-pointer items-center {{ trigger_class|default('rounded-md') }}" aria-haspopup="menu" :aria-expanded="open" aria-label="{{ label|default('') }}" @click="open = !open">{% block trigger %}{% endblock %}</button>
-    <div x-cloak x-show="open" x-transition.opacity.duration.100ms role="menu" class="absolute {{ align|default('end') == 'end' ? 'right-0' : 'left-0' }} z-50 mt-2 min-w-56 overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md">
+    <div x-cloak x-show="open" x-transition.opacity.duration.100ms role="menu" class="absolute {{ align|default('end') == 'end' ? 'right-0 max-sm:right-2' : 'left-0 max-sm:left-2' }} z-50 mt-2 min-w-56 max-sm:max-w-[calc(100vw-1rem)] overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md">
         {% block menu %}{% endblock %}
     </div>
 </div>
