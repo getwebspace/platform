@@ -113,7 +113,7 @@ class CommonRemainsTest extends McpTestCase
     {
         $this->setting('catalog_order_fields', 'on');
 
-        $this->http('POST', '/cart', ['headers' => self::AJAX, 'form_params' => $this->cartFields(['comment' => 'hi', '_fg' => 'whatever', '_fgt' => ''])]);
+        $this->http('POST', '/cart', ['headers' => self::AJAX, 'form_params' => $this->cartFields(['comment' => 'hi', '_fg' => (new \App\Application\FormGuard())->token(time() - 60), '_fgt' => ''])]);
 
         $this->assertSame('hi', CatalogOrder::first()->comment);
     }

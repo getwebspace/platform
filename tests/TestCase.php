@@ -88,6 +88,10 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
         // a request is a fresh process, a test is not
         static::$container->get(\Illuminate\Cache\ArrayStore::class)->flush();
 
+        // the spam guard counts the posts of a client per hour in the file cache, shared with php-fpm:
+        // without this a test run would be taken for a flood after a few dozen posts
+        static::$container->get(\Illuminate\Cache\FileStore::class)->flush();
+
         $file = VAR_DIR . '/database-test.sqlite';
         $template = VAR_DIR . '/database-test.template.sqlite';
 
