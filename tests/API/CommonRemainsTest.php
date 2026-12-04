@@ -113,7 +113,12 @@ class CommonRemainsTest extends McpTestCase
     {
         $this->setting('catalog_order_fields', 'on');
 
-        $this->http('POST', '/cart', ['headers' => self::AJAX, 'form_params' => $this->cartFields(['comment' => 'hi', '_fg' => (new \App\Application\FormGuard())->token(time() - 60), '_fgt' => ''])]);
+        // the token is signed with a secret file made here (root) at 0600, php-fpm (www-data) must be able to read
+        // the same one, or it makes its own and the token is "bad"
+        $token = (new \App\Application\FormGuard())->token(time() - 60);
+        @chmod(VAR_DIR . '/form-guard.secret', 0o666);
+
+        $this->http('POST', '/cart', ['headers' => self::AJAX, 'form_params' => $this->cartFields(['comment' => 'hi', '_fg' => $token, '_fgt' => ''])]);
 
         $this->assertSame('hi', CatalogOrder::first()->comment);
     }
