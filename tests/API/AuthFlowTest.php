@@ -235,11 +235,11 @@ class AuthFlowTest extends TestCase
     public function testRefreshWithAnUnknownOrMissingTokenSendsToLogout(): void
     {
         $response = $this->http('POST', '/auth/refresh-token', ['form_params' => ['token' => 'made-up']]);
-        $this->assertEquals(308, $response->getStatusCode());
+        $this->assertEquals(307, $response->getStatusCode());
         $this->assertEquals('/auth/logout', $response->getHeaderLine('Location'));
 
         $response = $this->http('POST', '/auth/refresh-token');
-        $this->assertEquals(308, $response->getStatusCode());
+        $this->assertEquals(307, $response->getStatusCode());
         $this->assertEquals('/auth/logout', $response->getHeaderLine('Location'));
 
         $response = $this->http('POST', '/auth/refresh-token', [
@@ -259,7 +259,7 @@ class AuthFlowTest extends TestCase
             'form_params' => ['token' => $login['refresh_token'], 'redirect' => '/cart?a=1'],
         ]);
 
-        $this->assertEquals(308, $response->getStatusCode());
+        $this->assertEquals(307, $response->getStatusCode());
         $this->assertEquals('/cart?a=1', $response->getHeaderLine('Location'));
         $this->assertStringContainsString('access_token=', implode(';', $response->getHeader('Set-Cookie')));
     }
@@ -271,7 +271,7 @@ class AuthFlowTest extends TestCase
             'form_params' => ['token' => 'made-up', 'redirect' => '/cart'],
         ]);
 
-        $this->assertEquals(308, $response->getStatusCode());
+        $this->assertEquals(307, $response->getStatusCode());
         $this->assertEquals('/cart', $response->getHeaderLine('Location'));
         $cookies = implode(';', $response->getHeader('Set-Cookie'));
         $this->assertStringContainsString('access_token=', $cookies);
@@ -421,7 +421,7 @@ class AuthFlowTest extends TestCase
 
         $response = $this->http('GET', '/user/profile', ['headers' => $this->cookie($expired)]);
 
-        $this->assertEquals(308, $response->getStatusCode());
+        $this->assertEquals(307, $response->getStatusCode());
         $this->assertStringStartsWith('/auth/refresh-token?redirect=', $response->getHeaderLine('Location'));
     }
 

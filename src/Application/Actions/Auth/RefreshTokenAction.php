@@ -51,7 +51,7 @@ class RefreshTokenAction extends AuthAction
 
         if ($back !== null) {
             // the visitor goes on to the page as a guest if the session could not be renewed
-            return $this->response->withAddedHeader('Location', $back)->withStatus(308);
+            return $this->response->withAddedHeader('Location', $back)->withHeader('Cache-Control', 'no-store')->withStatus(307);
         }
 
         switch ($this->isRequestJson()) {
@@ -60,7 +60,7 @@ class RefreshTokenAction extends AuthAction
 
             case false:
             default:
-                return $this->response->withAddedHeader('Location', $failed ? '/auth/logout' : $redirect)->withStatus(308);
+                return $this->response->withAddedHeader('Location', $failed ? '/auth/logout' : $redirect)->withHeader('Cache-Control', 'no-store')->withStatus(307);
         }
     }
 }

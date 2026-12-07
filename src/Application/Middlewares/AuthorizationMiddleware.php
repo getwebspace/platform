@@ -42,10 +42,12 @@ class AuthorizationMiddleware extends AbstractMiddleware
                     $request = $request->withAttribute('user', $user);
                 }
             } catch (ExpiredException|SignatureInvalidException $e) {
-                // 308 keeps the method and the body: a posted form comes back to its own address
+                // 307 keeps the method and the body: a posted form comes back to its own address;
+                // not 308: browsers cache it for good, and the cached pair page <-> refresh is a redirect loop
                 return (new Response())
                     ->withHeader('Location', '/auth/refresh-token?redirect=' . $this->target($request))
-                    ->withStatus(308);
+                    ->withHeader('Cache-Control', 'no-store')
+                    ->withStatus(307);
             } catch (\RuntimeException|UserNotFoundException $e) {
                 return (new Response())
                     ->withHeader('Location', '/auth/logout?redirect=' . $this->target($request))
