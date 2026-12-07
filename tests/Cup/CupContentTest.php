@@ -91,7 +91,7 @@ class CupContentTest extends CupTestCase
                 'list' => '/cup/api-key', 'add' => '/cup/api-key/add', 'edit' => '/cup/api-key/%s/edit', 'delete' => '/cup/api-key/%s/delete',
                 'valid' => ['title' => 'Partner', 'is_full_access' => '1'],
                 'changed' => ['title' => 'Partner two'], 'column' => 'title',
-                'required' => ['title'], 'unique' => [], 'after' => 'edit', 'post_delete' => false,
+                'required' => ['title'], 'unique' => [], 'after' => 'edit', 'after_update' => 'list', 'post_delete' => false,
             ],
             'group' => [
                 'model' => UserGroup::class, 'count' => $model(UserGroup::class),
@@ -224,7 +224,7 @@ class CupContentTest extends CupTestCase
 
         $response = $this->cup('POST', $this->path($spec, 'edit', $uuid), ['form_params' => $spec['changed'] + $spec['valid']]);
 
-        if ($spec['after'] === 'list') {
+        if (($spec['after_update'] ?? $spec['after']) === 'list') {
             $this->assertRedirectsTo($response, $spec['list']);
         } else {
             $this->assertRedirectsTo($response, $this->path($spec, 'edit', $uuid));
