@@ -17,6 +17,15 @@
                                         <button type="button" title="{{ 'Copy'|locale }}" class="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md border border-input hover:bg-accent"
                                             @click="navigator.clipboard.writeText('{{ token }}'); $store.toast.add('{{ 'Copied'|locale }}', 'success', 2000)">{{ icon('copy', 'size-4') }}</button>
                                     </div>
+                                    <div class="mt-2 flex flex-wrap gap-2" x-data="{
+                                        key: '{{ token }}',
+                                        copy(text) { navigator.clipboard.writeText(text); $store.toast.add('{{ 'Copied'|locale }}', 'success', 2000) },
+                                        credentials() { return 'URL: ' + location.origin + '/api/v1\nkey: ' + this.key },
+                                        mcp() { return JSON.stringify({ mcpServers: { {{ (item.title|default('platform'))|json_encode|raw }}: { type: 'http', url: location.origin + '/api/v1/mcp', headers: { key: this.key } } } }, null, 2) }
+                                    }">
+                                        <button type="button" class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-input px-3 text-xs hover:bg-accent" @click="copy(credentials())">{{ icon('copy', 'size-3.5') }}{{ 'Copy credentials'|locale }}</button>
+                                        <button type="button" class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-input px-3 text-xs hover:bg-accent" @click="copy(mcp())">{{ icon('copy', 'size-3.5') }}{{ 'Copy MCP config'|locale }}</button>
+                                    </div>
                                     <p class="mt-1.5 text-xs text-muted-foreground">
                                         {{ 'Paste this into the integration as the `apikey` query parameter or the `key` header. Revoking or deleting this key below invalidates it immediately, everywhere it is used.'|locale }}
                                     </p>

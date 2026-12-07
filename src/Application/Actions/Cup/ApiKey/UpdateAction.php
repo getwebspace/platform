@@ -28,6 +28,10 @@ class UpdateAction extends ApiKeyAction
 
                         $this->container->get(\App\Application\PubSub::class)->publish('cup:api-key:edit', $apiKey);
 
+                        if ($this->getParam('save', 'exit') === 'exit') {
+                            return $this->respondWithRedirect('/cup/api-key');
+                        }
+
                         return $this->respondWithRedirect('/cup/api-key/' . $apiKey->uuid . '/edit');
                     } catch (MissingTitleValueException $e) {
                         $this->addError('title', $e->getMessage());
