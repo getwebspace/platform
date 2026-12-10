@@ -77,11 +77,16 @@ return function (ContainerBuilder $containerBuilder): void {
                 'storage' => VAR_DIR . '/cache',
                 'engine' => \TeamTNT\TNTSearch\Engines\SqliteEngine::class,
             ]);
-            $tnt->engine->setDatabaseHandle($pdo);
+
+            // the index is made over this connection, without it the engine looks for a driver in its config
+            /** @var \TeamTNT\TNTSearch\Engines\SqliteEngine $engine */
+            $engine = $tnt->engine;
+            $engine->setDatabaseHandle($pdo);
+
             $tnt->fuzziness(true);
-            $tnt->engine->fuzzy_prefix_length = 2;
-            $tnt->engine->fuzzy_max_expansions = 50;
-            $tnt->engine->fuzzy_distance = 2;
+            $tnt->setFuzzyPrefixLength(2);
+            $tnt->setFuzzyMaxExpansions(50);
+            $tnt->setFuzzyDistance(2);
 
             return $tnt;
         },

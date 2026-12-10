@@ -199,7 +199,7 @@ class SearchService
         $indexer = $tnt->createIndex($temporary, true);
         $indexer->setPrimaryKey('uuid');
         $indexer->setInMemory(false);
-        $indexer->setTokenizer(new \TeamTNT\TNTSearch\Support\Tokenizer());
+        $indexer->setTokenizer(new \TeamTNT\TNTSearch\Tokenizer\Tokenizer());
         $indexer->setStemmer(new \TeamTNT\TNTSearch\Stemmer\NoStemmer());
         $indexer->setStopWords([]);
 

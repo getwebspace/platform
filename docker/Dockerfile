@@ -3,7 +3,7 @@
 # Composer binary comes straight from the official image - no curl bootstrap
 FROM composer:2 AS composer
 
-FROM php:8.5-fpm-alpine3.23 AS base
+FROM php:8.5-fpm-alpine3.25 AS base
 
 LABEL org.opencontainers.image.authors="Aleksey Ilyin <alksily@outlook.com>"
 LABEL org.opencontainers.image.source="https://github.com/getwebspace/platform"
@@ -67,7 +67,7 @@ RUN set -eux; \
 # Admin panel stylesheet: Tailwind standalone CLI, no Node. Same version as bin/css.sh.
 # Only what the class scan reads is copied, so the layer is reused
 # until a template, a script or a style actually changes.
-FROM alpine:3.23 AS css
+FROM alpine:3.25 AS css
 
 ARG TARGETARCH
 ARG TAILWIND_VERSION=v4.3.5

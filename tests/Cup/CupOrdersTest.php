@@ -126,7 +126,7 @@ class CupOrdersTest extends CupTestCase
         $this->assertStringContainsString('"total":30', $body);
         $this->assertStringContainsString('one@example.com', $body);
         $this->assertStringContainsString('none@example.com', $body);
-        $this->assertStringContainsString('alpine.3.14.9.min.js', $body);
+        $this->assertStringContainsString('alpine.3.17.6.min.js', $body);
         $this->assertStringContainsString('kb-tab', $body);
     }
 

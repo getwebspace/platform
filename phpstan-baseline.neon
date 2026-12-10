@@ -397,7 +397,7 @@ parameters:
 			path: src/Domain/Service/User/UserService.php
 
 		-
-			message: '#^Strict comparison using \!\=\= between float\|int\<0, max\> and ''empty'' will always evaluate to true\.$#'
+			message: '#^Strict comparison using \!\=\= between NAN\|float\<0\.0, max\>\|int\<0, max\> and ''empty'' will always evaluate to true\.$#'
 			identifier: notIdentical.alwaysTrue
 			count: 1
 			path: src/Domain/Tasks/Catalog/ProductImportTask.php
