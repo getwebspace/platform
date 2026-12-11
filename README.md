@@ -5,7 +5,7 @@
 
 ## WebSpace Platform (WSE)
 
-[Website](https://getwebspace.org/) |
+[Website](https://github.com/getwebspace/) |
 [Documentation](https://github.com/getwebspace/platform/wiki) |
 [Official Repository](https://github.com/getwebspace/platform) |
 [Issue Tracker](https://github.com/getwebspace/platform/issues) |
