@@ -85,20 +85,40 @@ class PubSub
             function ($order, $container): void {
                 $isNeedRunWorker = false;
 
-                // mail to administrator
+                // mail to administrator: the shop address and, when a group is chosen,
+                // every working user of that group who has an e-mail
                 if (
                     ($this->parameter('catalog_mail_admin', 'off') === 'on')
-                    && ($email = $this->parameter('mail_from', '')) !== ''
                     && ($tpl = $this->parameter('catalog_mail_admin_template', '')) !== ''
                 ) {
-                    // add task send admin mail
-                    $task = new \App\Domain\Tasks\SendMailTask($container);
-                    $task->execute([
-                        'to' => $email,
-                        'template' => $this->render($tpl, ['order' => $order]),
-                        'isHtml' => true,
-                    ]);
-                    $isNeedRunWorker = $task;
+                    $emails = [];
+                    if (($email = $this->parameter('mail_from', '')) !== '') {
+                        $emails[] = $email;
+                    }
+                    if (($group = $this->parameter('catalog_mail_admin_group', '')) !== '') {
+                        $users = $container->get(\App\Domain\Service\User\UserService::class)->read([
+                            'group_uuid' => $group,
+                            'status' => \App\Domain\Casts\User\Status::WORK,
+                        ]);
+                        foreach ($users as $user) {
+                            if (!blank($user->email)) {
+                                $emails[] = $user->email;
+                            }
+                        }
+                    }
+
+                    if ($emails) {
+                        $body = $this->render($tpl, ['order' => $order]);
+                        foreach (array_values(array_unique(array_map('mb_strtolower', $emails))) as $email) {
+                            $task = new \App\Domain\Tasks\SendMailTask($container);
+                            $task->execute([
+                                'to' => $email,
+                                'template' => $body,
+                                'isHtml' => true,
+                            ]);
+                            $isNeedRunWorker = $task;
+                        }
+                    }
                 }
 
                 // mail to client

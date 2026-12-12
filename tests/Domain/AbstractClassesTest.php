@@ -476,6 +476,27 @@ class AbstractClassesTest extends TestCase
         $this->assertSame(['shop@example.com', 'buyer@example.com'], array_column($this->letters(), 'to'));
     }
 
+    public function testAnOrderIsMailedToEveryWorkingUserOfTheChosenAdminGroupWithAnEmail(): void
+    {
+        $this->mailTheme();
+        $this->setting('catalog_mail_admin', 'on');
+        $this->setting('mail_from', 'shop@example.com');
+        $this->setting('catalog_mail_admin_template', 'letter.twig');
+        $group = $this->getService(\App\Domain\Service\User\GroupService::class)->create(['title' => 'Admins']);
+        $users = $this->getService(UserService::class);
+        $users->create(['username' => 'a1', 'email' => 'a1@example.com', 'group_uuid' => $group->uuid, 'status' => UserStatus::WORK]);
+        $users->create(['username' => 'a2', 'email' => 'SHOP@example.com', 'group_uuid' => $group->uuid, 'status' => UserStatus::WORK]);
+        $users->create(['username' => 'a3', 'phone' => '+380501234500', 'group_uuid' => $group->uuid, 'status' => UserStatus::WORK]);
+        $users->create(['username' => 'a4', 'email' => 'a4@example.com', 'group_uuid' => $group->uuid, 'status' => UserStatus::BLOCK]);
+        $users->create(['username' => 'b1', 'email' => 'b1@example.com', 'status' => UserStatus::WORK]);
+        $this->setting('catalog_mail_admin_group', $group->uuid);
+        $order = $this->getService(OrderService::class)->create(['email' => 'buyer@example.com', 'phone' => '+380501234567', 'delivery' => ['address' => 'x']]);
+
+        $this->getService(PubSub::class)->publish('cup:catalog:order:create', $order);
+
+        $this->assertSame(['shop@example.com', 'a1@example.com'], array_column($this->letters(), 'to'));
+    }
+
     public function testAnOrderPaidThroughAPluginChangesItsStatusWhenTheSettingSaysSo(): void
     {
         $pubsub = $this->getService(PubSub::class);

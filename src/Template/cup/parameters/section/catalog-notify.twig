@@ -29,6 +29,16 @@
 } %}
 
 {% include 'cup/parameters/field.twig' with {
+    'label': 'Administrator group',
+    'description': 'The letter is also sent to every user of the selected group who has an e-mail',
+    'type': 'select',
+    'name': 'catalog[mail_admin_group]',
+    'args': {
+        'option': {'': '---'}|merge(groups.pluck('title', 'uuid').all())
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
     'label': 'Administrator mail template',
     'description': 'If there is no value, the email will not be sent',
     'type': 'text',
