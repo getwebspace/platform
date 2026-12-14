@@ -2,7 +2,6 @@
 
 namespace App\Application\Actions\Common\Catalog;
 
-use App\Domain\Plugin\AbstractPaymentPlugin;
 use App\Domain\Service\Catalog\Exception\OrderShippingLimitException;
 use App\Domain\Service\Catalog\Exception\WrongEmailValueException;
 use App\Domain\Service\Catalog\Exception\WrongPhoneValueException;
@@ -87,20 +86,7 @@ class CartAction extends CatalogAction
                 $url = '/cart/done/' . $order->uuid;
 
                 // if order has payment with plugin
-                if (
-                    ($payment = $order->payment)
-                    && ($plugin = $payment->value('plugin', false)) !== false
-                ) {
-                    $plugin = $this->container
-                        ->get('plugin')->get()
-                        ->firstWhere(fn ($_, $name) => str_ends_with($name, $plugin));
-
-                    if ($plugin instanceof AbstractPaymentPlugin) {
-                        if (($buf = $plugin->getRedirectURL($order))) {
-                            $url = $buf;
-                        }
-                    }
-                }
+                $url = \App\Application\PaymentLink::for($this->container, $order) ?? $url;
 
                 if (
                     (empty($_SERVER['HTTP_X_REQUESTED_WITH']) || $_SERVER['HTTP_X_REQUESTED_WITH'] !== 'XMLHttpRequest') && !empty($_SERVER['HTTP_REFERER'])

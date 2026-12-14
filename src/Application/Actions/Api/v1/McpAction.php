@@ -45,6 +45,14 @@ class McpAction extends ActionApi
             return $this->response->withHeader('Content-Type', 'text/plain; charset=utf-8')->withStatus(401);
         }
 
+        return $this->serve();
+    }
+
+    /**
+     * JSON-RPC part, after the caller is known
+     */
+    protected function serve(): \Slim\Psr7\Response
+    {
         $message = json_decode((string) $this->request->getBody(), true);
 
         if (!is_array($message) || !$message) {
@@ -127,7 +135,7 @@ class McpAction extends ActionApi
      *
      * @return Collection<string, AbstractMcpTool>
      */
-    private function getTools(): Collection
+    protected function getTools(): Collection
     {
         $apiKey = $this->getApiKey();
 
@@ -139,7 +147,7 @@ class McpAction extends ActionApi
      *
      * @return Collection<string, AbstractMcpPrompt>
      */
-    private function getPrompts(): Collection
+    protected function getPrompts(): Collection
     {
         $tools = $this->getTools()->keys()->all();
 
@@ -149,7 +157,7 @@ class McpAction extends ActionApi
     /**
      * @return Collection<string, AbstractMcpResource>
      */
-    private function getResources(): Collection
+    protected function getResources(): Collection
     {
         $apiKey = $this->getApiKey();
 
@@ -210,7 +218,7 @@ class McpAction extends ActionApi
         }
     }
 
-    private function getApiKey(): ?ApiKey
+    protected function getApiKey(): ?ApiKey
     {
         $apiKey = $this->request->getAttribute('apikey');
 
@@ -229,7 +237,7 @@ class McpAction extends ActionApi
             return $this->error($id, self::INVALID_PARAMS, 'Unknown tool: ' . (is_string($name) ? $name : ''));
         }
 
-        $tool->setApiKey($this->getApiKey());
+        $this->prepare($tool);
 
         if (($problem = $this->argumentProblem($tool, $args)) !== null) {
             return $this->result($id, ['content' => [['type' => 'text', 'text' => $problem]], 'isError' => true]);
@@ -281,6 +289,21 @@ class McpAction extends ActionApi
             ],
             'isError' => true,
         ]);
+    }
+
+    protected function prepare(AbstractMcpTool $tool): void
+    {
+        $tool->setApiKey($this->getApiKey());
+    }
+
+    /**
+     * Who is written into the journal
+     */
+    protected function actor(): array
+    {
+        $apiKey = $this->getApiKey();
+
+        return $apiKey ? ['key' => ['uuid' => (string) $apiKey->uuid, 'title' => $apiKey->title]] : [];
     }
 
     /**
@@ -337,11 +360,8 @@ class McpAction extends ActionApi
             return;
         }
 
-        $apiKey = $this->getApiKey();
-
-        $this->logger->notice('MCP write', array_filter([
+        $this->logger->notice('MCP write', array_filter($this->actor() + [
             'tool' => $tool::NAME,
-            'key' => $apiKey ? ['uuid' => (string) $apiKey->uuid, 'title' => $apiKey->title] : null,
             'dry_run' => $dryRun,
             'ok' => $ok,
             'error' => $error,
@@ -371,14 +391,12 @@ class McpAction extends ActionApi
             return false;
         }
 
-        $sent = str_starts_with($this->request->getHeaderLine('Authorization'), 'Bearer ')
+        return str_starts_with($this->request->getHeaderLine('Authorization'), 'Bearer ')
             || $this->request->getHeaderLine('key') !== ''
             || $this->request->getHeaderLine('apikey') !== ''
             || $this->request->getHeaderLine('access_token') !== ''
             || !blank($this->request->getQueryParams()['apikey'] ?? null)
             || !blank($this->request->getQueryParams()['access_token'] ?? null);
-
-        return $sent;
     }
 
     private function encode(mixed $result): string

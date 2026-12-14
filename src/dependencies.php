@@ -137,7 +137,7 @@ return function (ContainerBuilder $containerBuilder): void {
 
                     // the object is made when the job runs, not on every request
                     $this->jobs[$key] = [
-                        'schedule' => trim($schedule),
+                        'schedule' => mb_trim($schedule),
                         'job' => $job,
                         'class' => $class_name,
                         'catch_up' => $catchUp,
@@ -223,6 +223,13 @@ return function (ContainerBuilder $containerBuilder): void {
                  */
                 private array $resources = [];
 
+                /**
+                 * Tools of the client mode (customers), never part of the list above
+                 *
+                 * @var array<string, \App\Domain\AbstractMcpTool|string>
+                 */
+                private array $client = [];
+
                 final public function __construct(ContainerInterface $container)
                 {
                     $this->container = $container;
@@ -303,14 +310,21 @@ return function (ContainerBuilder $containerBuilder): void {
                     $this->register(\App\Domain\McpTools\ThemeFileHistoryTool::class);
                     $this->register(\App\Domain\McpTools\ThemeFileRestoreTool::class);
 
+                    // tools of the customers: the public catalog and their own
+                    foreach (['CatalogCategoryListTool', 'CatalogProductSearchTool', 'CatalogProductGetTool', 'CatalogAttributeListTool',
+                        'Client\ShopInfoTool', 'Client\OrderCreateTool', 'Client\OrderStatusTool',
+                        'Client\MeGetTool', 'Client\MeUpdateTool', 'Client\MyOrderListTool', 'Client\MyOrderGetTool'] as $tool) {
+                        $this->registerClientTool('\App\Domain\McpTools\\' . $tool);
+                    }
+
                     // built-in prompts
                     foreach (['NewOrdersPrompt', 'ModerationPrompt', 'SiteReportPrompt', 'PriceChangePrompt', 'WritePublicationPrompt', 'FailedTasksPrompt', 'SeoCheckPrompt', 'SalesAnalysisPrompt', 'StockCheckPrompt', 'EditTemplatePrompt'] as $prompt) {
-                        $this->registerPrompt('\\App\\Domain\\McpPrompts\\' . $prompt);
+                        $this->registerPrompt('\App\Domain\McpPrompts\\' . $prompt);
                     }
 
                     // built-in resources
                     foreach (['SiteInfoResource', 'RulesResource', 'CategoriesResource', 'OrderStatusesResource'] as $resource) {
-                        $this->registerResource('\\App\\Domain\\McpResources\\' . $resource);
+                        $this->registerResource('\App\Domain\McpResources\\' . $resource);
                     }
                 }
 
@@ -320,6 +334,19 @@ return function (ContainerBuilder $containerBuilder): void {
                 final public function register(\App\Domain\AbstractMcpTool|string $tool): bool
                 {
                     return $this->add($this->tools, $tool::NAME, $tool);
+                }
+
+                final public function registerClientTool(\App\Domain\AbstractMcpTool|string $tool): bool
+                {
+                    return $this->add($this->client, $tool::NAME, $tool);
+                }
+
+                /**
+                 * @return Collection<string, \App\Domain\AbstractMcpTool>
+                 */
+                final public function clientTools(): Collection
+                {
+                    return collect(array_keys($this->client))->mapWithKeys(fn ($name) => [$name => $this->make($this->client, $name)]);
                 }
 
                 final public function registerPrompt(\App\Domain\AbstractMcpPrompt|string $prompt): bool

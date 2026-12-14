@@ -42,6 +42,13 @@ return function (App $app, Container $container): void {
                                 ->setName('api:v1:mcp')
                                 ->add(\App\Application\Middlewares\AuthorizationAPIMiddleware::class);
 
+                            // mcp server of the customers
+                            foreach (['shop', 'account'] as $name) {
+                                $proxy
+                                    ->map(['GET', 'POST', 'OPTIONS'], '/mcp/' . $name, \App\Application\Actions\Api\v1\McpClientAction::class)
+                                    ->setName('api:v1:mcp:' . $name);
+                            }
+
                             // models getter/setter
                             $proxy
                                 ->map(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'], '/{args:.*}', \App\Application\Actions\Api\v1\EntityAction::class)
@@ -52,6 +59,28 @@ return function (App $app, Container $container): void {
                         });
                 })
                 ->add(\App\Application\Middlewares\IsRouteEnabledAPIMiddleware::class)
+                ->add(\App\Application\Middlewares\CORSMiddleware::class);
+
+            // OAuth of the MCP client mode
+            $proxy
+                ->group('', function (Group $proxy): void {
+                    $proxy
+                        ->map(['GET', 'OPTIONS'], '/.well-known/oauth-protected-resource[/{path:.*}]', \App\Application\Actions\OAuth\ResourceMetadataAction::class)
+                        ->setName('oauth:resource');
+                    $proxy
+                        ->map(['GET', 'OPTIONS'], '/.well-known/oauth-authorization-server[/{path:.*}]', \App\Application\Actions\OAuth\ServerMetadataAction::class)
+                        ->setName('oauth:server');
+                    $proxy
+                        ->map(['POST', 'OPTIONS'], '/oauth/register', \App\Application\Actions\OAuth\RegisterClientAction::class)
+                        ->setName('oauth:register');
+                    $proxy
+                        ->map(['POST', 'OPTIONS'], '/oauth/token', \App\Application\Actions\OAuth\TokenAction::class)
+                        ->setName('oauth:token');
+                    $proxy
+                        ->map(['GET', 'POST'], '/oauth/authorize', \App\Application\Actions\OAuth\AuthorizeAction::class)
+                        ->setName('oauth:authorize')
+                        ->add(\App\Application\Middlewares\AuthorizationMiddleware::class);
+                })
                 ->add(\App\Application\Middlewares\CORSMiddleware::class);
 
             // Auth section

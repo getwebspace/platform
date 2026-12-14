@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="{{ _language }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{{ site }}</title>
+    <style>
+        body { font: 15px/1.5 system-ui, sans-serif; max-width: 360px; margin: 40px auto; padding: 0 16px; }
+        input[type=text], input[type=email], input[type=password] { box-sizing: border-box; width: 100%; padding: 8px; margin: 4px 0 10px; }
+        button { padding: 8px 16px; margin-right: 8px; cursor: pointer; }
+        .error { color: #b00020; }
+        summary { cursor: pointer; margin: 16px 0 8px; }
+    </style>
+</head>
+<body>
+    <h2>{{ site }}</h2>
+    {% if error %}<p class="error">{{ error|locale }}</p>{% endif %}
+    {% if notice %}<p>{{ notice|locale }}</p>{% endif %}
+
+    {% macro hidden(params) %}
+        {% for name, value in params %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+    {% endmacro %}
+
+    {% if client %}
+        <p><b>{{ client.name ?: 'Application'|locale }}</b> {{ 'asks for access to your account: profile, orders, placing new orders'|locale }}.</p>
+        <p>{{ 'After that you return to'|locale }}: <b>{{ host }}</b></p>
+
+        {% if user %}
+            <p>{{ 'You are signed in as'|locale }} <b>{{ user.email ?: user.username ?: user.phone }}</b></p>
+            <form method="post" action="/oauth/authorize">
+                {{ _self.hidden(params) }}
+                <input type="hidden" name="_csrf" value="{{ csrf }}">
+                <button type="submit" name="decision" value="allow">{{ 'Allow'|locale }}</button>
+                <button type="submit" name="decision" value="deny">{{ 'Deny'|locale }}</button>
+            </form>
+        {% else %}
+            <form method="post" action="/oauth/authorize">
+                {{ _self.hidden(params) }}
+                <label>{{ 'Login'|locale }}<input type="text" name="identifier" autocomplete="username" required></label>
+                <label>{{ 'Password'|locale }}<input type="password" name="password" autocomplete="current-password" required></label>
+                <button type="submit" name="decision" value="login">{{ 'Sign in and allow'|locale }}</button>
+                <button type="submit" name="decision" value="deny" formnovalidate>{{ 'Deny'|locale }}</button>
+            </form>
+
+            {% if can_register %}
+                <details {% if register %}open{% endif %}>
+                    <summary>{{ 'Create an account'|locale }}</summary>
+                    <form method="post" action="/oauth/authorize">
+                        {{ _self.hidden(params) }}
+                        <label>{{ 'Name'|locale }}<input type="text" name="firstname" autocomplete="given-name"></label>
+                        <label>E-mail<input type="email" name="email" autocomplete="email" required></label>
+                        <label>{{ 'Password'|locale }}<input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
+                        <label>{{ 'Repeat password'|locale }}<input type="password" name="password_again" autocomplete="new-password" required></label>
+                        <button type="submit" name="decision" value="register">{{ 'Register and allow'|locale }}</button>
+                    </form>
+                </details>
+            {% endif %}
+        {% endif %}
+    {% endif %}
+</body>
+</html>

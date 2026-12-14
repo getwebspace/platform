@@ -43,6 +43,17 @@
 } %}
 
 {% include 'cup/parameters/field.twig' with {
+    'label': 'MCP for customers',
+    'description': 'Lets the AI assistant of a visitor browse the catalog and place orders (/api/v1/mcp/shop) and, after signing in, see their own data (/api/v1/mcp/account). Off by default',
+    'type': 'select',
+    'name': 'mcp[client_mode]',
+    'args': {
+        'option': _(['yes', 'no']),
+        'selected': 'no'
+    }
+} %}
+
+{% include 'cup/parameters/field.twig' with {
     'label': 'Edit templates through MCP',
     'description': 'Lets an AI assistant with a full access key change templates, styles and scripts of the site. The change is live at once; every change keeps the previous version. Off by default',
     'type': 'select',

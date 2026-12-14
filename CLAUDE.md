@@ -140,6 +140,9 @@ sign-a-JWT-instead-of-storing-a-code pattern, each bound to something that
 changes when the flow completes (password hash, e-mail address) so the link
 self-invalidates without a cleanup job.
 
+**MCP for customers** (`/api/v1/mcp/shop`, `/api/v1/mcp/account`, OAuth under `/oauth/*`, off by default) has its own
+tool registry and tokens that must never work as site sessions — see `docs/notes/2026-12-12-mcp-client-mode.md`.
+
 ## Scheduler and workers
 
 - `bin/cron_worker.php` (cron, every minute) → `App\Application\Cron::pass()`. Jobs are registered on the
