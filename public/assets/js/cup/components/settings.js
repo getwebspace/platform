@@ -1,6 +1,6 @@
 /* Alpine component "settingsPage": the sections of the settings (src/Template/cup/parameters/index.twig).
    One section is open at a time (remembered, or taken from #hash), the search jumps to a field and highlights it,
-   changed fields are counted per section, warned about on leaving and the page saves with Ctrl+S. */
+   the groups of the list are folded, changed fields are counted per section, warned about on leaving and the page saves with Ctrl+S. */
 document.addEventListener('alpine:init', () => {
     Alpine.data('settingsPage', () => ({
         section: 'other-common',
@@ -8,6 +8,7 @@ document.addEventListener('alpine:init', () => {
         found: [],
         index: 0,
         counts: {},
+        expanded: {},
         changed: 0,
         initial: new Map(),
         submitting: false,
@@ -19,7 +20,13 @@ document.addEventListener('alpine:init', () => {
             if (saved && this.$root.querySelector('[data-section="' + saved + '"]')) {
                 this.section = saved;
             }
-            this.$watch('section', (value) => { try { localStorage.setItem(KEY, value); } catch (e) {} });
+            // folded groups are remembered, the group of the open section is unfolded
+            try { this.expanded = JSON.parse(localStorage.getItem('settings-groups')) || {}; } catch (e) {}
+            this.expand(this.section);
+            this.$watch('section', (value) => {
+                this.expand(value);
+                try { localStorage.setItem(KEY, value); } catch (e) {}
+            });
 
             let fields = this.fields();
             this.initial = new Map(fields.map((el) => [el, this.value(el)]));
@@ -74,6 +81,29 @@ document.addEventListener('alpine:init', () => {
         open(id) {
             this.section = id;
             history.replaceState(null, '', '#' + id);
+            // a new section is read from its start
+            window.scrollTo({top: 0});
+        },
+
+        toggle(group) {
+            this.expanded[group] = !this.expanded[group];
+            this.remember();
+        },
+
+        expand(id) {
+            let group = this.$root.querySelector('[data-item="' + id + '"]')?.closest('[data-group]');
+            if (group && !this.expanded[group.dataset.group]) {
+                this.expanded[group.dataset.group] = true;
+                this.remember();
+            }
+        },
+
+        remember() {
+            try { localStorage.setItem('settings-groups', JSON.stringify(this.expanded)); } catch (e) {}
+        },
+
+        groupCount(group) {
+            return [...this.$root.querySelectorAll('[data-group="' + group + '"] [data-item]')].reduce((sum, el) => sum + (this.counts[el.dataset.item] || 0), 0);
         },
 
         search() {

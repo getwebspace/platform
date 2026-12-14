@@ -14,7 +14,7 @@
 {% block content %}
     {# the sections of the settings: id => label; each one is a partial in cup/parameters/section/ #}
     {% set nav_groups = [
-        {title: 'Common'|locale, items: [
+        {key: 'common', title: 'Common'|locale, items: [
             {id: 'other-common', label: 'Main'|locale},
             {id: 'other-mail', label: 'Mail'|locale},
             {id: 'other-file', label: 'Files and images'|locale},
@@ -26,13 +26,13 @@
             {id: 'other-review', label: 'Reviews'|locale},
             {id: 'other-api', label: 'API'},
         ]},
-        {title: 'Members'|locale, items: [
+        {key: 'members', title: 'Members'|locale, items: [
             {id: 'user-common', label: 'Main'|locale},
             {id: 'user-template', label: 'Templates'|locale},
             {id: 'user-access', label: 'Group and access rights'|locale},
             {id: 'user-auth', label: 'Login options'|locale},
         ]},
-        {title: 'Catalog'|locale, items: [
+        {key: 'catalog', title: 'Catalog'|locale, items: [
             {id: 'catalog-general', label: 'General'|locale},
             {id: 'catalog-notify', label: 'Notifications'|locale},
             {id: 'catalog-import-export', label: 'Import and Export'|locale},
@@ -42,7 +42,7 @@
 
     <form method="post" x-data="settingsPage({{ {changed: 'Changed'|locale}|json_encode }})" x-init="init()" @settings-search.window="query = $event.detail" @settings-next.window="next()" class="grid items-start gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
         {# --- navigation: search and the list of sections ------------------------------- #}
-        <aside class="grid gap-4 lg:sticky lg:top-20">
+        <aside class="grid gap-4 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
             {# a phone: one select instead of the list of sections #}
             <select data-native class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs lg:hidden" aria-label="{{ 'Settings'|locale }}" :value="section" @change="open($event.target.value)">
                 {% for group in nav_groups %}
@@ -60,10 +60,14 @@
 
             <nav class="hidden gap-4 text-sm lg:grid" aria-label="{{ 'Settings'|locale }}">
                 {% for group in nav_groups %}
-                    <div class="grid gap-0.5">
-                        <div class="px-3 pb-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">{{ group.title }}</div>
+                    <div class="grid gap-0.5" data-group="{{ group.key }}">
+                        <button type="button" @click="toggle('{{ group.key }}')" :aria-expanded="!!expanded['{{ group.key }}']" class="flex cursor-pointer items-center gap-2 rounded-md px-3 py-1.5 text-left text-xs font-medium tracking-wide text-muted-foreground uppercase hover:bg-accent/50">
+                            <span class="truncate">{{ group.title }}</span>
+                            <span x-cloak x-show="!expanded['{{ group.key }}'] && groupCount('{{ group.key }}')" x-text="groupCount('{{ group.key }}')" class="rounded-full bg-warning px-1.5 text-warning-foreground"></span>
+                            <span class="ml-auto transition-transform" :class="expanded['{{ group.key }}'] || '-rotate-90'">{{ icon('chevron-down', 'size-4') }}</span>
+                        </button>
                         {% for item in group.items %}
-                            <button type="button" @click="open('{{ item.id }}')" class="flex cursor-pointer items-center justify-between gap-2 rounded-md px-3 py-1.5 text-left transition-colors"
+                            <button type="button" data-item="{{ item.id }}" x-cloak x-show="expanded['{{ group.key }}']" @click="open('{{ item.id }}')" class="flex cursor-pointer items-center justify-between gap-2 rounded-md px-3 py-1.5 text-left transition-colors"
                                 :class="section === '{{ item.id }}' ? 'bg-accent font-medium text-accent-foreground' : 'text-foreground/80 hover:bg-accent/50'">
                                 <span class="truncate">{{ item.label }}</span>
                                 <span x-cloak x-show="counts['{{ item.id }}']" x-text="counts['{{ item.id }}']" class="rounded-full bg-warning px-1.5 text-xs text-warning-foreground"></span>
@@ -73,10 +77,14 @@
                 {% endfor %}
 
                 {% if plugins.count() %}
-                    <div class="grid gap-0.5">
-                        <div class="px-3 pb-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">{{ 'Plugins'|locale }}</div>
+                    <div class="grid gap-0.5" data-group="plugins">
+                        <button type="button" @click="toggle('plugins')" :aria-expanded="!!expanded['plugins']" class="flex cursor-pointer items-center gap-2 rounded-md px-3 py-1.5 text-left text-xs font-medium tracking-wide text-muted-foreground uppercase hover:bg-accent/50">
+                            <span class="truncate">{{ 'Plugins'|locale }}</span>
+                            <span x-cloak x-show="!expanded['plugins'] && groupCount('plugins')" x-text="groupCount('plugins')" class="rounded-full bg-warning px-1.5 text-warning-foreground"></span>
+                            <span class="ml-auto transition-transform" :class="expanded['plugins'] || '-rotate-90'">{{ icon('chevron-down', 'size-4') }}</span>
+                        </button>
                         {% for plugin in plugins %}
-                            <button type="button" @click="open('plugins-{{ plugin.getCredentials('name') }}')" class="flex cursor-pointer items-center justify-between gap-2 rounded-md px-3 py-1.5 text-left transition-colors"
+                            <button type="button" data-item="plugins-{{ plugin.getCredentials('name') }}" x-cloak x-show="expanded['plugins']" @click="open('plugins-{{ plugin.getCredentials('name') }}')" class="flex cursor-pointer items-center justify-between gap-2 rounded-md px-3 py-1.5 text-left transition-colors"
                                 :class="section === 'plugins-{{ plugin.getCredentials('name') }}' ? 'bg-accent font-medium text-accent-foreground' : 'text-foreground/80 hover:bg-accent/50'">
                                 <span class="truncate">{{ plugin.getCredentials('title')|locale }}</span>
                                 <span class="flex items-center gap-1.5">

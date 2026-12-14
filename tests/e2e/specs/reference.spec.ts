@@ -24,6 +24,25 @@ test('references and settings: a list of links on a desktop, no select', async (
     }
 });
 
+test('settings: groups of sections are folded, a new section starts from the top', async ({ page }) => {
+    await page.goto('/cup/parameters');
+    const item = (id: string) => page.locator(`main aside nav [data-item="${id}"]`);
+    const group = (key: string) => page.locator(`main aside nav [data-group="${key}"] > button`).first();
+
+    await expect(item('other-common')).toBeVisible();
+    await expect(item('catalog-general')).toBeHidden();
+    await group('catalog').click();
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await item('catalog-general').click();
+    await expect(page.locator('[data-section="catalog-general"]')).toBeVisible();
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+
+    await group('common').click();
+    await page.reload();
+    await expect(item('catalog-general')).toBeVisible();
+    await expect(item('other-common')).toBeHidden();
+});
+
 test('@mobile references and settings: one select instead of the list', async ({ page }) => {
     await page.goto('/cup/reference/countries');
     const refs = page.locator('main select[data-native][aria-label]').first();
