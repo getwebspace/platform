@@ -57,6 +57,14 @@ on real HTTP. `tests/API/*Test.php` do exactly this (Guzzle against
 `http://127.0.0.1:80`), and `TestCase::setUp()` re-migrates the SQLite
 database fresh before every test.
 
+The full suite needs the environment CI has, otherwise ~30 tests fail for no
+reason in the code: `TEST=1`, `DEBUG=1`, `TZ=UTC`, and in `var/` (writable)
+the key files, `cache/`, `log/`, `upload/`, `xml/` and an empty `.lock`
+(without it the panel counts as not installed and redirects to
+`/cup/system`). This matters when you mount your own `var/` over the image's.
+Three tests in `CupRoutesTest`/`CupToolsTest` read the application log, so
+without `DEBUG` they fail on lines other tests left there.
+
 ## Bootstrap flow
 
 `public/index.php` → `src/bootstrap.php`: builds a PHP-DI container from
