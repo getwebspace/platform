@@ -148,6 +148,7 @@ class TwigExtension extends AbstractExtension
 
             // parameter functions
             new TwigFunction('parameter', [$this, 'parameter']),
+            new TwigFunction('scheduled_jobs_count', [$this, 'scheduledJobsCount']),
 
             // reference functions
             new TwigFunction('reference', [$this, 'reference']),
@@ -594,6 +595,12 @@ class TwigExtension extends AbstractExtension
     public function parameter(mixed $name = null, mixed $default = null): mixed
     {
         return parent::parameter($name, $default);
+    }
+
+    // number of registered scheduled jobs (the admin menu hides the section when there are none)
+    public function scheduledJobsCount(): int
+    {
+        return $this->container->get('scheduler')->get()->count();
     }
 
     // guestbook functions

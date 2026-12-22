@@ -279,7 +279,7 @@ class ThemeFiles
         $path = trim($path);
 
         if (preg_match('#^(theme|resource)/(.+)$#', $path, $match) !== 1) {
-            throw new \InvalidArgumentException('The path must start with theme/ or resource/, ex: theme/page.twig');
+            throw new \InvalidArgumentException('The path must start with theme/ or resource/, ex: theme/page.twig. Sources of a front-end build (npm, node) are not on the server: they are changed and built on the operator\'s computer');
         }
 
         $roots = $this->roots();

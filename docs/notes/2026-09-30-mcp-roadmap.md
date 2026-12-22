@@ -142,6 +142,11 @@ Found by an external review of the 6.4.0 server; all valid:
   `var/theme-backups/<path>/` (last 20), `theme_file_restore` puts one back (and keeps the replaced text, so a restore is undoable); own `dry_run`
   (`DRY_RUN_SELF`: files are not in the database, the argument reaches the tool); writes are journaled.
   **Write and restore need the site setting `mcp_theme_edit = yes`** (API tab of the settings, OFF by default) and a full access key. Reading does not.
+- **Builds are not done on the server (decision 2026-12-22).** Themes may have a build (tailwind, esbuild, alpine in `frontend/` of the site, the
+  files in `resource/` are then its minified result). The engine does not show `frontend/` in the editor, has no tool that runs `npm`/node and will not get one:
+  a build on a production server means node, a network and a free command line in the container. The tools say it to the agent (descriptions of
+  `theme_file_list`, `theme_file_write`, the error of a wrong path): the agent tells the operator to change the sources and build on their computer (or in CI)
+  and deploy the result into `resource/`. Tailwind classes that are not in the compiled css stay unstyled until the rebuild.
 - **Compiled templates:** a working site (no DEBUG) does not compile Twig on the fly - a changed file is not seen until its compiled copy is gone
   (checked: a plain file change keeps showing the old text). `ThemeFiles::clearTemplateCache()` removes the compiled copies (the folders `xx` of two hex digits
   in `var/cache`, nothing else) after every `.twig` write; the admin panel editor (`/cup/editor`) does it now too - it did not.

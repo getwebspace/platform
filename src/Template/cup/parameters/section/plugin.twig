@@ -10,7 +10,11 @@
         {% set sites %}{% for link in credentials.author_site|split(';') %}<a class="text-primary hover:underline" href="{{ link|trim }}" target="_blank" rel="noopener">{{ link|trim }}</a>{% if not loop.last %}<br>{% endif %}{% endfor %}{% endset %}
         {{ dl.row('Site'|locale, sites) }}
     {% endif %}
-    {% if credentials.description %}{{ dl.row('Description'|locale, credentials.description|locale|raw) }}{% endif %}
+    {% if credentials.description %}
+        {# a captured block is safe markup; a plain |raw string would be escaped again inside the macro #}
+        {% set description %}{{ credentials.description|locale|raw }}{% endset %}
+        {{ dl.row('Description'|locale, description) }}
+    {% endif %}
     {% if credentials.version %}{{ dl.row('Version'|locale, credentials.version) }}{% endif %}
 </dl>
 

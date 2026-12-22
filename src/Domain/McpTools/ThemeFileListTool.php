@@ -10,7 +10,8 @@ class ThemeFileListTool extends AbstractMcpTool
     public const NAME = 'theme_file_list';
     public const TITLE = 'Template and style files';
     public const DESCRIPTION = 'Files of the site design: templates of the active theme (theme/...) and styles and scripts (resource/...), the same as the admin panel editor shows. '
-        . 'Search by a part of the path. Only text files that tools may edit are listed unless editable_only=false. Read with theme_file_read. Requires a full access API key.';
+        . 'Search by a part of the path. Only text files that tools may edit are listed unless editable_only=false. Read with theme_file_read. Requires a full access API key. '
+        . 'Files of resource/ may be the RESULT of a build (minified js / css): do not edit those by hand, the sources are not on the server - ask the operator to change them on their computer and rebuild.';
     public const PRIVATE = true;
 
     public function getInputSchema(): array

@@ -12,7 +12,8 @@ class ThemeFileWriteTool extends AbstractMcpTool
     public const DESCRIPTION = 'Writes the whole new text of a template (.twig), style (.css), script (.js) or text file of the design. THE CHANGE IS LIVE ON THE SITE at once for every visitor. '
         . 'Read the file first (theme_file_read) and pass its "version" as expected_version - a file changed meanwhile is not overwritten. A template with a syntax error is refused. '
         . 'The previous text is kept (theme_file_history, theme_file_restore). A new file is created without expected_version. Always run with dry_run=true first and show the operator what changes '
-        . '(lines added / removed), then get explicit confirmation. Works only if the site setting "Edit templates through MCP" is on, with a full access API key.';
+        . '(lines added / removed), then get explicit confirmation. Works only if the site setting "Edit templates through MCP" is on, with a full access API key. '
+        . 'BUILD STEPS ARE NOT DONE HERE: this tool only edits ready files of the live site. Sources that need a build (npm, node, tailwind, esbuild, a frontend/ folder) and running commands are never done on the production server, it is unsafe: tell the operator to change the sources and run the build on their own computer (or in CI), then deploy the result into resource/. A class that is not in the compiled css (tailwind) stays unstyled until that build.';
     public const READ_ONLY = false;
     public const PRIVATE = true;
 

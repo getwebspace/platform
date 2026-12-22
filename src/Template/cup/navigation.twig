@@ -75,9 +75,12 @@
         {type: 'section', label: 'Other'|locale},
         {type: 'link', href: '/cup/api-key', icon: 'key', label: 'API keys'|locale},
         {type: 'link', href: '/cup/editor', icon: 'file-code', label: 'File editor'|locale},
-        {type: 'link', href: '/cup/schedule', icon: 'clock', label: 'Scheduled jobs'|locale},
-        {type: 'link', href: '/cup/logs', icon: 'terminal', label: 'System log'|locale},
     ]) %}
+    {# no registered jobs - nothing to show #}
+    {% if scheduled_jobs_count() > 0 %}
+        {% set menu = menu|merge([{type: 'link', href: '/cup/schedule', icon: 'clock', label: 'Scheduled jobs'|locale}]) %}
+    {% endif %}
+    {% set menu = menu|merge([{type: 'link', href: '/cup/logs', icon: 'terminal', label: 'System log'|locale}]) %}
 
     {# the active item is the longest href that is the current path or its parent; the home link only on its own #}
     {% set path = '/' ~ current_path() %}
