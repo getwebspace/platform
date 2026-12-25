@@ -8,36 +8,36 @@ use App\Domain\Service\Task\TaskService;
 
 class RefreshAction extends AbstractAction
 {
+    /**
+     * How many of the latest tasks the panel shows
+     */
+    private const LIMIT = 50;
+
     protected function action(): \Slim\Psr7\Response
     {
-        $taskService = $this->container->get(TaskService::class);
         $exists = (array) $this->getParam('tasks');
 
-        $tasks = collect()
-            ->merge($taskService->read(['uuid' => array_keys($exists)]))
-            ->merge($taskService->read(['order' => ['date' => 'desc'], 'limit' => 50]))
-            ->keyBy('uuid')
-            ->sortBy('date');
+        // the date is kept to a second, the uuid (v7) grows with the time and settles the ties
+        $tasks = $this->container->get(TaskService::class)
+            ->read(['order' => ['date' => 'desc', 'uuid' => 'desc'], 'limit' => self::LIMIT])
+            ->keyBy('uuid');
 
         $output = ['new' => [], 'update' => [], 'delete' => []];
 
         /** @var Task $task */
-        foreach ($tasks as $task) {
-            if (!in_array($task->uuid, array_keys($exists), true)) {
+        foreach ($tasks as $uuid => $task) {
+            $known = $exists[$uuid] ?? null;
+
+            if (!is_array($known)) {
                 $output['new'][] = array_except($task->toArray(), ['params', 'output']);
-            } else {
-                if (
-                    in_array($task->uuid, array_keys($exists), true)
-                    && (
-                        $task->status !== $exists[$task->uuid]['status'] || $task->progress !== (float) ($exists[$task->uuid]['progress'] ?? .0)
-                    )
-                ) {
-                    $output['update'][] = array_except($task->toArray(), ['params', 'output']);
-                }
+            } elseif ($task->status !== ($known['status'] ?? null) || $task->progress !== (float) ($known['progress'] ?? 0)) {
+                $output['update'][] = array_except($task->toArray(), ['params', 'output']);
             }
         }
-        foreach ($exists as $uuid => $props) {
-            if (!isset($tasks[$uuid])) {
+
+        // removed, or pushed out of the list by newer ones
+        foreach (array_keys($exists) as $uuid) {
+            if (!$tasks->has($uuid)) {
                 $output['delete'][] = $uuid;
             }
         }

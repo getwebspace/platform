@@ -195,6 +195,34 @@ class CupToolsTest extends CupTestCase
         $this->assertCount(50, $this->json($this->cup('POST', '/cup/refresh'))['task']['new']);
     }
 
+    public function testTheTaskListIsSortedNewestFirstEvenWithinOneSecond(): void
+    {
+        $this->admin();
+        $tasks = $this->getService(TaskService::class);
+        $make = fn (string $title, string $date) => $tasks->create(['title' => $title, 'action' => SearchIndexTask::class, 'date' => $date]);
+        $make('Second', '2026-01-02 10:00:00');
+        usleep(2000);
+        $make('Third', '2026-01-02 10:00:00');
+        $make('First', '2026-01-01 10:00:00');
+
+        $this->assertSame(['Third', 'Second', 'First'], array_column($this->json($this->cup('POST', '/cup/refresh'))['task']['new'], 'title'));
+    }
+
+    public function testATaskPushedOutByNewerOnesLeavesTheList(): void
+    {
+        $this->admin();
+        $tasks = $this->getService(TaskService::class);
+        $old = $tasks->create(['title' => 'Old', 'action' => SearchIndexTask::class, 'date' => '2026-01-01 10:00:00']);
+        foreach (range(1, 50) as $i) {
+            $tasks->create(['title' => "Task {$i}", 'action' => SearchIndexTask::class, 'date' => '2026-01-02 10:00:00']);
+        }
+
+        $out = $this->json($this->cup('POST', '/cup/refresh', ['form_params' => ['tasks' => [$old->uuid => ['status' => 'queue', 'progress' => '0']]]]))['task'];
+
+        $this->assertCount(50, $out['new']);
+        $this->assertSame([$old->uuid], $out['delete']);
+    }
+
     public function testATaskIsQueuedWithItsParameters(): void
     {
         $this->admin();

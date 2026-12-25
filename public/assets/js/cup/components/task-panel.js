@@ -1,5 +1,7 @@
 /* Alpine component "taskPanel": the background task list of the side panel (src/Template/cup/sidebar.twig).
-   POST /cup/refresh with the known tasks {uuid: {status, progress}} answers {task: {new, update, delete}}. */
+   POST /cup/refresh with the known tasks {uuid: {status, progress}} answers {task: {new, update, delete}}.
+   The server is asked once on load, at once when the panel opens and then again and again while it is on screen:
+   nobody sees the list of a closed panel or of a background browser tab. */
 document.addEventListener('alpine:init', () => {
     Alpine.store('panel', {open: false});
 
@@ -7,15 +9,44 @@ document.addEventListener('alpine:init', () => {
         tab: 'task',
         tasks: [],
         known: {},
+        loaded: false,
+        timer: null,
+        busy: false,
 
         init() {
-            let tick = async () => {
-                await this.refresh();
-                setTimeout(tick, Alpine.store('panel').open ? 5000 : 20000);
-            };
-            tick();
+            this.tick();
+            this.$watch('$store.panel.open', (open) => open && this.tick());
+            document.addEventListener('visibilitychange', () => this.visible() && this.tick());
         },
 
+        visible() {
+            return Alpine.store('panel').open && !document.hidden;
+        },
+
+        async tick() {
+            if (this.busy) {
+                return; // the running request plans the next one itself
+            }
+
+            clearTimeout(this.timer);
+            this.busy = true;
+            let ok = await this.refresh();
+            this.busy = false;
+
+            if (this.visible()) {
+                this.timer = setTimeout(() => this.visible() && this.tick(), this.delay(ok));
+            }
+        },
+
+        delay(ok) {
+            if (!ok) {
+                return 15000;
+            }
+
+            return this.tasks.some((t) => t.status === 'queue' || t.status === 'work') ? 1500 : 5000;
+        },
+
+        /* false when the server did not answer as expected */
         async refresh() {
             let body = new URLSearchParams();
             for (let [uuid, state] of Object.entries(this.known)) {
@@ -23,31 +54,37 @@ document.addEventListener('alpine:init', () => {
                 body.set('tasks[' + uuid + '][progress]', state.progress);
             }
 
-            let res;
+            let diff;
             try {
-                res = await (await fetch('/cup/refresh', {method: 'POST', body, credentials: 'same-origin'})).json();
+                diff = (await (await fetch('/cup/refresh', {method: 'POST', body, credentials: 'same-origin'})).json()).task;
             } catch (e) {
-                return;
+                return false;
             }
-
-            let diff = res && res.task;
             if (!diff) {
-                return;
+                return false;
             }
 
-            for (let task of diff.new) {
-                this.tasks.unshift(task);
-                this.known[task.uuid] = {status: task.status, progress: task.progress};
+            this.loaded = true;
+
+            let changed = [...diff.new, ...diff.update];
+            if (!changed.length && !diff.delete.length) {
+                return true;
             }
-            for (let task of diff.update) {
-                let i = this.tasks.findIndex((t) => t.uuid === task.uuid);
-                i >= 0 && (this.tasks[i] = task);
+
+            let tasks = new Map(this.tasks.map((t) => [t.uuid, t]));
+            for (let task of changed) {
+                tasks.set(task.uuid, task);
                 this.known[task.uuid] = {status: task.status, progress: task.progress};
             }
             for (let uuid of diff.delete) {
-                this.tasks = this.tasks.filter((t) => t.uuid !== uuid);
+                tasks.delete(uuid);
                 delete this.known[uuid];
             }
+
+            // newest first; the date is kept to a second, the uuid (v7) grows with the time and settles the ties
+            this.tasks = [...tasks.values()].sort((a, b) => Date.parse(b.date) - Date.parse(a.date) || (a.uuid < b.uuid ? 1 : -1));
+
+            return true;
         },
 
         statusText(status) {
