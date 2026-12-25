@@ -59,6 +59,15 @@
                 <button type="submit" name="task" value="App\Domain\Tasks\ReConvertImageTask" class="inline-flex h-10 cursor-pointer items-center gap-2 rounded-md border px-3 text-sm hover:bg-accent">
                     {{ icon('images', 'size-4 text-muted-foreground') }}{{ 'Convert all images'|locale }}
                 </button>
+                <button type="submit" name="task" value="App\Domain\Tasks\ClearCacheTask" class="inline-flex h-10 cursor-pointer items-center gap-2 rounded-md border border-destructive px-3 text-sm hover:bg-destructive/10">
+                    {{ icon('brush', 'size-4 text-destructive') }}{{ 'Clear cache'|locale }}
+                </button>
+                <button type="submit" name="task" value="App\Domain\Tasks\ClearLogsTask" class="inline-flex h-10 cursor-pointer items-center gap-2 rounded-md border border-destructive px-3 text-sm hover:bg-destructive/10">
+                    {{ icon('file-text', 'size-4 text-destructive') }}{{ 'Clear logs'|locale }}
+                </button>
+                <button type="submit" name="task" value="App\Domain\Tasks\ClearTaskHistoryTask" class="inline-flex h-10 cursor-pointer items-center gap-2 rounded-md border border-destructive px-3 text-sm hover:bg-destructive/10">
+                    {{ icon('list-checks', 'size-4 text-destructive') }}{{ 'Clear task history'|locale }}
+                </button>
             </form>
         </div>
     </div>

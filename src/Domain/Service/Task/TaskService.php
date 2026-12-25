@@ -125,4 +125,14 @@ class TaskService extends AbstractService
 
         throw new TaskNotFoundException();
     }
+
+    /**
+     * Removes the finished tasks, the queued and the working ones stay
+     *
+     * @return int how many are removed
+     */
+    public function clearHistory(): int
+    {
+        return Task::query()->whereIn('status', \App\Domain\Casts\Task\Status::FINISHED)->delete();
+    }
 }

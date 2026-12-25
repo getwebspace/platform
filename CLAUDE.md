@@ -165,6 +165,9 @@ tool registry and tokens that must never work as site sessions — see `docs/not
   `heartbeat` (set on state change and in `setProgress()`) is older than 10 minutes. Lock files are created
   `0666`: cron (root) and php-fpm (www-data) both start workers. `flock` is not enforced between processes on
   a macOS bind mount, so the two-process tests skip there.
+- Maintenance buttons of the panel's side bar (`cup/sidebar.twig`) queue tasks: `ClearCacheTask` (keeps the search
+  index, which lives in `var/cache` too, and files younger than an hour), `ClearLogsTask`, `ClearTaskHistoryTask`
+  (finished tasks only). They replace the ClearCache plugin.
 
 ## Twig / theming
 

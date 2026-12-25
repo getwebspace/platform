@@ -13,6 +13,11 @@ set_error_handler(function (int $code, string $message, string $file, int $line)
         return true;
     }
 
+    // silenced with @: the caller checks the result itself
+    if (!(error_reporting() & $code)) {
+        return false;
+    }
+
     throw new \ErrorException($message, 0, $code, $file, $line);
 });
 

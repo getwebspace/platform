@@ -21,4 +21,14 @@ class Status extends Enum
         self::CANCEL,
         self::DELETE,
     ];
+
+    /**
+     * The task is over, nothing will change it anymore
+     */
+    public const FINISHED = [
+        self::DONE,
+        self::FAIL,
+        self::CANCEL,
+        self::DELETE,
+    ];
 }
